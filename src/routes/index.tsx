@@ -19,7 +19,7 @@ import design22 from "@/assets/Christmas designs/22.png";
 import design23 from "@/assets/Christmas designs/23.png";
 import design24 from "@/assets/Christmas designs/24.png";
 import design25 from "@/assets/Christmas designs/25.png";
-import heroVideo from "@/assets/hero-video.mp4";
+import heroVideo from "@/assets/hero bg vid/toe hero.mp4";
 
 export const Route = createFileRoute("/")({
   head: () => ({
