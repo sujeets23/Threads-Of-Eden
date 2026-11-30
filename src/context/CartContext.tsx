@@ -23,11 +23,11 @@ interface CartContextType {
 export const DEFAULT_CART_CONTEXT: CartContextType = {
   items: [],
   cartOpen: false,
-  setCartOpen: () => {},
-  addToCart: () => {},
-  removeFromCart: () => {},
-  updateQuantity: () => {},
-  clearCart: () => {},
+  setCartOpen: () => { },
+  addToCart: () => { },
+  removeFromCart: () => { },
+  updateQuantity: () => { },
+  clearCart: () => { },
   cartCount: 0,
   cartTotal: 0,
 };

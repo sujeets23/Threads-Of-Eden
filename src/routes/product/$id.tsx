@@ -39,13 +39,26 @@ function ProductDetailPage() {
   const [addedAnimation, setAddedAnimation] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlColor = params.get("color");
+      if (urlColor && standardColors.some((c) => c.name.toLowerCase() === urlColor.toLowerCase())) {
+        setSelectedColor(urlColor);
+      }
+    }
+  }, [product?.id]);
+
+  useEffect(() => {
     if (product) {
       if (standardSizes[0]) setSelectedSize(standardSizes[0]);
-      if (standardColors[0]?.name) setSelectedColor(standardColors[0].name);
+      if (standardColors[0]?.name && !selectedColor) setSelectedColor(standardColors[0].name);
       setQuantity(1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [product?.id]);
+
+  const activeColorObj = standardColors.find((c) => c.name.toLowerCase() === selectedColor.toLowerCase()) || standardColors[0];
+  const currentImg = activeColorObj?.img || product?.img;
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -99,13 +112,21 @@ function ProductDetailPage() {
           {/* Left: Product Images Gallery */}
           <div className="space-y-4">
             <div className="relative overflow-hidden rounded-[2rem] border border-black/10 bg-white shadow-[0_30px_90px_rgba(0,0,0,0.06)] aspect-[4/5]">
-              <img src={product.img} alt={product.name} className="h-full w-full object-cover" />
+              <img
+                src={currentImg}
+                alt={`${product.name} — ${selectedColor}`}
+                className="h-full w-full object-cover object-[center_28%] transition-all duration-500"
+              />
 
               {product.badge && (
                 <div className="absolute top-6 left-6 rounded-full bg-[#221b18]/95 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#E5CFAC] backdrop-blur">
                   {product.badge}
                 </div>
               )}
+
+              <div className="absolute top-6 right-6 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
+                Headless Model Cut
+              </div>
 
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/40 via-transparent to-transparent p-8 text-white">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E5CFAC]">
@@ -114,6 +135,39 @@ function ProductDetailPage() {
                 <p className="mt-1 text-sm text-white/80">{product.note}</p>
               </div>
             </div>
+
+            {/* Color Variant Visual Thumbnails */}
+            {standardColors.length > 1 && (
+              <div className="flex items-center gap-2.5 pt-1 overflow-x-auto pb-1">
+                {standardColors.map((col) => {
+                  const isSelected = selectedColor.toLowerCase() === col.name.toLowerCase();
+                  const thumbImg = col.img || product.img;
+                  return (
+                    <button
+                      key={col.name}
+                      type="button"
+                      onClick={() => setSelectedColor(col.name)}
+                      className={`group relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#47352F] ring-2 ring-[#47352F]/25 scale-105 shadow-md"
+                          : "border-black/10 opacity-75 hover:opacity-100 hover:border-black/30"
+                      }`}
+                    >
+                      <img
+                        src={thumbImg}
+                        alt={col.name}
+                        className="h-full w-full object-cover object-[center_28%]"
+                      />
+                      <span
+                        className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border border-white shadow-2xs"
+                        style={{ backgroundColor: col.hex }}
+                        title={col.name}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Right: Product Details & Purchase Form */}

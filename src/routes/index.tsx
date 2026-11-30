@@ -1,10 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useMemo } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { ChevronLeft, ChevronRight, Sparkles, Tag } from "lucide-react";
 import Lenis from "lenis";
 import { useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
 import { Product } from "@/lib/store";
+
+// Asset Imports
+import adBanner1 from "@/assets/ad-banner-1.jpg";
+import adBanner2 from "@/assets/ad-banner-2.jpg";
+import adBanner3 from "@/assets/ad-banner-3.jpg";
+import designHolyNight from "@/assets/Christmas designs/holy night.png";
+import designKidsHoHo from "@/assets/Christmas designs/kids ho ho.png";
+import designUnisex from "@/assets/Christmas designs/unisex.png";
+import design21 from "@/assets/Christmas designs/21.png";
+import design22 from "@/assets/Christmas designs/22.png";
+import design23 from "@/assets/Christmas designs/23.png";
+import design24 from "@/assets/Christmas designs/24.png";
+import design25 from "@/assets/Christmas designs/25.png";
 import heroVideo from "@/assets/hero-video.mp4";
 
 export const Route = createFileRoute("/")({
@@ -28,6 +42,18 @@ export const Route = createFileRoute("/")({
 });
 
 /* ------------------------------- Utilities ------------------------------- */
+
+function getNumericPrice(priceStr: string): number {
+  return parseInt(priceStr.replace(/[^0-9]/g, ""), 10) || 0;
+}
+
+function calculateDiscountPercent(priceStr: string, origStr?: string): number {
+  if (!origStr) return 0;
+  const p = getNumericPrice(priceStr);
+  const orig = getNumericPrice(origStr);
+  if (!orig || orig <= p) return 0;
+  return Math.round(((orig - p) / orig) * 100);
+}
 
 function useLenis() {
   useEffect(() => {
@@ -120,20 +146,36 @@ function HomePage() {
           opacity: inWindow ? 1 : 0,
           width: hover ? 60 : 14,
           height: hover ? 60 : 14,
-          transition: "width 400ms cubic-bezier(.16,1,.3,1), height 400ms cubic-bezier(.16,1,.3,1), opacity 300ms ease",
+          transition:
+            "width 400ms cubic-bezier(.16,1,.3,1), height 400ms cubic-bezier(.16,1,.3,1), opacity 300ms ease",
           background: "radial-gradient(circle, rgba(0,0,0,0.15), transparent 70%)",
           borderRadius: 999,
           mixBlendMode: "normal",
         }}
       />
 
+      {/* 1. Hero */}
       <Hero onHover={setHover} />
+
+      {/* 2. Myntra-Style Advertisement & Campaign Carousel */}
+      <AdvertisementSection onHover={setHover} />
+
+      {/* 3. Categories / Shop by Category */}
       <ShopByCategorySection onHover={setHover} />
+
+      {/* 4. Values Marquee */}
       <Marquee />
-      <HomepageAboutUs onHover={setHover} />
+
+      {/* 5. Shoppable Bestsellers & Filterable Catalog */}
       <ShowcaseSection onHover={setHover} />
-      <Collections onHover={setHover} />
+
+      {/* 6. Signature Piece Spotlight */}
       <FeaturedProduct onHover={setHover} />
+
+      {/* 7. About Section */}
+      <HomepageAboutUs onHover={setHover} />
+
+      {/* 8. Final Purpose Statement & CTA */}
       <CTASection onHover={setHover} />
     </div>
   );
@@ -163,7 +205,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
     if (videoRef.current) {
       videoRef.current.defaultMuted = true;
       videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch(() => { });
     }
   }, []);
 
@@ -199,9 +241,9 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
           )}
 
           <h1 className="font-display text-[12vw] leading-[1.02] tracking-[-0.02em] sm:text-[11vw] sm:tracking-[-0.03em] md:text-[8vw] md:leading-[0.95] md:tracking-[-0.04em] text-white">
-            <AnimatedWords text={hero.titleLine1 || "Made for"} className="block" />
+            <AnimatedWords text={hero.titleLine1 || "Woven with"} className="block" />
             <AnimatedWords
-              text={hero.titleLine2 || "little movers"}
+              text={hero.titleLine2 || "Purpose & Grace"}
               delay={0.25}
               className="block italic text-white/90"
             />
@@ -221,7 +263,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                 onMouseLeave={() => onHover(false)}
                 className="w-fit rounded-full border border-white bg-transparent px-8 py-3.5 text-center text-sm font-medium uppercase tracking-[0.15em] text-white shadow-sm transition-all duration-300 hover:bg-white hover:text-[#47352F]"
               >
-                {hero.ctaText || "Discover the Collection"}
+                {hero.ctaText || "Explore The Collection"}
                 <span className="ml-2 font-sans" aria-hidden>
                   →
                 </span>
@@ -273,7 +315,315 @@ function AnimatedWords({
   );
 }
 
-/* ------------------------ Shop By Category ------------------------ */
+/* ------------------------ 2. Myntra-Style Advertisement Section ------------------------ */
+
+interface AdSlide {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  subheadline: string;
+  offerTag: string;
+  ctaText: string;
+  link: string;
+  img: string;
+  theme: "dark" | "light";
+}
+
+interface CampaignCard {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  offer: string;
+  link: string;
+  img: string;
+}
+
+function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const slides: AdSlide[] = [
+    {
+      id: "oversized-streetwear",
+      eyebrow: "THE BIG FASHION DROP · 240 GSM",
+      headline: "OVERSIZED STREETWEAR",
+      subheadline: "Heavyweight combed organic cotton with boxy drop-shoulder silhouettes.",
+      offerTag: "FLAT ₹500 OFF · FROM ₹899",
+      ctaText: "SHOP OVERSIZED",
+      link: "/shop?category=Oversized+T-Shirts",
+      img: adBanner1,
+      theme: "dark",
+    },
+    {
+      id: "christmas-winter-edit",
+      eyebrow: "LIMITED FESTIVE EDITION",
+      headline: "THE CHRISTMAS & WINTER EDIT",
+      subheadline: "Hand-illustrated Nativity tees, cozy fleece hoodies & keepsakes for the season.",
+      offerTag: "UP TO 38% OFF · CODE: EDEN300",
+      ctaText: "EXPLORE FESTIVE DROP",
+      link: "/shop?category=Christmas+Tees",
+      img: adBanner2,
+      theme: "light",
+    },
+    {
+      id: "end-of-season-grace",
+      eyebrow: "SEASONAL STEALS · SCRIPTURE SERIES",
+      headline: "WEAR YOUR STORY IN GRACE",
+      subheadline: "Timeless faith-inspired tees, hoodies & frames crafted for everyday wear.",
+      offerTag: "MIN. 30% OFF · STARTING ₹799",
+      ctaText: "SHOP ALL DEALS",
+      link: "/shop",
+      img: adBanner3,
+      theme: "dark",
+    },
+  ];
+
+  const campaigns: CampaignCard[] = [
+    {
+      id: "christmas-drop",
+      badge: "Festive Drop",
+      title: "The Christmas Drop",
+      subtitle: "Hand-Illustrated Nativity & Holiday Prints",
+      offer: "Up to 38% OFF · From ₹799",
+      link: "/shop?category=Christmas+Tees",
+      img: designHolyNight,
+    },
+    {
+      id: "oversized-drop",
+      badge: "Oversized Drop",
+      title: "Oversized Collection",
+      subtitle: "240 GSM Heavy Cotton · Boxy Streetwear Cut",
+      offer: "Flat ₹500 OFF · 240 GSM",
+      link: "/shop?category=Oversized+T-Shirts",
+      img: designUnisex,
+    },
+    {
+      id: "kids-holiday",
+      badge: "Kids Favorite",
+      title: "Kids' Holiday Collection",
+      subtitle: "Playful 3D Ho Ho Ho & Festive Antlers",
+      offer: "Sizes 2-13Y · From ₹799",
+      link: "/shop?category=Kids+T-Shirts",
+      img: designKidsHoHo,
+    },
+    {
+      id: "winter-cozy",
+      badge: "Cozy Layers",
+      title: "Winter Hoodies & Keepsakes",
+      subtitle: "Warm Fleece Hoodies & Nativity Art",
+      offer: "Up to 35% OFF · Keepsakes",
+      link: "/shop?category=Unisex+Hoodie",
+      img: design24,
+    },
+  ];
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const current = slides[activeSlide];
+
+  return (
+    <section className="bg-[#FAF6F0] border-b border-black/5">
+      {/* Myntra-style Promo / Coupon Strip */}
+      <div className="bg-[#221B18] text-[#E5CFAC] border-b border-[#47352F]/40">
+        <div className="mx-auto max-w-[1600px] px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em]">
+          <span className="inline-flex items-center gap-1.5">
+            <Tag className="h-3.5 w-3.5 text-[#C39A5B]" />
+            FLAT ₹300 OFF ON FIRST ORDER · CODE: <span className="text-white underline underline-offset-2">EDEN300</span>
+          </span>
+          <span className="hidden sm:inline text-white/30">|</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-[#C39A5B]" />
+            FREE EXPRESS SHIPPING ABOVE ₹999
+          </span>
+          <span className="hidden md:inline text-white/30">|</span>
+          <span className="hidden md:inline">7-DAY HASSLE-FREE RETURNS</span>
+        </div>
+      </div>
+
+      {/* Main Myntra-Style Full-Width Ad Carousel */}
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12 pt-5 sm:pt-7 pb-4">
+        <div
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#E8DED2] shadow-lg bg-[#221B18]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className="relative h-[340px] sm:h-[420px] md:h-[480px] lg:h-[520px] w-full">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0.4, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.4 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0"
+              >
+                <img
+                  src={current.img}
+                  alt={current.headline}
+                  className="absolute inset-0 h-full w-full object-cover object-right md:object-center"
+                />
+                {/* Gradient scrim on the left for high-contrast ad typography */}
+                <div
+                  className={`absolute inset-0 ${
+                    current.theme === "dark"
+                      ? "bg-gradient-to-r from-[#1A1411]/95 via-[#1A1411]/75 to-transparent sm:via-[#1A1411]/55"
+                      : "bg-gradient-to-r from-[#FAF6F0]/95 via-[#FAF6F0]/80 to-transparent sm:via-[#FAF6F0]/60"
+                  }`}
+                />
+
+                {/* Ad Content Overlay */}
+                <div className="relative z-10 flex h-full flex-col justify-center pl-14 pr-12 sm:pl-20 sm:pr-12 md:pl-20 md:pr-16 max-w-xl md:max-w-2xl">
+                  <span
+                    className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] mb-3 ${
+                      current.theme === "dark"
+                        ? "bg-[#C39A5B] text-[#1A1411]"
+                        : "bg-[#47352F] text-[#FAF6F0]"
+                    }`}
+                  >
+                    {current.eyebrow}
+                  </span>
+
+                  <h2
+                    className={`font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-[1.02] ${
+                      current.theme === "dark" ? "text-white" : "text-[#221B18]"
+                    }`}
+                  >
+                    {current.headline}
+                  </h2>
+
+                  <p
+                    className={`mt-3 text-xs sm:text-sm md:text-base max-w-md leading-relaxed ${
+                      current.theme === "dark" ? "text-white/80" : "text-[#221B18]/80"
+                    }`}
+                  >
+                    {current.subheadline}
+                  </p>
+
+                  <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
+                    <span
+                      className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-black tracking-wide ${
+                        current.theme === "dark"
+                          ? "bg-white/15 text-[#E5CFAC] border border-[#E5CFAC]/30 backdrop-blur-sm"
+                          : "bg-[#2C5D2E]/10 text-[#2C5D2E] border border-[#2C5D2E]/25"
+                      }`}
+                    >
+                      {current.offerTag}
+                    </span>
+
+                    <a
+                      href={current.link}
+                      onMouseEnter={() => onHover(true)}
+                      onMouseLeave={() => onHover(false)}
+                      className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] transition-all shadow-md ${
+                        current.theme === "dark"
+                          ? "bg-white text-[#221B18] hover:bg-[#E5CFAC]"
+                          : "bg-[#47352F] text-white hover:bg-[#221B18]"
+                      }`}
+                    >
+                      {current.ctaText}
+                      <span aria-hidden>→</span>
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Prev / Next Arrows */}
+            <button
+              type="button"
+              aria-label="Previous advertisement"
+              onClick={() => setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)}
+              className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white/85 text-[#221B18] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next advertisement"
+              onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
+              className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white/85 text-[#221B18] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+
+            {/* Dot Indicators */}
+            <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-sm">
+              {slides.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-label={`Go to slide ${idx + 1}`}
+                  onClick={() => setActiveSlide(idx)}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    activeSlide === idx ? "w-6 bg-[#E5CFAC]" : "w-2 bg-white/50 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Deal Spotlight Cards (2x2 on mobile, 4 columns on desktop) */}
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12 pb-6 sm:pb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
+          {campaigns.map((camp, idx) => (
+            <Reveal key={camp.id} delay={idx * 0.04}>
+              <a
+                href={camp.link}
+                onMouseEnter={() => onHover(true)}
+                onMouseLeave={() => onHover(false)}
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#E8DED2] bg-[#FFFDFC] p-3 sm:p-4 transition-all duration-300 hover:border-[#47352F] hover:shadow-md hover:-translate-y-0.5 overflow-hidden"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="inline-block rounded-full bg-[#F3E8DB] px-2 py-0.5 text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider text-[#47352F]">
+                      {camp.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xs sm:text-sm font-bold text-[#221B18] leading-tight line-clamp-1">
+                    {camp.title}
+                  </h3>
+                  <p className="mt-0.5 text-[10px] sm:text-xs text-black/60 line-clamp-1">
+                    {camp.subtitle}
+                  </p>
+                </div>
+
+                <div className="my-2 aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F5EFE6] p-1.5 sm:p-2 flex items-center justify-center">
+                  <img
+                    src={camp.img}
+                    alt={camp.title}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="pt-0.5">
+                  <p className="text-[11px] sm:text-xs font-extrabold text-[#2C5D2E]">
+                    {camp.offer}
+                  </p>
+                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#47352F] group-hover:underline">
+                    SHOP NOW →
+                  </span>
+                </div>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------ 3. Shop By Category ------------------------ */
 
 interface CategoryTile {
   title: string;
@@ -285,40 +635,46 @@ interface CategoryTile {
 function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
   const categoryTiles: CategoryTile[] = [
     {
+      title: "Oversized T-Shirts",
+      discount: "30-35% OFF",
+      img: designUnisex,
+      link: "/shop?category=Oversized+T-Shirts",
+    },
+    {
+      title: "Christmas Tees",
+      discount: "30-38% OFF",
+      img: designHolyNight,
+      link: "/shop?category=Christmas+Tees",
+    },
+    {
       title: "Men T-Shirts",
-      discount: "40-70% OFF",
-      img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600&auto=format&fit=crop&q=80",
+      discount: "30-40% OFF",
+      img: design24,
       link: "/shop?category=Men+T-Shirts",
     },
     {
-      title: "Kids T-Shirts",
-      discount: "40-80% OFF",
-      img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=Kids+T-Shirts",
-    },
-    {
       title: "Women T-Shirts",
-      discount: "40-70% OFF",
-      img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600&auto=format&fit=crop&q=80",
+      discount: "30-38% OFF",
+      img: design21,
       link: "/shop?category=Women+T-Shirts",
     },
     {
-      title: "Unisex Hoodie",
-      discount: "30-60% OFF",
-      img: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&auto=format&fit=crop&q=80",
+      title: "Kids T-Shirts",
+      discount: "27-35% OFF",
+      img: designKidsHoHo,
+      link: "/shop?category=Kids+T-Shirts",
+    },
+    {
+      title: "Unisex Hoodies",
+      discount: "25-35% OFF",
+      img: designUnisex,
       link: "/shop?category=Unisex+Hoodie",
     },
     {
-      title: "LED Photo Frame",
+      title: "Photo Frames",
       discount: "30-50% OFF",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=LED+Photo+Frame",
-    },
-    {
-      title: "Regular Photo Frame",
-      discount: "30-50% OFF",
-      img: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=Regular+Photo+Frame",
+      link: "/shop?category=Photo+Frames",
     },
   ];
 
@@ -326,41 +682,52 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     <section className="bg-white py-12 md:py-16 border-b border-black/5">
       <div className="mx-auto max-w-[1600px] px-4 md:px-12">
         {/* Section Heading */}
-        <div className="mb-6 md:mb-8">
-          <h2 className="font-sans text-lg sm:text-2xl md:text-[24px] font-bold tracking-[0.2em] text-[#221b18] uppercase">
-            SHOP BY CATEGORY
-          </h2>
+        <div className="mb-6 md:mb-8 flex items-baseline justify-between">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#47352F]">
+              CURATED DISCOVERY
+            </p>
+            <h2 className="font-sans text-xl sm:text-2xl md:text-[26px] font-bold tracking-[0.15em] text-[#221b18] uppercase">
+              SHOP BY CATEGORY
+            </h2>
+          </div>
+          <a
+            href="/shop"
+            className="text-xs font-bold uppercase tracking-wider text-[#47352F] hover:underline hidden sm:inline-block"
+          >
+            Explore All Categories →
+          </a>
         </div>
 
-        {/* 6-column Grid matching reference */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 md:gap-5">
+        {/* Category Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4 md:gap-4">
           {categoryTiles.map((cat, idx) => (
             <Reveal key={cat.title} delay={idx * 0.03}>
               <a
                 href={cat.link}
                 onMouseEnter={() => onHover(true)}
                 onMouseLeave={() => onHover(false)}
-                className="group block border-[1.5px] border-[#eedac5] bg-[#fffaf5] p-2 sm:p-2.5 transition-all duration-300 hover:border-[#47352F] hover:shadow-md"
+                className="group block border-[1.5px] border-[#eedac5] bg-[#fffaf5] p-2 sm:p-2.5 transition-all duration-300 hover:border-[#47352F] hover:shadow-md rounded-xl overflow-hidden"
               >
                 {/* Product/Model Image */}
-                <div className="aspect-[4/5] w-full overflow-hidden bg-[#f4ece3]">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[#f4ece3] rounded-lg p-2 flex items-center justify-center">
                   <img
                     src={cat.img}
                     alt={cat.title}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
 
                 {/* Content Panel */}
-                <div className="pt-3 pb-1.5 text-center">
-                  <h3 className="text-xs sm:text-[13px] font-semibold text-[#221b18] leading-tight truncate">
+                <div className="pt-2.5 pb-1 text-center">
+                  <h3 className="text-xs sm:text-[13px] font-bold text-[#221b18] leading-tight truncate">
                     {cat.title}
                   </h3>
-                  <p className="mt-1 text-sm sm:text-base font-extrabold text-black tracking-tight">
+                  <p className="mt-0.5 text-xs sm:text-sm font-extrabold text-[#2C5D2E] tracking-tight">
                     {cat.discount}
                   </p>
-                  <span className="mt-0.5 inline-block text-[11px] font-semibold text-black/75 transition-colors group-hover:text-[#47352F] group-hover:underline">
+                  <span className="mt-0.5 inline-block text-[10.5px] font-semibold text-black/70 transition-colors group-hover:text-[#47352F] group-hover:underline">
                     Shop Now
                   </span>
                 </div>
@@ -373,7 +740,7 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
   );
 }
 
-/* ------------------------------- Marquee ------------------------------- */
+/* ------------------------------- 4. Marquee ------------------------------- */
 
 function Marquee() {
   const { settings } = useStore();
@@ -381,25 +748,25 @@ function Marquee() {
     settings.marqueeItems && settings.marqueeItems.length > 0
       ? settings.marqueeItems
       : [
-          "7-Day Return Policy",
-          "Soft cotton comfort",
-          "Kids sizes 2-13Y",
-          "Oversized, polos & round necks",
-          "Hassle-free 7-day returns",
-          "Festive Christmas tees",
-          "Playful colors and prints",
-        ];
+        "100% Combed Organic Cotton",
+        "7-Day Hassle-Free Return Policy",
+        "3 Color Variants per Design",
+        "Scripture & Devotional Prints",
+        "Kids sizes 2-13Y",
+        "Festive Christmas Tees from ₹799",
+        "Express Delivery Across India",
+      ];
 
   return (
-    <section className="border-y border-border/60 bg-[#f5efe8] py-6 overflow-hidden">
+    <section className="border-y border-border/60 bg-[#f5efe8] py-5 overflow-hidden">
       <div className="mx-auto flex whitespace-nowrap animate-marquee hover:[animation-play-state:paused] w-max select-none">
         {[...items, ...items].map((it, i) => (
           <span
             key={i}
-            className="mx-6 eyebrow flex items-center gap-6 md:mx-10 md:gap-10 text-black/80"
+            className="mx-6 eyebrow flex items-center gap-6 md:mx-10 md:gap-10 text-black/80 font-semibold"
           >
             {it}
-            <span className="inline-block h-1 w-1 rounded-full bg-[#47352F]" />
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#47352F]" />
           </span>
         ))}
       </div>
@@ -407,7 +774,269 @@ function Marquee() {
   );
 }
 
-/* ------------------------ Homepage Short About Us ------------------------ */
+/* ------------------------------- 5. Showcase (Product Cards matching Image 3) ------------------------------- */
+
+function ShowcaseSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const { products } = useStore();
+  const [selectedTab, setSelectedTab] = useState<string>("All");
+
+  const tabs = [
+    { id: "All", label: "All Styles" },
+    { id: "Oversized", label: "🔥 Oversized Tees" },
+    { id: "Christmas", label: "🎄 Christmas Edition" },
+    { id: "Men T-Shirts", label: "Men's Tees" },
+    { id: "Women T-Shirts", label: "Women's Tees" },
+    { id: "Kids T-Shirts", label: "Kids' Tees" },
+    { id: "Unisex Hoodie", label: "Hoodies" },
+  ];
+
+  const filtered = useMemo(() => {
+    return products.filter((p) => {
+      const pCat = (p.category || "").toLowerCase();
+      const pSub = (p.subCategory || "").toLowerCase();
+      const pBadge = (p.badge || "").toLowerCase();
+      const pNote = (p.note || "").toLowerCase();
+      const pName = (p.name || "").toLowerCase();
+
+      if (selectedTab === "All") return true;
+      if (selectedTab === "Oversized") {
+        return (
+          pCat.includes("oversize") ||
+          pSub.includes("oversize") ||
+          pBadge.includes("oversize") ||
+          pNote.includes("oversize") ||
+          pName.includes("oversize")
+        );
+      }
+      if (selectedTab === "Christmas") {
+        return (
+          pCat.includes("christmas") ||
+          pSub.includes("christmas") ||
+          pBadge.includes("christmas") ||
+          pNote.includes("christmas")
+        );
+      }
+      return p.category === selectedTab;
+    });
+  }, [products, selectedTab]);
+
+  return (
+    <section id="shop" className="relative py-14 md:py-24 bg-[#FAF6F0]">
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12">
+        <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <Reveal>
+            <p className="eyebrow mb-2 text-[#47352F] tracking-[0.25em]">
+              THE DEVOTIONAL & CHRISTMAS PICKS
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl leading-[1.05] md:text-5xl font-bold text-[#221B18]">
+              Woven with purpose.
+              <br />
+              <span className="italic font-normal text-[#47352F]/80">Wear your story. Walk in grace.</span>
+            </h2>
+          </Reveal>
+
+          {/* Category Filter Tabs */}
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setSelectedTab(tab.id)}
+                className={`rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition cursor-pointer ${
+                  selectedTab === tab.id
+                    ? "bg-[#47352F] text-white shadow-sm"
+                    : "border border-black/10 bg-white text-black/75 hover:border-[#47352F]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Product Grid: 2x2 on mobile screens (grid-cols-2), 3-4 cols on desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
+          {filtered.map((p, i) => (
+            <ShoppableProductCard key={p.id} product={p} index={i} onHover={onHover} />
+          ))}
+        </div>
+
+        {/* Action Link to Full Shop */}
+        <div className="mt-10 sm:mt-14 text-center">
+          <a
+            href="/shop"
+            className="inline-flex items-center gap-2 sm:gap-3 rounded-full bg-[#47352F] px-6 sm:px-8 py-3 sm:py-3.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#34241E] shadow-sm"
+          >
+            Explore Complete Apparel Catalog ({products.length})
+            <span aria-hidden>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------- Shoppable Product Card (Matching Image 3) ------------------------------- */
+
+function ShoppableProductCard({
+  product,
+  index,
+  onHover,
+}: {
+  product: Product;
+  index: number;
+  onHover: (v: boolean) => void;
+}) {
+  const { addToCart } = useCart();
+  const colors = product.colors && product.colors.length > 0 ? product.colors : [];
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
+  const activeColor = colors[selectedColorIdx];
+  const displayImg = activeColor?.img || product.img;
+
+  const discountPercent = calculateDiscountPercent(product.price, product.originalPrice);
+
+  return (
+    <Reveal delay={index * 0.04}>
+      <article
+        className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border border-black/8 bg-white p-2.5 sm:p-3.5 shadow-2xs transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full"
+        onMouseEnter={() => onHover(true)}
+        onMouseLeave={() => onHover(false)}
+      >
+        {/* Card Image Container: Warm cream background matching Image 3 */}
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#F5EFE6] border border-black/5 flex items-center justify-center p-2 sm:p-3">
+          {/* Main T-Shirt Mockup Image with Headless Crop */}
+          <a
+            href={`/product/${product.id}${activeColor?.name ? `?color=${encodeURIComponent(activeColor.name)}` : ""}`}
+            className="h-full w-full flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src={displayImg}
+              alt={`${product.name} — ${activeColor?.name || "Model Cut"}`}
+              loading="lazy"
+              className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          </a>
+
+          {/* Badge at Top Left matching Image 3 (e.g. CHRISTMAS EDITION, KIDS FAVORITE, FAITH BESTSELLER) */}
+          <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 z-10">
+            <span className="rounded-full bg-[#2A1E1A] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-[#E5CFAC] shadow-xs">
+              {product.badge || "THREADS EDITION"}
+            </span>
+          </div>
+
+          {/* Headless Model Framing Label */}
+          <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 rounded-full bg-white/90 px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
+            Model Fit
+          </div>
+
+          {/* Quick Add To Bag Bar Overlay on bottom of Image Container matching Image 3 */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addToCart(product, undefined, activeColor?.name);
+            }}
+            className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-1.5 bg-[#2A1E1A]/95 py-2 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-white opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-black"
+          >
+            QUICK ADD TO BAG +
+          </button>
+        </div>
+
+        {/* Interactive Color Variant Swatches below image */}
+        {colors.length > 0 && (
+          <div className="mt-2 flex items-center justify-between gap-1 px-0.5">
+            <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+              {colors.map((c, cIdx) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  title={c.name}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedColorIdx(cIdx);
+                  }}
+                  onMouseEnter={() => setSelectedColorIdx(cIdx)}
+                  className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 rounded-full border transition-all cursor-pointer ${
+                    selectedColorIdx === cIdx
+                      ? "scale-115 ring-2 ring-[#47352F] ring-offset-1 border-[#47352F] shadow-2xs"
+                      : "border-black/25 opacity-75 hover:opacity-100 hover:scale-110"
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-semibold text-black/60 truncate max-w-[80px] sm:max-w-[100px]">
+              {activeColor?.name}
+            </span>
+          </div>
+        )}
+
+        {/* Product Details Section matching Image 3 */}
+        <div className="mt-2 px-0.5 flex flex-col flex-1 justify-between">
+          <div>
+            {/* Row 1: Department · Category on left, Sizes on right matching Image 3 */}
+            <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10.5px]">
+              <span className="font-extrabold uppercase tracking-wider text-[#47352F] truncate">
+                {product.department && product.subCategory
+                  ? `${product.department} · ${product.subCategory}`
+                  : product.category}
+              </span>
+              {product.sizes && product.sizes.length > 0 && (
+                <span className="text-[8.5px] sm:text-[10px] font-semibold text-black/50 tracking-wider uppercase">
+                  {product.sizes.slice(0, 4).join(" ")}
+                </span>
+              )}
+            </div>
+
+            {/* Row 2: Product Title */}
+            <a
+              href={`/product/${product.id}${activeColor?.name ? `?color=${encodeURIComponent(activeColor.name)}` : ""}`}
+              className="mt-1 block hover:text-[#47352F] transition-colors"
+            >
+              <h3 className="font-serif text-xs sm:text-base font-bold text-[#221B18] leading-snug line-clamp-1">
+                {product.name}
+              </h3>
+            </a>
+
+            {/* Row 3: Product Note / Fabric Description matching Image 3 */}
+            <p className="mt-0.5 text-[10px] sm:text-xs text-black/60 line-clamp-1">
+              {product.note || product.description?.slice(0, 50)}
+            </p>
+          </div>
+
+          {/* Row 4: Price & Crossed-Out Original Price on left, Details → on right matching Image 3 */}
+          <div className="mt-2.5 pt-2 border-t border-black/5 flex items-baseline justify-between">
+            <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+              <span className="text-xs sm:text-base font-extrabold text-[#221B18]">
+                {product.price}
+              </span>
+              {product.originalPrice && (
+                <span className="text-[10px] sm:text-xs text-black/45 line-through font-normal">
+                  {product.originalPrice}
+                </span>
+              )}
+              {discountPercent > 0 && (
+                <span className="text-[9px] sm:text-[10.5px] font-bold text-[#2C5D2E]">
+                  ({discountPercent}% OFF)
+                </span>
+              )}
+            </div>
+
+            <a
+              href={`/product/${product.id}${activeColor?.name ? `?color=${encodeURIComponent(activeColor.name)}` : ""}`}
+              className="text-[10.5px] sm:text-xs font-bold text-[#47352F] hover:underline whitespace-nowrap ml-1"
+            >
+              Details →
+            </a>
+          </div>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+/* ------------------------ 6. Homepage Short About Us ------------------------ */
 
 function HomepageAboutUs({ onHover }: { onHover: (v: boolean) => void }) {
   return (
@@ -418,7 +1047,7 @@ function HomepageAboutUs({ onHover }: { onHover: (v: boolean) => void }) {
           <div className="md:col-span-5 text-center md:text-left">
             <Reveal>
               <p className="eyebrow mb-3 text-[#47352F] tracking-[0.3em]">
-                HOMEPAGE — SHORT ABOUT US
+                HOMEPAGE — OUR PURPOSE
               </p>
               <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight text-[#221b18] leading-[1.05]">
                 THREADS OF EDEN
@@ -486,437 +1115,21 @@ function HomepageAboutUs({ onHover }: { onHover: (v: boolean) => void }) {
   );
 }
 
-/* ------------------------------- Showcase ------------------------------- */
-
-function ShowcaseSection({ onHover }: { onHover: (v: boolean) => void }) {
-  const { products, categories } = useStore();
-  const [selectedCat, setSelectedCat] = useState("All");
-  const [christmasDept, setChristmasDept] = useState<"All" | "Men" | "Women" | "Kids">("All");
-  const [christmasSub, setChristmasSub] = useState<string>("All");
-
-  const isChristmas = (selectedCat || "").toLowerCase().includes("christmas");
-
-  const handleCategorySelect = (cat: string) => {
-    setSelectedCat(cat);
-    if (!(cat || "").toLowerCase().includes("christmas")) {
-      setChristmasDept("All");
-      setChristmasSub("All");
-    }
-  };
-
-  const filtered = useMemo(() => {
-    return products.filter((p) => {
-      const pCat = (p.category || "").toLowerCase();
-      const isProductChristmas = pCat.includes("christmas");
-      let matchCat = false;
-      if (selectedCat === "All") {
-        matchCat = true;
-      } else if (isChristmas) {
-        matchCat = isProductChristmas;
-      } else {
-        matchCat = p.category === selectedCat;
-      }
-
-      if (!matchCat) return false;
-
-      if (isChristmas) {
-        if (christmasDept !== "All") {
-          if (!p.department || p.department.toLowerCase() !== christmasDept.toLowerCase()) {
-            return false;
-          }
-        }
-        if (christmasSub !== "All") {
-          if (!p.subCategory || p.subCategory.toLowerCase() !== christmasSub.toLowerCase()) {
-            return false;
-          }
-        }
-      }
-
-      return true;
-    });
-  }, [products, selectedCat, isChristmas, christmasDept, christmasSub]);
-
-  return (
-    <section id="shop" className="relative py-20 md:py-36">
-      <div className="mx-auto max-w-[1600px] px-4 md:px-12">
-        <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <Reveal>
-            <p className="eyebrow mb-4 md:mb-6 text-[#47352F]">The Curated Collection</p>
-            <h2 className="font-display text-3xl leading-[1.05] md:text-7xl">
-              Woven with purpose.
-              <br />
-              <span className="italic text-[#47352F]/80">Inspired by grace & memory.</span>
-            </h2>
-          </Reveal>
-
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => {
-              const isXmas = (cat || "").toLowerCase().includes("christmas");
-              return (
-                <button
-                  key={cat}
-                  onClick={() => handleCategorySelect(cat)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                    selectedCat === cat
-                      ? "bg-[#47352F] text-white shadow-sm"
-                      : "border border-black/10 bg-white text-black/70 hover:border-[#47352F]"
-                  }`}
-                >
-                  {isXmas ? `🎄 ${cat}` : cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Christmas Sub-Filter Bar if Christmas Category is Active */}
-        {isChristmas && (
-          <div className="mb-12 rounded-2xl border border-[#47352F]/15 bg-[#fbf7f0] p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#47352F]/10 pb-3 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm">🎄</span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#47352F]">
-                  Christmas Sub-Filters
-                </span>
-              </div>
-              {(christmasDept !== "All" || christmasSub !== "All") && (
-                <button
-                  onClick={() => {
-                    setChristmasDept("All");
-                    setChristmasSub("All");
-                  }}
-                  className="text-xs font-medium text-[#8A1822] hover:underline"
-                >
-                  Reset Sub-Filters
-                </button>
-              )}
-            </div>
-
-            {/* Department Level Tabs */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="text-xs font-semibold text-black/60 mr-1">Department:</span>
-              {(["All", "Men", "Women", "Kids"] as const).map((dept) => (
-                <button
-                  key={dept}
-                  onClick={() => {
-                    setChristmasDept(dept);
-                    setChristmasSub("All");
-                  }}
-                  className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
-                    christmasDept === dept
-                      ? "bg-[#8A1822] text-white shadow-xs"
-                      : "border border-black/10 bg-white text-black/80 hover:border-[#8A1822]"
-                  }`}
-                >
-                  {dept === "All" ? "All Festive" : dept}
-                </button>
-              ))}
-            </div>
-
-            {/* Subcategory Pills */}
-            <div className="rounded-xl bg-white/80 p-3 border border-black/5">
-              {christmasDept === "Men" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-[#47352F]">Men's:</span>
-                  <button
-                    onClick={() => setChristmasSub("All")}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      christmasSub === "All" ? "bg-[#47352F] text-white" : "bg-black/5 text-black/70"
-                    }`}
-                  >
-                    All Men's
-                  </button>
-                  {["Round Neck", "Polo", "Hoodies"].map((sub) => (
-                    <button
-                      key={sub}
-                      onClick={() => setChristmasSub(sub)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                        christmasSub.toLowerCase() === sub.toLowerCase()
-                          ? "bg-[#47352F] text-white"
-                          : "bg-black/5 text-black/70 hover:bg-[#47352F]/10"
-                      }`}
-                    >
-                      {sub}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {christmasDept === "Women" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-[#47352F]">Women's:</span>
-                  <button
-                    onClick={() => setChristmasSub("All")}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      christmasSub === "All" ? "bg-[#47352F] text-white" : "bg-black/5 text-black/70"
-                    }`}
-                  >
-                    All Women's
-                  </button>
-                  {["Round Neck", "Polo", "Hoodies"].map((sub) => (
-                    <button
-                      key={sub}
-                      onClick={() => setChristmasSub(sub)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                        christmasSub.toLowerCase() === sub.toLowerCase()
-                          ? "bg-[#47352F] text-white"
-                          : "bg-black/5 text-black/70 hover:bg-[#47352F]/10"
-                      }`}
-                    >
-                      {sub}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {christmasDept === "Kids" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-[#47352F]">Kids':</span>
-                  <button
-                    onClick={() => setChristmasSub("All")}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      christmasSub === "All" ? "bg-[#47352F] text-white" : "bg-black/5 text-black/70"
-                    }`}
-                  >
-                    All Kids'
-                  </button>
-                  {["Boys", "Girls"].map((sub) => (
-                    <button
-                      key={sub}
-                      onClick={() => setChristmasSub(sub)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                        christmasSub.toLowerCase() === sub.toLowerCase()
-                          ? "bg-[#47352F] text-white"
-                          : "bg-black/5 text-black/70 hover:bg-[#47352F]/10"
-                      }`}
-                    >
-                      {sub}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {christmasDept === "All" && (
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-[#47352F]">Men:</span>
-                    {["Round Neck", "Polo", "Hoodies"].map((sub) => (
-                      <button
-                        key={sub}
-                        onClick={() => {
-                          setChristmasDept("Men");
-                          setChristmasSub(sub);
-                        }}
-                        className="rounded-full bg-black/5 px-2.5 py-0.5 text-[11px] text-black/80 hover:bg-[#8A1822] hover:text-white transition"
-                      >
-                        {sub}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-[#47352F]">Women:</span>
-                    {["Round Neck", "Polo", "Hoodies"].map((sub) => (
-                      <button
-                        key={sub}
-                        onClick={() => {
-                          setChristmasDept("Women");
-                          setChristmasSub(sub);
-                        }}
-                        className="rounded-full bg-black/5 px-2.5 py-0.5 text-[11px] text-black/80 hover:bg-[#8A1822] hover:text-white transition"
-                      >
-                        {sub}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-[#47352F]">Kids:</span>
-                    {["Boys", "Girls"].map((sub) => (
-                      <button
-                        key={sub}
-                        onClick={() => {
-                          setChristmasDept("Kids");
-                          setChristmasSub(sub);
-                        }}
-                        className="rounded-full bg-black/5 px-2.5 py-0.5 text-[11px] text-black/80 hover:bg-[#8A1822] hover:text-white transition"
-                      >
-                        {sub}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:gap-x-8 md:gap-y-16">
-          {filtered.map((p, i) => (
-            <ProductCard key={p.id} product={p} index={i} onHover={onHover} />
-          ))}
-        </div>
-
-        {/* Action Link to Full Shop */}
-        <div className="mt-16 text-center">
-          <a
-            href="/shop"
-            className="inline-flex items-center gap-3 rounded-full border border-[#47352F] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#47352F] transition hover:bg-[#47352F] hover:text-white"
-          >
-            Explore All Styles ({products.length})<span aria-hidden>→</span>
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProductCard({
-  product,
-  index,
-  onHover,
-}: {
-  product: Product;
-  index: number;
-  onHover: (v: boolean) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [30, -30]);
-  const { addToCart } = useCart();
-
-  return (
-    <Reveal delay={index * 0.05}>
-      <div
-        ref={ref}
-        className="group cursor-pointer"
-        onMouseEnter={() => onHover(true)}
-        onMouseLeave={() => onHover(false)}
-      >
-        <a
-          href={`/product/${product.id}`}
-          className="relative aspect-[3/4] overflow-hidden rounded-xl bg-secondary md:aspect-[4/5] border border-black/5 block"
-        >
-          <motion.div style={{ y }} className="h-[115%] w-full -mt-[7%]">
-            <img
-              src={product.img}
-              alt={product.name}
-              width={800}
-              height={1000}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-          </motion.div>
-
-          {/* Badge */}
-          {product.badge && (
-            <div className="absolute top-3 left-3 z-10 rounded-full bg-[#221b18]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E5CFAC] backdrop-blur">
-              {product.badge}
-            </div>
-          )}
-
-          {/* Desktop quick-add overlay */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              addToCart(product);
-            }}
-            className="absolute inset-x-0 bottom-0 hidden translate-y-full items-center justify-between bg-[#47352F]/95 px-6 py-4 text-white transition-transform duration-500 ease-out group-hover:translate-y-0 md:flex hover:bg-[#34241f]"
-          >
-            <span className="text-xs font-medium uppercase tracking-[0.15em]">
-              Quick Add to Bag
-            </span>
-            <span aria-hidden>+</span>
-          </button>
-
-          {/* Mobile quick-add button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              addToCart(product);
-            }}
-            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#47352F] text-white shadow-lg md:hidden"
-            aria-label="Add to bag"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-          </button>
-        </a>
-
-        <div className="mt-3 md:mt-5">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#47352F]">
-              {product.department && product.subCategory
-                ? `${product.department} · ${product.subCategory}`
-                : product.category}
-            </p>
-            {product.sizes && product.sizes.length > 0 && (
-              <span className="text-[10px] text-muted-foreground uppercase">
-                {product.sizes.join(" · ")}
-              </span>
-            )}
-          </div>
-
-          <a
-            href={`/product/${product.id}`}
-            className="hover:text-[#47352F] transition-colors block"
-          >
-            <h3 className="mt-1 text-sm font-medium leading-snug md:text-lg line-clamp-1">
-              {product.name}
-            </h3>
-          </a>
-
-          <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">{product.note}</p>
-
-          <div className="mt-2 flex items-center justify-between">
-            <div className="flex items-baseline gap-2">
-              <span className="text-sm font-semibold md:text-base">{product.price}</span>
-              {product.originalPrice && (
-                <span className="text-xs text-muted-foreground line-through">
-                  {product.originalPrice}
-                </span>
-              )}
-            </div>
-            <a
-              href={`/product/${product.id}`}
-              className="text-xs font-semibold text-[#47352F] hover:underline"
-            >
-              Details →
-            </a>
-          </div>
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-/* ------------------------------- Editorial Collections ------------------------------- */
+/* ------------------------ 7. Editorial Collections ------------------------ */
 
 function Collections({ onHover }: { onHover: (v: boolean) => void }) {
   const items = [
     {
       img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1200&auto=format&fit=crop&q=85",
-      title: "Men's Collection",
-      tag: "Timeless tees rooted in faith",
-      href: "/shop?category=Men+T-Shirts",
+      title: "Oversized Streetwear",
+      tag: "Drop-shoulder boxy comfort · 240 GSM",
+      href: "/shop?category=Oversized+T-Shirts",
     },
     {
       img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1200&auto=format&fit=crop&q=85",
-      title: "Women's Collection",
-      tag: "Graceful silhouettes & comfort",
-      href: "/shop?category=Women+T-Shirts",
+      title: "Christmas Collection",
+      tag: "Nativity silhouettes & joyous tidings",
+      href: "/shop?category=Christmas+Tees",
     },
     {
       img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=1200&auto=format&fit=crop&q=85",
@@ -928,7 +1141,7 @@ function Collections({ onHover }: { onHover: (v: boolean) => void }) {
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1200&auto=format&fit=crop&q=85",
       title: "Devotional Keepsakes",
       tag: "Illuminated LED & solid wood frames",
-      href: "/shop?category=LED+Photo+Frame",
+      href: "/shop?category=Photo+Frames",
     },
   ];
 
@@ -999,7 +1212,7 @@ function EditorialCard({
   );
 }
 
-/* ------------------------------- Featured Product ------------------------------- */
+/* ------------------------ 8. Featured Product ------------------------ */
 
 function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
   const { products } = useStore();
@@ -1009,7 +1222,7 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
   if (!featured) return null;
 
   return (
-    <section className="relative overflow-hidden bg-[#fbf7f0] py-20 md:py-40">
+    <section className="relative overflow-hidden bg-[#fbf7f0] py-20 md:py-36">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 md:grid-cols-2 md:gap-16 md:px-12">
         <div className="relative order-2 md:order-1">
           <Reveal>
@@ -1048,8 +1261,8 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
             className="mt-10 grid grid-cols-3 gap-4 border-t border-border pt-8 md:mt-14 md:gap-8 md:pt-10"
           >
             {[
-              ["Premium", "Organic Cotton"],
-              ["6", "Curated Categories"],
+              ["240 GSM", "Heavy Combed Cotton"],
+              ["3 Variants", "Per Scripture Artwork"],
               ["Faith-Rooted", "Inspired by Grace"],
             ].map(([v, l]) => (
               <div key={l}>
@@ -1077,7 +1290,7 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
   );
 }
 
-/* ------------------------------- CTA ------------------------------- */
+/* ------------------------ 8. Final CTA Section ------------------------ */
 
 function CTASection({ onHover }: { onHover: (v: boolean) => void }) {
   return (

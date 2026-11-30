@@ -85,12 +85,13 @@ export function Nav() {
   }, [products, searchQuery]);
 
   const popularSearches = [
+    "Oversized Tees",
+    "Christmas Tees",
+    "Scripture Tees",
     "Men T-Shirts",
     "Kids T-Shirts",
     "Women T-Shirts",
     "Unisex Hoodie",
-    "LED Photo Frame",
-    "Regular Photo Frame",
   ];
 
   const handleSelectProduct = (productId: string) => {
@@ -100,8 +101,17 @@ export function Nav() {
 
   const navLinks = [
     { label: "Shop", href: "/shop" },
-    { label: "Size & Fit Guide", href: "/size-guide" },
-    { label: "About Us", href: "/about" },
+    { label: "Oversized", href: "/shop?category=Oversized+T-Shirts" },
+    { label: "Christmas", href: "/shop?category=Christmas+Tees" },
+    { label: "Men", href: "/shop?category=Men+T-Shirts" },
+    { label: "Women", href: "/shop?category=Women+T-Shirts" },
+    { label: "Kids", href: "/shop?category=Kids+T-Shirts" },
+    { label: "About", href: "/about" },
+  ];
+
+  const mobileOnlyLinks = [
+    { label: "Scripture Series", href: "/shop?category=Scripture+Tees" },
+    { label: "Size Guide", href: "/size-guide" },
   ];
 
   return (
@@ -113,23 +123,23 @@ export function Nav() {
             : "bg-[#f7f2eb]/70 backdrop-blur-sm"
         }`}
       >
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 py-4 md:px-12 md:py-5">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-3.5 md:px-10 md:py-4">
           {/* Logo */}
-          <a href="/" className="z-10 flex items-center gap-3">
+          <a href="/" className="z-10 flex shrink-0 items-center gap-3">
             <img
               src={logo}
               alt="Threads of Eden logo"
-              className="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 hover:scale-[1.02]"
+              className="h-9 sm:h-10 md:h-11 w-auto object-contain transition-transform duration-300 hover:scale-[1.02]"
             />
           </a>
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-8 lg:flex">
+          <nav className="hidden items-center gap-5 xl:gap-7 lg:flex">
             {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="relative text-[12px] font-medium uppercase tracking-[0.14em] text-[#2d221c]/70 transition-colors duration-300 hover:text-[#432f26] after:absolute after:bottom-[-4px] after:left-0 after:h-[1.5px] after:w-0 after:bg-[#432f26] after:transition-all after:duration-500 hover:after:w-full"
+                className="relative whitespace-nowrap text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#2d221c]/75 transition-colors duration-300 hover:text-[#432f26] after:absolute after:bottom-[-4px] after:left-0 after:h-[1.5px] after:w-0 after:bg-[#432f26] after:transition-all after:duration-500 hover:after:w-full"
               >
                 {link.label}
               </a>
@@ -137,17 +147,18 @@ export function Nav() {
           </nav>
 
           {/* Desktop Search Bar & Actions */}
-          <div className="hidden items-center gap-3.5 lg:flex">
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
             {/* Search Bar Pill Button */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2.5 rounded-full border border-[#432f26]/20 bg-[#f7f2eb]/80 px-4 py-2 text-xs text-[#432f26]/75 transition-all hover:border-[#432f26]/40 hover:bg-white hover:shadow-xs group"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#432f26]/20 bg-[#f7f2eb]/80 px-3.5 py-2 text-xs text-[#432f26]/75 transition-all hover:border-[#432f26]/40 hover:bg-white hover:shadow-xs group cursor-pointer"
               title="Search styles (Cmd+K)"
             >
-              <Search className="h-3.5 w-3.5 text-[#432f26]/60 transition-transform group-hover:scale-110" />
-              <span className="text-[12px] font-medium tracking-wide">Search styles...</span>
-              <kbd className="hidden md:inline-flex items-center rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-mono text-[#432f26]/60">
+              <Search className="h-3.5 w-3.5 shrink-0 text-[#432f26]/60 transition-transform group-hover:scale-110" />
+              <span className="text-[11.5px] font-medium tracking-wide hidden xl:inline">Search styles...</span>
+              <span className="text-[11.5px] font-medium tracking-wide xl:hidden">Search</span>
+              <kbd className="hidden xl:inline-flex items-center rounded bg-black/5 px-1.5 py-0.5 text-[10px] font-mono text-[#432f26]/60">
                 ⌘K
               </kbd>
             </button>
@@ -156,24 +167,24 @@ export function Nav() {
             {user ? (
               <a
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#432f26]/25 bg-[#432f26]/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:bg-[#432f26] hover:text-[#fbf7f0] transition"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#432f26]/25 bg-[#432f26]/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:bg-[#432f26] hover:text-[#fbf7f0] transition"
                 title={`Signed in as ${user.name}`}
               >
-                <UserIcon className="h-3.5 w-3.5" />
+                <UserIcon className="h-3.5 w-3.5 shrink-0" />
                 <span>{user.name.split(" ")[0]}</span>
               </a>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <a
                   href="/login"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:underline px-2 py-1"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:underline px-2 py-1"
                 >
-                  <UserIcon className="h-3.5 w-3.5" />
+                  <UserIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Sign In</span>
                 </a>
                 <a
                   href="/signup"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#432f26] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#fbf7f0] hover:bg-[#34241f] transition shadow-xs"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[#432f26] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#fbf7f0] hover:bg-[#34241f] transition shadow-xs"
                 >
                   <span>Sign Up</span>
                 </a>
@@ -183,7 +194,7 @@ export function Nav() {
             {/* Bag Button */}
             <button
               onClick={() => setCartOpen(true)}
-              className="relative text-[13px] font-medium uppercase tracking-[0.12em] text-[#2d221c]/70 transition-colors hover:text-[#432f26] p-1.5"
+              className="relative shrink-0 text-[13px] font-medium uppercase tracking-[0.12em] text-[#2d221c]/70 transition-colors hover:text-[#432f26] p-1.5 cursor-pointer"
               aria-label="Shopping bag"
             >
               <ShoppingBag className="h-5 w-5" />
@@ -425,7 +436,7 @@ export function Nav() {
 
               {/* Nav Links */}
               <nav className="space-y-1">
-                {navLinks.map((link, i) => (
+                {[...navLinks, ...mobileOnlyLinks].map((link, i) => (
                   <motion.a
                     key={link.label}
                     href={link.href}

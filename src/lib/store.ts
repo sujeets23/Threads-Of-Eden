@@ -10,9 +10,10 @@ import designUnisex from "@/assets/Christmas designs/unisex.png";
 export interface ProductColor {
   name: string;
   hex: string;
+  img?: string;
 }
 
-export type DepartmentType = "Men" | "Women" | "Kids" | "Unisex";
+export type DepartmentType = "Men" | "Women" | "Kids" | "Unisex" | "Accessories";
 
 export const CHRISTMAS_SUB_FILTERS = {
   Men: ["Round Neck", "Polo", "Hoodies"],
@@ -34,6 +35,7 @@ export interface Product {
   description: string;
   img: string;
   images?: string[];
+  colorImages?: Record<string, string>;
   details: string[];
   sizes: string[];
   colors: ProductColor[];
@@ -105,15 +107,142 @@ export interface Order {
 
 export const INITIAL_CATEGORIES = [
   "All",
+  "Christmas Tees",
+  "Oversized T-Shirts",
   "Men T-Shirts",
-  "Kids T-Shirts",
   "Women T-Shirts",
+  "Kids T-Shirts",
   "Unisex Hoodie",
-  "LED Photo Frame",
-  "Regular Photo Frame",
+  "Photo Frames",
 ];
 
 export const INITIAL_PRODUCTS: Product[] = [
+  // --- Oversized T-Shirts (Designs from Christmas designs folder) ---
+  {
+    id: "holy-night-oversized-tee",
+    name: "Holy Night Nativity Oversized T-Shirt",
+    category: "Oversized T-Shirts",
+    department: "Unisex",
+    subCategory: "Oversized",
+    price: "₹999",
+    originalPrice: "₹1,499",
+    note: "240 GSM heavy combed cotton · Drop shoulder oversized fit",
+    description:
+      "A modern boxy oversized devotional tee featuring the peaceful Bethlehem nativity silhouette. Tailored with dropped shoulders and a heavy 240 GSM organic combed cotton jersey that maintains its structure all day.",
+    img: designHolyNight,
+    details: [
+      "240 GSM heavy combed organic cotton",
+      "Streetwear drop-shoulder relaxed boxy fit",
+      "High-definition soft-touch Bethlehem nativity art",
+      "Thick shape-holding ribbed crewneck collar",
+      "Pre-shrunk fabric to retain shape across washes",
+    ],
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Chalk White", hex: "#FFFFFF", img: designHolyNight },
+      { name: "Festive Crimson", hex: "#9E2A2B", img: design21 },
+      { name: "Forest Pine", hex: "#1C3F24", img: design24 },
+    ],
+    inStock: true,
+    stockCount: 45,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Oversized Fit",
+  },
+  {
+    id: "joy-to-world-oversized-tee",
+    name: "Joy to the World Nativity Oversized T-Shirt",
+    category: "Oversized T-Shirts",
+    department: "Unisex",
+    subCategory: "Oversized",
+    price: "₹999",
+    originalPrice: "₹1,499",
+    note: "Boxy streetwear fit · 240 GSM heavy cotton",
+    description:
+      "Proclaim the glad tidings in a relaxed streetwear silhouette. Crafted with premium heavyweight cotton, dropped shoulder hems, and vibrant holiday nativity ornament artwork.",
+    img: designUnisex,
+    details: [
+      "100% heavy combed cotton jersey (240 GSM)",
+      "Roomy boxy oversized fit with relaxed drape",
+      "Vibrant festive lettering with detailed nativity ornament",
+      "Reinforced twin-needle stitching",
+      "Machine wash cold inside out",
+    ],
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Pure White", hex: "#FFFFFF", img: designUnisex },
+      { name: "Pine Green", hex: "#1C3B2B", img: design24 },
+      { name: "Deep Cranberry", hex: "#8A1822", img: design21 },
+    ],
+    inStock: true,
+    stockCount: 40,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Oversized Fit",
+  },
+  {
+    id: "glory-to-god-oversized-tee",
+    name: "Glory to God Luke 2:14 Oversized T-Shirt",
+    category: "Oversized T-Shirts",
+    department: "Men",
+    subCategory: "Oversized",
+    price: "₹999",
+    originalPrice: "₹1,499",
+    note: "Collegiate relaxed fit · Pine trees & star",
+    description:
+      "Inspired by the angelic proclamation in Luke 2:14. Styled in an effortless oversized streetwear silhouette with evergreen pine tree silhouettes and the shining Bethlehem star.",
+    img: design24,
+    details: [
+      "240 GSM heavyweight combed organic cotton",
+      "Drop-shoulder oversized comfort drape",
+      "Screen-printed Luke 2:14 scripture and Bethlehem star",
+      "Seamless ribbed neckline with neck tape reinforcement",
+      "Machine washable cold",
+    ],
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Crisp White", hex: "#FFFFFF", img: design24 },
+      { name: "Pine Green", hex: "#1C3F24", img: design24 },
+      { name: "Festive Red", hex: "#9E2A2B", img: design21 },
+    ],
+    inStock: true,
+    stockCount: 36,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Luke 2:14",
+  },
+  {
+    id: "good-news-oversized-tee",
+    name: "Good News Great Joy Oversized T-Shirt",
+    category: "Oversized T-Shirts",
+    department: "Men",
+    subCategory: "Oversized",
+    price: "₹999",
+    originalPrice: "₹1,499",
+    note: "Drop shoulder streetwear cut · Luke 2:10",
+    description:
+      "'Good news. Great joy. — Luke 2:10.' A bold modern oversized tee pairing timeless scripture with festive evergreen illustrations and gold accents.",
+    img: design25,
+    details: [
+      "240 GSM heavy combed organic cotton",
+      "Roomy boxy cut with dropped shoulders",
+      "High-definition holiday typography and evergreen trees",
+      "Colorfast eco-friendly inks",
+      "Machine washable",
+    ],
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Bright White", hex: "#FFFFFF", img: design25 },
+      { name: "Forest Emerald", hex: "#1B3B2B", img: design24 },
+      { name: "Mulled Wine", hex: "#4E121D", img: design21 },
+    ],
+    inStock: true,
+    stockCount: 35,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Luke 2:10",
+  },
+
   // --- Official Christmas Collection Designs ---
   {
     id: "xmas-holy-night-tee",
@@ -136,9 +265,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Chalk White", hex: "#FFFFFF" },
-      { name: "Festive Red", hex: "#9E2A2B" },
-      { name: "Midnight Navy", hex: "#1C2A39" },
+      { name: "Chalk White", hex: "#FFFFFF", img: designHolyNight },
+      { name: "Festive Red", hex: "#9E2A2B", img: design21 },
+      { name: "Forest Pine", hex: "#1C3F24", img: design24 },
     ],
     inStock: true,
     stockCount: 45,
@@ -167,9 +296,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
     colors: [
-      { name: "Snow White", hex: "#FFFFFF" },
-      { name: "Holiday Red", hex: "#A94442" },
-      { name: "Pine Green", hex: "#1F4229" },
+      { name: "Snow White", hex: "#FFFFFF", img: designKidsHoHo },
+      { name: "Holiday Red", hex: "#A94442", img: design22 },
+      { name: "Pine Green", hex: "#1F4229", img: design24 },
     ],
     inStock: true,
     stockCount: 50,
@@ -198,9 +327,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Pure White", hex: "#FFFFFF" },
-      { name: "Holiday Green", hex: "#1C3B2B" },
-      { name: "Deep Cranberry", hex: "#8A1822" },
+      { name: "Pure White", hex: "#FFFFFF", img: designUnisex },
+      { name: "Pine Green", hex: "#1C3B2B", img: design24 },
+      { name: "Deep Cranberry", hex: "#8A1822", img: design21 },
     ],
     inStock: true,
     stockCount: 40,
@@ -229,9 +358,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Pure White", hex: "#FFFFFF" },
-      { name: "Berry Scarlet", hex: "#9E2A2B" },
-      { name: "Warm Cream", hex: "#F5EFE6" },
+      { name: "Pure White", hex: "#FFFFFF", img: design21 },
+      { name: "Berry Scarlet", hex: "#9E2A2B", img: design22 },
+      { name: "Warm Cream", hex: "#F5EFE6", img: designHolyNight },
     ],
     inStock: true,
     stockCount: 35,
@@ -260,9 +389,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
     colors: [
-      { name: "Christmas Red", hex: "#D62828" },
-      { name: "Pine Green", hex: "#1C3F24" },
-      { name: "Snow White", hex: "#FFFFFF" }
+      { name: "Christmas Red", hex: "#D62828", img: design22 },
+      { name: "Pine Green", hex: "#1C3F24", img: design24 },
+      { name: "Snow White", hex: "#FFFFFF", img: designKidsHoHo },
     ],
     inStock: true,
     stockCount: 42,
@@ -291,9 +420,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
     colors: [
-      { name: "Pure White", hex: "#FFFFFF" },
-      { name: "Ice Blue", hex: "#A8DADC" },
-      { name: "Holiday Red", hex: "#E63946" }
+      { name: "Pure White", hex: "#FFFFFF", img: design23 },
+      { name: "Pine Green", hex: "#1C3F24", img: design24 },
+      { name: "Holiday Red", hex: "#E63946", img: design22 },
     ],
     inStock: true,
     stockCount: 38,
@@ -322,9 +451,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Crisp White", hex: "#FFFFFF" },
-      { name: "Pine Green", hex: "#1C3F24" },
-      { name: "Oatmeal Heather", hex: "#E9ECEF" }
+      { name: "Crisp White", hex: "#FFFFFF", img: design24 },
+      { name: "Pine Green", hex: "#1C3F24", img: design24 },
+      { name: "Oatmeal Heather", hex: "#E9ECEF", img: designHolyNight },
     ],
     inStock: true,
     stockCount: 36,
@@ -340,7 +469,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     subCategory: "Christmas",
     price: "₹899",
     originalPrice: "₹1,299",
-    note: "Luke 2:10 scripture · Evergreen trees & Santa cap",
+    note: "Luke 2:10 scripture · Evergreen trees & festive typography",
     description:
       "'Good news. Great joy. — Luke 2:10.' A spirited festive design blending timeless Scripture with joyful evergreen holiday aesthetics and gold lettering.",
     img: design25,
@@ -353,9 +482,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Bright White", hex: "#FFFFFF" },
-      { name: "Forest Emerald", hex: "#1B3B2B" },
-      { name: "Mulled Wine", hex: "#4E121D" }
+      { name: "Bright White", hex: "#FFFFFF", img: design25 },
+      { name: "Forest Emerald", hex: "#1B3B2B", img: design24 },
+      { name: "Mulled Wine", hex: "#4E121D", img: design21 },
     ],
     inStock: true,
     stockCount: 32,
@@ -363,290 +492,22 @@ export const INITIAL_PRODUCTS: Product[] = [
     isNewArrival: true,
     badge: "Luke 2:10",
   },
+
+  // --- Unisex Hoodie ---
   {
-    id: "signature-mercerized-polo",
-    name: "Everyday Kids Polo T-Shirt",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Polo",
-    price: "₹899",
-    originalPrice: "₹1,199",
-    note: "Soft cotton piqué · Easy everyday fit",
-    description:
-      "A comfortable kids polo made for school days, family outings, and everything in between. Finished with a classic collar and an easy-to-wear fit.",
-    img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Soft, breathable cotton piqué",
-      "Classic polo collar with a neat button placket",
-      "Comfortable fit for everyday movement",
-      "Easy-care fabric for busy family routines",
-      "Available in kids' age-based sizes",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Ocean Blue", hex: "#3A668C" },
-      { name: "Bright White", hex: "#F7F7F5" },
-      { name: "Cherry Red", hex: "#A94442" },
-    ],
-    inStock: true,
-    stockCount: 42,
-    isFeatured: true,
-    badge: "Bestseller",
-  },
-  {
-    id: "heavyweight-oversized-tee",
-    name: "Play-All-Day Kids Oversized T-Shirt",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Oversized",
-    price: "₹799",
-    originalPrice: "₹1,099",
-    note: "Roomy relaxed fit · Soft cotton jersey",
-    description:
-      "A roomy, relaxed tee with dropped shoulders and plenty of space to play. Soft cotton jersey keeps this easygoing favorite comfortable from morning to bedtime.",
-    img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Relaxed oversized shape with dropped shoulders",
-      "Soft cotton jersey for all-day comfort",
-      "Easy-to-wear round neckline",
-      "Room to move, run, and play",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Sunshine Yellow", hex: "#E5BC4F" },
-      { name: "Ocean Blue", hex: "#3A668C" },
-      { name: "Soft Sand", hex: "#D4C5B9" },
-    ],
-    inStock: true,
-    stockCount: 65,
-    isFeatured: true,
-    badge: "Must-Have",
-  },
-  {
-    id: "supima-luxury-crewneck",
-    name: "Classic Kids Round Neck T-Shirt",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Round Neck",
-    price: "₹699",
-    originalPrice: "₹899",
-    note: "Everyday cotton tee · Classic regular fit",
-    description:
-      "A simple, soft round neck tee that pairs with just about anything. An everyday staple designed to feel comfortable through school, play, and weekends.",
-    img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Soft cotton jersey",
-      "Classic round neckline",
-      "Comfortable regular fit",
-      "Easy to layer under jackets and sweaters",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Berry Pink", hex: "#C85E78" },
-      { name: "Bright White", hex: "#FFFFFF" },
-      { name: "Warm Stone", hex: "#EBE7DF" },
-    ],
-    inStock: true,
-    stockCount: 38,
-    isFeatured: true,
-    badge: "Signature",
-  },
-  {
-    id: "minimalist-waffle-henley",
-    name: "Merry & Bright Kids Christmas T-Shirt",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Girls",
-    price: "₹899",
-    originalPrice: "₹1,199",
-    note: "Festive graphic tee · Limited holiday edition",
-    description:
-      "Bring a little extra cheer to the holidays with this playful Christmas edition tee. Made for festive photos, family gatherings, and all the excitement of the season.",
-    img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Cheerful holiday-inspired graphic",
-      "Soft cotton jersey",
-      "Comfortable fit for festive celebrations",
-      "Easy-to-style round neckline",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Christmas Red", hex: "#A94442" },
-      { name: "Snow White", hex: "#F7F7F5" },
-      { name: "Midnight Blue", hex: "#1C2A39" },
-    ],
-    inStock: true,
-    stockCount: 24,
-    isFeatured: false,
-    badge: "Holiday Girls",
-  },
-  {
-    id: "knit-fine-gauge-polo",
-    name: "Little Explorer Striped Kids Polo",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Boys",
-    price: "₹999",
-    originalPrice: "₹1,299",
-    note: "Playful stripes · Soft piqué cotton",
-    description:
-      "A cheerful striped polo that brings a little color to everyday outfits. The classic collar and comfortable cotton feel make it an easy pick for outings and celebrations.",
-    img: "https://images.unsplash.com/photo-1625910513413-7e5c545f949c?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Soft cotton piqué",
-      "Classic polo collar and button placket",
-      "Colorful all-over stripes",
-      "Comfortable fit for active days",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Berry Stripe", hex: "#C85E78" },
-      { name: "Chalk Ivory", hex: "#F4F3EE" },
-      { name: "Ocean Stripe", hex: "#3A668C" },
-    ],
-    inStock: true,
-    stockCount: 19,
-    isFeatured: true,
-    badge: "Popular Pick",
-  },
-  {
-    id: "raw-cut-boxy-tee",
-    name: "Weekend Adventure Kids Oversized Tee",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Boys",
-    price: "₹849",
-    originalPrice: "₹1,099",
-    note: "Easy oversized shape · Everyday comfort",
-    description:
-      "An easy oversized tee for little adventurers. The roomy shape and soft feel make it a comfortable choice for playdates, trips, and relaxed weekends.",
-    img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Roomy oversized fit with relaxed sleeves",
-      "Soft cotton jersey",
-      "Comfortable round neckline",
-      "Designed for easy movement",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Playful Blue", hex: "#3A668C" },
-      { name: "Natural Cotton", hex: "#EDE8DC" },
-    ],
-    inStock: true,
-    stockCount: 31,
-    isFeatured: false,
-    badge: "Limited",
-  },
-  {
-    id: "riviera-striped-polo",
-    name: "Santa's Favorite Kids Christmas Tee",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Boys",
-    price: "₹899",
-    originalPrice: "₹1,199",
-    note: "Festive print · Made for holiday fun",
-    description:
-      "A fun holiday tee for little ones who love the magic of Christmas. Pair it with jeans or leggings for a ready-to-celebrate outfit.",
-    img: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Festive Christmas-inspired print",
-      "Soft cotton jersey",
-      "Easy-to-wear round neckline",
-      "Comfortable for parties and family photos",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Holiday Red", hex: "#A94442" },
-      { name: "Snow White", hex: "#F7F7F5" },
-    ],
-    inStock: true,
-    stockCount: 22,
-    isFeatured: false,
-    badge: "Holiday Boys",
-  },
-  // Men T-Shirts Collection
-  {
-    id: "xmas-men-round-neck",
-    name: "Men's Festive Fir Round Neck T-Shirt",
-    category: "Men T-Shirts",
-    department: "Men",
-    subCategory: "Round Neck",
-    price: "₹999",
-    originalPrice: "₹1,499",
-    note: "Combed cotton jersey · Embroidered holiday motif",
-    description:
-      "A clean, tailored holiday round neck tee in deep festive colors. Crafted from combed cotton with a discreet embroidered fir tree insignia on the chest.",
-    img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "100% premium combed cotton jersey",
-      "Ribbed crew neckline that holds its shape",
-      "Discreet holiday tree embroidery",
-      "Pre-shrunk fabric for reliable fit",
-      "Machine washable",
-    ],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    colors: [
-      { name: "Pine Green", hex: "#1C3F24" },
-      { name: "Cranberry Red", hex: "#8A1822" },
-      { name: "Chalk Cream", hex: "#F5EFE6" },
-    ],
-    inStock: true,
-    stockCount: 30,
-    isFeatured: true,
-    badge: "Men's Edition",
-  },
-  {
-    id: "xmas-men-polo",
-    name: "Men's Yuletide Piqué Polo T-Shirt",
-    category: "Men T-Shirts",
-    department: "Men",
-    subCategory: "Polo",
-    price: "₹1,299",
-    originalPrice: "₹1,799",
-    note: "Heavyweight piqué · Contrast collar tipping",
-    description:
-      "Elevate your holiday celebrations with this festive piqué polo. Finished with contrast collar tipping and a refined two-button placket.",
-    img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Breathable heavy cotton piqué weave",
-      "Festive contrast tipping on collar and cuff ribs",
-      "Genuine horn-style buttons",
-      "Side vent slits for movement",
-      "Machine washable cold",
-    ],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    colors: [
-      { name: "Deep Burgundy", hex: "#5C131D" },
-      { name: "Forest Emerald", hex: "#1B3B2B" },
-      { name: "Winter Cream", hex: "#FAF8F5" },
-    ],
-    inStock: true,
-    stockCount: 26,
-    isFeatured: true,
-    badge: "Men's Polo",
-  },
-  // Unisex Hoodie Collection
-  {
-    id: "xmas-men-hoodie",
-    name: "Alpine Winter Fleece Unisex Hoodie",
+    id: "xmas-nativity-fleece-hoodie",
+    name: "Christmas Nativity Classic Heavyweight Fleece Hoodie",
     category: "Unisex Hoodie",
     department: "Unisex",
     subCategory: "Hoodies",
-    price: "₹1,999",
-    originalPrice: "₹2,699",
-    note: "420 GSM winter fleece · Thermal lined hood",
+    price: "₹1,899",
+    originalPrice: "₹2,599",
+    note: "420 GSM brushed winter fleece · Nativity ornament design",
     description:
-      "Designed for cold winter nights by the fire. Heavyweight cotton fleece with a double-layered hood, kangaroo pocket, and antique brass aglets.",
-    img: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1000&auto=format&fit=crop&q=85",
+      "Designed for cold winter nights and church celebrations. Heavyweight 420 GSM cotton fleece with double-layered hood, kangaroo pouch pocket, and the iconic Joy to the World nativity ornament artwork.",
+    img: designUnisex,
     details: [
-      "420 GSM brushed winter fleece",
+      "420 GSM heavy brushed thermal fleece",
       "Double-lined hood with braided drawstrings",
       "Roomy kangaroo pouch pocket",
       "Ribbed cuffs and waistband for snug warmth",
@@ -654,194 +515,15 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Nordic Green", hex: "#223E30" },
-      { name: "Heather Coal", hex: "#2B2B2B" },
-      { name: "Mulled Wine", hex: "#4E121D" },
-    ],
-    inStock: true,
-    stockCount: 18,
-    isFeatured: true,
-    badge: "Winter Heavyweight",
-  },
-  // Women T-Shirts Collection
-  {
-    id: "xmas-women-round-neck",
-    name: "Women's Starlight Holiday Round Neck Tee",
-    category: "Women T-Shirts",
-    department: "Women",
-    subCategory: "Round Neck",
-    price: "₹949",
-    originalPrice: "₹1,399",
-    note: "Silky modal cotton · Subtle holiday shimmer",
-    description:
-      "A flattering relaxed crewneck tee with a silky drape and delicate festive metallic accent. Effortlessly pairs with festive skirts or denim.",
-    img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Soft cotton-modal blend with fluid drape",
-      "Subtle metallic holiday star motif",
-      "Flattering scoop crewneck",
-      "Curved hemline designed to wear tucked or untucked",
-      "Machine washable",
-    ],
-    sizes: ["XS", "S", "M", "L", "XL"],
-    colors: [
-      { name: "Berry Scarlet", hex: "#9E2A2B" },
-      { name: "Oatmeal Cream", hex: "#F3EAD8" },
-      { name: "Evergreen", hex: "#1C3B2B" },
-    ],
-    inStock: true,
-    stockCount: 35,
-    isFeatured: true,
-    badge: "Women's Edition",
-  },
-  {
-    id: "xmas-women-polo",
-    name: "Women's Heritage Festive Piqué Polo",
-    category: "Women T-Shirts",
-    department: "Women",
-    subCategory: "Polo",
-    price: "₹1,249",
-    originalPrice: "₹1,699",
-    note: "Tailored feminine fit · Mother-of-pearl buttons",
-    description:
-      "A tailored feminine polo cut from soft combed piqué. Features clean lines, pearlized buttons, and holiday-ready colorways.",
-    img: "https://images.unsplash.com/photo-1625910513413-7e5c545f949c?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Fine gauge cotton piqué",
-      "Tailored silhouette with subtle waist shaping",
-      "Genuine mother-of-pearl buttons",
-      "Neat ribbed collar and cuffs",
-      "Machine washable",
-    ],
-    sizes: ["XS", "S", "M", "L", "XL"],
-    colors: [
-      { name: "Ruby Red", hex: "#8E1616" },
-      { name: "Chalk Ivory", hex: "#F7F5F0" },
-      { name: "Pine Green", hex: "#1F4229" },
-    ],
-    inStock: true,
-    stockCount: 20,
-    isFeatured: true,
-    badge: "Women's Polo",
-  },
-  {
-    id: "xmas-women-hoodie",
-    name: "Fireside Cozy Plush Unisex Hoodie",
-    category: "Unisex Hoodie",
-    department: "Unisex",
-    subCategory: "Hoodies",
-    price: "₹1,899",
-    originalPrice: "₹2,599",
-    note: "Plush brushed fleece · Relaxed drop-shoulder",
-    description:
-      "Ultra-soft and delightfully cozy for cool mornings and travel. Crafted with a plush fleece interior and relaxed drop shoulders.",
-    img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Cloud-soft brushed fleece interior",
-      "Relaxed drop-shoulder oversized silhouette",
-      "Kangaroo handwarmer pocket",
-      "Tonal drawcord with metal tips",
-      "Machine washable",
-    ],
-    sizes: ["XS", "S", "M", "L", "XL"],
-    colors: [
-      { name: "Vanilla Cream", hex: "#FAF3E0" },
-      { name: "Mulled Wine", hex: "#631826" },
-      { name: "Sage Mist", hex: "#9AA594" },
+      { name: "Snow White", hex: "#FFFFFF", img: designUnisex },
+      { name: "Pine Green", hex: "#1C3F24", img: design24 },
+      { name: "Mulled Crimson", hex: "#8A1822", img: design21 },
     ],
     inStock: true,
     stockCount: 28,
     isFeatured: true,
-    badge: "Cozy Fleece",
-  },
-  // Kids T-Shirts Collection
-  {
-    id: "xmas-kids-boys-tee",
-    name: "Boys' Polar Express Graphic Kids Tee",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Boys",
-    price: "₹849",
-    originalPrice: "₹1,149",
-    note: "100% soft jersey · Festive locomotive graphic",
-    description:
-      "A festive graphic tee made for active boys. Features a retro winter train speeding across snow-covered mountains, printed on ultra-soft jersey.",
-    img: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "100% breathable cotton jersey",
-      "Durable screen print that stays bright after washing",
-      "Reinforced neckline to prevent stretching",
-      "Comfortable for winter festivities and playtime",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Midnight Navy", hex: "#1A2536" },
-      { name: "Holiday Red", hex: "#A94442" },
-    ],
-    inStock: true,
-    stockCount: 40,
-    isFeatured: true,
-    badge: "Boys Favorite",
-  },
-  {
-    id: "xmas-kids-girls-tee",
-    name: "Girls' Snowflake Magic Flutter Kids Tee",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Girls",
-    price: "₹849",
-    originalPrice: "₹1,149",
-    note: "Glitter snowflake motif · Gentle flutter sleeves",
-    description:
-      "Bring cheerful sparkle to her wardrobe. Made with gentle flutter sleeves and safe, non-scratch glitter snowflakes that catch the light.",
-    img: "https://images.unsplash.com/photo-1607453998774-d533f65dac99?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Super-soft cotton jersey",
-      "Delicate flutter sleeve detailing",
-      "Safe, no-shed glitter snowflake print",
-      "Easy-pull crewneck for quick dressing",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Peppermint Pink", hex: "#D96882" },
-      { name: "Snow White", hex: "#FAF9F5" },
-    ],
-    inStock: true,
-    stockCount: 38,
-    isFeatured: true,
-    badge: "Girls Favorite",
-  },
-  {
-    id: "french-linen-cotton-tee",
-    name: "Color Pop Kids Round Neck T-Shirt",
-    category: "Kids T-Shirts",
-    department: "Kids",
-    subCategory: "Round Neck",
-    price: "₹749",
-    originalPrice: "₹999",
-    note: "Bright everyday color · Soft cotton feel",
-    description:
-      "A bright, easy round neck tee that adds a pop of color to everyday outfits. Comfortable enough for school days and fun enough for the weekend.",
-    img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1000&auto=format&fit=crop&q=85",
-    details: [
-      "Soft cotton jersey",
-      "Classic round neckline",
-      "Easy regular fit",
-      "Pairs with shorts, jeans, and layers",
-      "Machine washable",
-    ],
-    sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
-    colors: [
-      { name: "Sunshine Yellow", hex: "#E5BC4F" },
-      { name: "Berry Pink", hex: "#C85E78" },
-      { name: "Pure White", hex: "#FFFFFF" },
-    ],
-    inStock: true,
-    stockCount: 15,
-    isFeatured: false,
-    badge: "Color Pop",
+    isNewArrival: true,
+    badge: "Heavyweight Fleece",
   },
   // LED Photo Frame Collection
   {
@@ -1104,46 +786,77 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v6";
-const CATEGORIES_KEY = "thread_roots_categories_v4";
-const SETTINGS_KEY = "thread_roots_settings_v6";
+const PRODUCTS_KEY = "thread_roots_products_v10";
+const CATEGORIES_KEY = "thread_roots_categories_v6";
+const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
 
 export function getStoredProducts(): Product[] {
   if (typeof window === "undefined") return INITIAL_PRODUCTS;
   try {
-    const raw =
-      localStorage.getItem(PRODUCTS_KEY) ||
-      localStorage.getItem("thread_roots_products_v5") ||
-      localStorage.getItem("thread_roots_products_v4") ||
-      localStorage.getItem("thread_roots_products_v3") ||
-      localStorage.getItem("arovia_apparel_products_v2");
+    const raw = localStorage.getItem(PRODUCTS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         const initialById = new Map(INITIAL_PRODUCTS.map((product) => [product.id, product]));
-        const updated = parsed.map((product) => {
+        const legacyBadIds = new Set([
+          "psalm-23-shepherd-tee",
+          "faith-can-move-mountains-tee",
+          "a-savior-is-born-nativity-tee",
+          "men-classic-polo",
+          "men-minimal-crew",
+          "kids-cozy-roundneck",
+          "kids-festive-polo",
+          "women-relaxed-crew",
+          "women-elegant-polo",
+          "minimalist-waffle-henley",
+          "essential-supima-crewneck",
+        ]);
+
+        const filtered = parsed.filter(
+          (p) => !legacyBadIds.has(p.id) && !p.name?.toLowerCase().includes("polo") && !p.category?.toLowerCase().includes("polo")
+        );
+
+        const updated = filtered.map((product) => {
           const initial = initialById.get(product.id);
           return {
             ...product,
+            colors: initial?.colors || product.colors,
             category: initial?.category || product.category || "Men T-Shirts",
             name: initial?.name || product.name || "Apparel Item",
             price: initial?.price || product.price || "₹799",
+            originalPrice: initial?.originalPrice || product.originalPrice,
             note: initial?.note || product.note || "",
-            img: initial?.img || product.img || "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80",
+            img: initial?.img || product.img,
             department: initial?.department || product.department,
             subCategory: initial?.subCategory || product.subCategory,
           };
         });
 
-        // Ensure newly added initial products (like Christmas Collection) are included
-        const storedIds = new Set(parsed.map((p) => p.id));
+        // Ensure newly added initial products (like Oversized T-Shirts) are included
+        const storedIds = new Set(updated.map((p) => p.id));
         const missingInitial = INITIAL_PRODUCTS.filter((p) => !storedIds.has(p.id));
         const merged = [...missingInitial, ...updated];
         saveStoredProducts(merged);
         return merged;
       }
     }
+    // Clean legacy product caches
+    [
+      "thread_roots_products_v9",
+      "thread_roots_products_v8",
+      "thread_roots_products_v7",
+      "thread_roots_products_v6",
+      "thread_roots_products_v5",
+      "thread_roots_products_v4",
+      "thread_roots_products_v3",
+      "arovia_apparel_products_v2",
+    ].forEach((k) => {
+      try {
+        localStorage.removeItem(k);
+      } catch (_) {}
+    });
+    saveStoredProducts(INITIAL_PRODUCTS);
   } catch (e) {
     console.error("Error reading stored products:", e);
   }
@@ -1168,12 +881,13 @@ export function getStoredCategories(): string[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         const requiredCategories = [
+          "Oversized T-Shirts",
+          "Christmas Tees",
           "Men T-Shirts",
           "Kids T-Shirts",
           "Women T-Shirts",
           "Unisex Hoodie",
-          "LED Photo Frame",
-          "Regular Photo Frame",
+          "Photo Frames",
         ];
         const hasAllRequired = requiredCategories.every((cat) => parsed.includes(cat));
         if (hasAllRequired) return parsed;
