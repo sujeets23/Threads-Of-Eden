@@ -119,11 +119,23 @@ export function Nav() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-700 ${
           scrolled
-            ? "backdrop-blur-xl bg-[#f7f2eb]/90 border-b border-[#432f26]/10 shadow-xs"
-            : "bg-[#f7f2eb]/70 backdrop-blur-sm"
+            ? "backdrop-blur-xl bg-[#faf6f0]/95 border-b border-[#173326]/15 shadow-xs"
+            : "bg-[#faf6f0]/80 backdrop-blur-sm"
         }`}
       >
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-3.5 md:px-10 md:py-4">
+        {/* Festive Christmas Announcement Strip */}
+        <div className="bg-[#173326] text-[#E5CFAC] border-b border-[#C9A25D]/25 px-3 py-1.5 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em]">
+          <span className="inline-flex items-center justify-center gap-2 flex-wrap">
+            <span>🎄 Christmas Collection Is Live</span>
+            <span className="hidden sm:inline text-[#C9A25D]">·</span>
+            <span className="hidden sm:inline text-white/90">“For Unto Us A Child Is Born” — Isaiah 9:6</span>
+            <span className="rounded-full bg-[#7A1C24] px-2 py-0.5 text-[9px] font-extrabold text-white tracking-wider">
+              CODE: EDEN300
+            </span>
+          </span>
+        </div>
+
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-3 md:px-10 md:py-3.5">
           {/* Logo */}
           <a href="/" className="z-10 flex shrink-0 items-center gap-3">
             <img
@@ -139,9 +151,13 @@ export function Nav() {
               <a
                 key={link.label}
                 href={link.href}
-                className="relative whitespace-nowrap text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#2d221c]/75 transition-colors duration-300 hover:text-[#432f26] after:absolute after:bottom-[-4px] after:left-0 after:h-[1.5px] after:w-0 after:bg-[#432f26] after:transition-all after:duration-500 hover:after:w-full"
+                className={`relative whitespace-nowrap text-[11.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-300 after:absolute after:bottom-[-4px] after:left-0 after:h-[1.5px] after:w-0 after:transition-all after:duration-500 hover:after:w-full ${
+                  link.label === "Christmas"
+                    ? "text-[#7A1C24] font-bold hover:text-[#5c1218] after:bg-[#7A1C24]"
+                    : "text-[#1B221E]/80 hover:text-[#173326] after:bg-[#173326]"
+                }`}
               >
-                {link.label}
+                {link.label === "Christmas" ? "🎄 Christmas" : link.label}
               </a>
             ))}
           </nav>
@@ -167,7 +183,7 @@ export function Nav() {
             {user ? (
               <a
                 href="/login"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#432f26]/25 bg-[#432f26]/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:bg-[#432f26] hover:text-[#fbf7f0] transition"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[#173326]/25 bg-[#173326]/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#173326] hover:bg-[#173326] hover:text-[#faf6f0] transition"
                 title={`Signed in as ${user.name}`}
               >
                 <UserIcon className="h-3.5 w-3.5 shrink-0" />
@@ -177,14 +193,14 @@ export function Nav() {
               <div className="flex shrink-0 items-center gap-2">
                 <a
                   href="/login"
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#432f26] hover:underline px-2 py-1"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#173326] hover:underline px-2 py-1"
                 >
                   <UserIcon className="h-3.5 w-3.5 shrink-0" />
                   <span>Sign In</span>
                 </a>
                 <a
                   href="/signup"
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[#432f26] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#fbf7f0] hover:bg-[#34241f] transition shadow-xs"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[#173326] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#faf6f0] hover:bg-[#0f241a] transition shadow-xs"
                 >
                   <span>Sign Up</span>
                 </a>
@@ -194,11 +210,11 @@ export function Nav() {
             {/* Bag Button */}
             <button
               onClick={() => setCartOpen(true)}
-              className="relative shrink-0 text-[13px] font-medium uppercase tracking-[0.12em] text-[#2d221c]/70 transition-colors hover:text-[#432f26] p-1.5 cursor-pointer"
+              className="relative shrink-0 text-[13px] font-medium uppercase tracking-[0.12em] text-[#1B221E]/80 transition-colors hover:text-[#173326] p-1.5 cursor-pointer"
               aria-label="Shopping bag"
             >
               <ShoppingBag className="h-5 w-5" />
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#432f26] text-[9px] font-bold text-[#fbf7f0]">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#7A1C24] text-[9px] font-bold text-white">
                 {cartCount}
               </span>
             </button>

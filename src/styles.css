@@ -46,33 +46,34 @@
 :root {
   --radius: 0.25rem;
 
-  /* Brand palette — Threads of Eden */
-  --cream: #f5efe8;
-  --beige: #eadfc9;
-  --forest: #47352f;
-  --charcoal: #221b18;
-  --gold: #c39a5b;
+  /* Brand palette — Threads of Eden (Christmas Edition) */
+  --cream: #faf6f0;
+  --beige: #f0e6d6;
+  --forest: #173326;
+  --charcoal: #1b221e;
+  --gold: #c9a25d;
   --gold-soft: #e5cfac;
+  --cranberry: #7a1c24;
 
-  --background: #f7f2eb;
-  --foreground: #2a201d;
-  --card: #fbf7f0;
-  --card-foreground: #2a201d;
-  --popover: #fbf7f0;
-  --popover-foreground: #2a201d;
-  --primary: #47352f;
-  --primary-foreground: #fff7f1;
-  --secondary: #efe0d0;
-  --secondary-foreground: #2a201d;
-  --muted: #f3eadf;
-  --muted-foreground: #625247;
-  --accent: #c39a5b;
-  --accent-foreground: #2a201d;
+  --background: #faf6f0;
+  --foreground: #1b221e;
+  --card: #fdfaf5;
+  --card-foreground: #1b221e;
+  --popover: #fdfaf5;
+  --popover-foreground: #1b221e;
+  --primary: #173326;
+  --primary-foreground: #faf6f0;
+  --secondary: #efe5d5;
+  --secondary-foreground: #1b221e;
+  --muted: #f4ece0;
+  --muted-foreground: #4c5a52;
+  --accent: #7a1c24;
+  --accent-foreground: #faf6f0;
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: #fbf7f0;
-  --border: #dcc9b8;
-  --input: #eae0d5;
-  --ring: #432f26;
+  --border: #dfd3c0;
+  --input: #ece2d4;
+  --ring: #173326;
 }
 
 .dark {
@@ -262,4 +263,27 @@
 .hero-3d-scene>div,
 .hero-3d-scene img {
   transform-style: preserve-3d;
+}
+
+@keyframes snowfall-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 108vh, 0);
+  }
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(229, 207, 172, 0.4) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation-name: snowfall-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }

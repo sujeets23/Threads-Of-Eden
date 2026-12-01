@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { instantSignUpWithoutOtp } from "@/lib/actions";
 
 export interface User {
   id: string;
@@ -87,23 +89,103 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Initialize session from localStorage
+  // Initialize session from Supabase Auth (when configured) or localStorage fallback
   useEffect(() => {
-    try {
-      const sessionRaw = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (sessionRaw) {
-        setUser(JSON.parse(sessionRaw));
+    let active = true;
+
+    async function initAuth() {
+      if (isSupabaseConfigured() && supabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          const authUser = data.session?.user;
+          if (authUser && active) {
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("name, role, avatar_url, created_at")
+              .eq("id", authUser.id)
+              .maybeSingle();
+
+            const mapped: User = {
+              id: authUser.id,
+              name:
+                profile?.name ||
+                authUser.user_metadata?.name ||
+                authUser.email?.split("@")[0] ||
+                "Member",
+              email: authUser.email || "",
+              role: profile?.role === "admin" ? "admin" : "customer",
+              avatar: profile?.avatar_url ?? undefined,
+              createdAt: profile?.created_at || authUser.created_at || new Date().toISOString(),
+            };
+            setUser(mapped);
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(mapped));
+          }
+        } catch (err) {
+          console.error("Supabase auth init error:", err);
+        } finally {
+          if (active) setIsLoading(false);
+        }
+        return;
       }
-      // Ensure seed users exist
-      const existingUsers = localStorage.getItem(STORAGE_USERS_KEY);
-      if (!existingUsers) {
-        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(INITIAL_DEMO_USERS));
+
+      try {
+        const sessionRaw = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (sessionRaw) {
+          setUser(JSON.parse(sessionRaw));
+        }
+        const existingUsers = localStorage.getItem(STORAGE_USERS_KEY);
+        if (!existingUsers) {
+          localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(INITIAL_DEMO_USERS));
+        }
+      } catch (e) {
+        console.error("Error reading auth session:", e);
+      } finally {
+        if (active) setIsLoading(false);
       }
-    } catch (e) {
-      console.error("Error reading auth session:", e);
-    } finally {
-      setIsLoading(false);
     }
+
+    initAuth();
+
+    if (isSupabaseConfigured() && supabase) {
+      const client = supabase;
+      const { data: sub } = client.auth.onAuthStateChange(async (_event, session) => {
+        if (!active) return;
+        if (!session?.user) {
+          setUser(null);
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+          return;
+        }
+        const authUser = session.user;
+        const { data: profile } = await client
+          .from("profiles")
+          .select("name, role, avatar_url, created_at")
+          .eq("id", authUser.id)
+          .maybeSingle();
+
+        const mapped: User = {
+          id: authUser.id,
+          name:
+            profile?.name ||
+            authUser.user_metadata?.name ||
+            authUser.email?.split("@")[0] ||
+            "Member",
+          email: authUser.email || "",
+          role: profile?.role === "admin" ? "admin" : "customer",
+          avatar: profile?.avatar_url ?? undefined,
+          createdAt: profile?.created_at || authUser.created_at || new Date().toISOString(),
+        };
+        setUser(mapped);
+        localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(mapped));
+      });
+      return () => {
+        active = false;
+        sub.subscription.unsubscribe();
+      };
+    }
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<boolean> => {
@@ -113,6 +195,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!cleanEmail || !cleanPassword) {
       toast.error("Please provide both email and password.");
       return false;
+    }
+
+    if (isSupabaseConfigured() && supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: cleanPassword,
+      });
+      if (error || !data.user) {
+        toast.error(error?.message || "Invalid email or password.");
+        return false;
+      }
+      toast.success("Signed in successfully!");
+      return true;
     }
 
     const users = getStoredUsers();
@@ -190,6 +285,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
+      if (isSupabaseConfigured() && supabase) {
+        try {
+          const res = await instantSignUpWithoutOtp({
+            data: { name: cleanName, email: cleanEmail, password: cleanPassword },
+          });
+          if (res.usedAdminApi) {
+            const { error: signInErr } = await supabase.auth.signInWithPassword({
+              email: cleanEmail,
+              password: cleanPassword,
+            });
+            if (signInErr) {
+              toast.error(signInErr.message);
+              return false;
+            }
+            toast.success(`Welcome to Threads of Eden, ${cleanName}!`);
+            return true;
+          }
+        } catch (err: any) {
+          toast.error(err?.message || "Could not create account.");
+          return false;
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: cleanPassword,
+          options: { data: { name: cleanName, role: "customer" } },
+        });
+        if (error || !data.user) {
+          toast.error(error?.message || "Could not create account.");
+          return false;
+        }
+        if (!data.session) {
+          toast.success(
+            "Account created! Turn off 'Confirm email' in Supabase Auth → Providers → Email for instant login without OTP.",
+          );
+          return true;
+        }
+        toast.success(`Welcome to Threads of Eden, ${cleanName}!`);
+        return true;
+      }
+
       const users = getStoredUsers();
       if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
         toast.error("An account with this email already exists. Please log in.");
@@ -242,6 +378,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    if (isSupabaseConfigured() && supabase) {
+      void supabase.auth.signOut();
+    }
     setUser(null);
     localStorage.removeItem(STORAGE_SESSION_KEY);
     toast.info("You have signed out.");

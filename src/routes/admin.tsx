@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useStore } from "@/context/StoreContext";
+import { useAuth } from "@/context/AuthContext";
 import { Product, ProductColor, Order } from "@/lib/store";
 import {
   Package,
@@ -23,6 +24,10 @@ import {
   ArrowRight,
   X,
   Image as ImageIcon,
+  Database,
+  Lock,
+  LogOut,
+  CloudUpload,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -79,6 +84,8 @@ function AdminPage() {
     categories,
     settings,
     orders,
+    isBackendConnected,
+    isSyncing,
     addProduct,
     updateProduct,
     deleteProduct,
@@ -89,10 +96,15 @@ function AdminPage() {
     updateSettings,
     updateOrderStatus,
     resetDefaults,
+    seedBackend,
   } = useStore();
+  const { user, isLoading: authLoading, login, logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
 
   // Product modal state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -106,6 +118,109 @@ function AdminPage() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSigningIn(true);
+    try {
+      await login(adminEmail, adminPassword);
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] text-[#47352F]">
+        <p className="text-sm font-medium tracking-wider uppercase">Loading Admin Console...</p>
+      </div>
+    );
+  }
+
+  if (!user || user.role !== "admin") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] px-4 py-16">
+        <div className="w-full max-w-md rounded-2xl border border-black/10 bg-white p-8 shadow-xl">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#47352F] text-white">
+              <Lock className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl font-semibold text-[#221B18]">Admin Sign In</h1>
+              <p className="text-xs text-black/60">
+                {isBackendConnected
+                  ? "Connected to Supabase Auth"
+                  : "Local Demo Mode (configure .env for Supabase)"}
+              </p>
+            </div>
+          </div>
+
+          {user && user.role !== "admin" && (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              Signed in as <strong>{user.email}</strong> (customer). Please sign in with an{" "}
+              <strong>admin</strong> account to access the console.
+            </div>
+          )}
+
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-black/70">
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                placeholder="admin@threadsofeeden.com"
+                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-black/70">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full rounded-full bg-[#47352F] py-3 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#34241E] disabled:opacity-60 cursor-pointer"
+            >
+              {signingIn ? "Signing in..." : "Enter Admin Console →"}
+            </button>
+          </form>
+
+          {!isBackendConnected && (
+            <div className="mt-5 rounded-xl bg-[#FAF6F0] border border-[#E8DED2] p-3.5 text-xs text-[#47352F]">
+              <p className="font-bold">Demo Admin Credentials:</p>
+              <p className="mt-1">
+                Email: <code className="font-mono">admin@threadsofeeden.com</code>
+              </p>
+              <p>
+                Password: <code className="font-mono">admin123</code>
+              </p>
+            </div>
+          )}
+
+          <div className="mt-6 text-center">
+            <Link to="/" className="text-xs font-medium text-black/60 hover:text-[#47352F] underline">
+              ← Back to Storefront
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Keep settings form updated if settings change externally
   const handleSettingsSave = (e: React.FormEvent) => {
@@ -132,19 +247,43 @@ function AdminPage() {
               T&R
             </span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-display text-xl font-medium tracking-tight">Admin Console</h1>
-                <span className="rounded-full bg-[#47352F]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#47352F]">
-                  Live Store Manager
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                    isBackendConnected
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  <Database className="h-3 w-3" />
+                  {isBackendConnected ? "Supabase Live" : "Local Demo Mode"}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Modify products, pricing, stock, categories, orders & layout
+                Signed in as {user.email} · Manage products, categories, orders & layout
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {isBackendConnected && (
+              <button
+                onClick={async () => {
+                  const res = await seedBackend();
+                  showToast(res.message);
+                }}
+                disabled={isSyncing}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/30 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition disabled:opacity-50 cursor-pointer"
+                title="Push current catalog & settings to Supabase"
+              >
+                <CloudUpload className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">
+                  {isSyncing ? "Syncing..." : "Sync to Supabase"}
+                </span>
+              </button>
+            )}
+
             <button
               onClick={() => {
                 if (
@@ -154,10 +293,10 @@ function AdminPage() {
                 ) {
                   resetDefaults();
                   setFormSettings(settings);
-                  showToast("Store reset to the default kidswear catalog successfully!");
+                  showToast("Store reset to the default catalog successfully!");
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black/70 hover:bg-black/5 transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-2 text-xs font-medium text-black/70 hover:bg-black/5 transition cursor-pointer"
               title="Reset products and content to default"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -172,6 +311,14 @@ function AdminPage() {
               <span>View Storefront</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
+
+            <button
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-2 text-xs font-medium text-black/70 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition cursor-pointer"
+              title="Sign out of Admin Console"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
 
@@ -1418,7 +1565,7 @@ function ProductModal({
   const [stockCount, setStockCount] = useState<number>(initialProduct?.stockCount ?? 25);
   const [inStock, setInStock] = useState<boolean>(initialProduct?.inStock ?? true);
   const [isFeatured, setIsFeatured] = useState<boolean>(initialProduct?.isFeatured ?? false);
-  const [department, setDepartment] = useState<"Men" | "Women" | "Kids" | "Unisex">(
+  const [department, setDepartment] = useState<"Men" | "Women" | "Kids" | "Unisex" | "Accessories">(
     initialProduct?.department || "Kids",
   );
   const [subCategory, setSubCategory] = useState<string>(

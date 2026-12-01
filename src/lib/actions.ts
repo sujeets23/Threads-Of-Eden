@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import crypto from "crypto";
 import { PRODUCTS } from "./products";
+import { getSupabaseAdmin } from "./supabase";
 
 // Parse price helper e.g. "₹2,499" -> 2499
 const parsePrice = (priceStr: string) => {
@@ -149,15 +150,95 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
       shipping,
       tax,
       total,
-      status: "Placed",
+      status: "Processing",
       paymentVerified: true,
       paymentMethod: "Razorpay Secure (Card/UPI)",
       razorpayPaymentId: razorpay_payment_id,
       createdAt: new Date().toISOString(),
     };
 
+    // Persist verified order to Supabase if configured
+    const adminClient = getSupabaseAdmin();
+    if (adminClient) {
+      const { error: dbErr } = await adminClient.from("orders").insert({
+        id: confirmedOrder.id,
+        customer_name: confirmedOrder.name,
+        customer_email: confirmedOrder.email,
+        customer_phone: confirmedOrder.phone,
+        shipping_address: confirmedOrder.address,
+        items: confirmedOrder.items,
+        subtotal: confirmedOrder.subtotal,
+        shipping: confirmedOrder.shipping,
+        tax: confirmedOrder.tax,
+        total: confirmedOrder.total,
+        payment_method: "razorpay",
+        status: "Processing",
+        payment_id: razorpay_payment_id,
+        razorpay_order_id,
+        created_at: confirmedOrder.createdAt,
+      });
+      if (dbErr) {
+        console.error("Failed to persist Razorpay order to Supabase:", dbErr.message);
+      }
+    }
+
     return {
       verified: true,
       order: confirmedOrder,
     };
+  });
+
+// 3. Newsletter subscription server action
+export const subscribeNewsletter = createServerFn({ method: "POST" })
+  .validator(z.object({ email: z.string().email() }))
+  .handler(async ({ data }) => {
+    const cleanEmail = data.email.trim().toLowerCase();
+    const adminClient = getSupabaseAdmin();
+    if (adminClient) {
+      const { error } = await adminClient
+        .from("newsletter_subscribers")
+        .upsert({ email: cleanEmail }, { onConflict: "email" });
+      if (error) {
+        throw new Error(error.message);
+      }
+    }
+    return { subscribed: true, email: cleanEmail };
+  });
+
+// 4. Instant account creation without OTP (uses Service Role Key when available)
+export const instantSignUpWithoutOtp = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      name: z.string().min(1),
+      email: z.string().email(),
+      password: z.string().min(6),
+    })
+  )
+  .handler(async ({ data }) => {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    const hasServiceKey =
+      Boolean(serviceKey) && !serviceKey.includes("your-supabase-service-role-key");
+
+    if (!hasServiceKey) {
+      return { usedAdminApi: false as const };
+    }
+
+    const adminClient = getSupabaseAdmin();
+    if (!adminClient) {
+      return { usedAdminApi: false as const };
+    }
+
+    const cleanEmail = data.email.trim().toLowerCase();
+    const { data: created, error } = await adminClient.auth.admin.createUser({
+      email: cleanEmail,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { name: data.name.trim(), role: "customer" },
+    });
+
+    if (error || !created.user) {
+      throw new Error(error?.message || "Could not create user account.");
+    }
+
+    return { usedAdminApi: true as const, userId: created.user.id };
   });

@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import { useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
 import { Product } from "@/lib/store";
+import { subscribeNewsletterInSupabase } from "@/lib/backend";
 
 // Asset Imports
 import adBanner1 from "@/assets/ad-banner-1.jpg";
@@ -154,20 +155,20 @@ function HomePage() {
         }}
       />
 
-      {/* 1. Hero */}
+      {/* 1. Hero (with Live Product Spotlight) */}
       <Hero onHover={setHover} />
 
       {/* 2. Myntra-Style Advertisement & Campaign Carousel */}
       <AdvertisementSection onHover={setHover} />
 
-      {/* 3. Categories / Shop by Category */}
+      {/* 3. Shoppable Bestsellers & Filterable Product Showcase */}
+      <ShowcaseSection onHover={setHover} />
+
+      {/* 4. Categories / Shop by Category */}
       <ShopByCategorySection onHover={setHover} />
 
-      {/* 4. Values Marquee */}
+      {/* 5. Values Marquee */}
       <Marquee />
-
-      {/* 5. Shoppable Bestsellers & Filterable Catalog */}
-      <ShowcaseSection onHover={setHover} />
 
       {/* 6. Signature Piece Spotlight */}
       <FeaturedProduct onHover={setHover} />
@@ -184,12 +185,13 @@ function HomePage() {
 /* ------------------------------- Hero ------------------------------- */
 
 function Hero({ onHover }: { onHover: (v: boolean) => void }) {
-  const { settings } = useStore();
+  const { settings, products } = useStore();
+  const { addToCart } = useCart();
   const hero = settings?.hero || {
     titleLine1: "Woven with",
     titleLine2: "Purpose & Grace",
     subtitle:
-      "More than clothing, we believe every thread can carry meaning. Bringing together modern clothing and accessories with timeless values, creating pieces inspired by faith, purpose, and the beauty of God’s creation.",
+      "More than clothing, we believe every thread can carry meaning. Bringing together modern clothing and accessories with timeless values.",
     eyebrow: "THREADS OF EDEN",
     ctaText: "Explore The Collection",
     ctaLink: "/shop",
@@ -199,21 +201,84 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+
+  const heroProducts = useMemo(() => {
+    const christmas = products.filter(
+      (p) =>
+        p.category.toLowerCase().includes("christmas") ||
+        (p.badge || "").toLowerCase().includes("christmas"),
+    );
+    const featured = products.filter((p) => p.isFeatured && !christmas.includes(p));
+    const rest = products.filter((p) => !christmas.includes(p) && !featured.includes(p));
+    return [...christmas, ...featured, ...rest].slice(0, 5);
+  }, [products]);
+
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
+  const [selectedSize, setSelectedSize] = useState<string>("M");
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  const activeProduct = heroProducts[activeIdx] || heroProducts[0];
+  const productSizes =
+    activeProduct?.sizes && activeProduct.sizes.length > 0
+      ? activeProduct.sizes.slice(0, 5)
+      : ["S", "M", "L", "XL", "XXL"];
+  const productColors = activeProduct?.colors || [];
+  const activeColor = productColors[selectedColorIdx] || productColors[0];
+  const mainDisplayImg = activeColor?.img || activeProduct?.img;
+  const cardDetailImg = activeProduct?.images?.[1] || mainDisplayImg;
+
+  useEffect(() => {
+    setSelectedColorIdx(0);
+    if (activeProduct?.sizes?.length) {
+      setSelectedSize(activeProduct.sizes.includes("M") ? "M" : activeProduct.sizes[0]);
+    }
+  }, [activeIdx, activeProduct]);
+
+  useEffect(() => {
+    if (heroPaused || heroProducts.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % heroProducts.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [heroPaused, heroProducts.length]);
 
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.defaultMuted = true;
       videoRef.current.muted = true;
-      videoRef.current.play().catch(() => { });
+      videoRef.current.play().catch(() => {});
     }
   }, []);
+
+  const handleHeroAddToCart = () => {
+    if (!activeProduct) return;
+    addToCart(activeProduct, selectedSize, activeColor?.name);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1800);
+  };
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    await subscribeNewsletterInSupabase(newsletterEmail);
+    setSubscribed(true);
+    setNewsletterEmail("");
+    setTimeout(() => setSubscribed(false), 3000);
+  };
 
   return (
     <section
       ref={ref}
-      className="relative min-h-[88vh] md:min-h-screen flex flex-col justify-end overflow-hidden"
+      onMouseEnter={() => setHeroPaused(true)}
+      onMouseLeave={() => setHeroPaused(false)}
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#0f2219] pt-28 pb-12 md:pt-32 md:pb-16"
     >
+      {/* Background Video + Festive Evergreen & Cranberry Gradient */}
       <motion.div className="absolute -top-12 inset-x-0 h-[115%]" style={{ y: bgY }}>
         <video
           ref={videoRef}
@@ -222,72 +287,244 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
           muted
           playsInline
           preload="auto"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover opacity-50"
         >
           <source src={heroVideo} type="video/mp4" />
           {hero.videoUrl && hero.videoUrl !== heroVideo && (
             <source src={hero.videoUrl} type="video/mp4" />
           )}
         </video>
-        <div className="absolute inset-0 hero-overlay bg-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0d2017]/90 via-[#173326]/70 to-[#331015]/85" />
       </motion.div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-6 pb-20 md:px-16 md:pb-28 pt-24">
-        <div className="max-w-[92vw] sm:max-w-[80vw] md:max-w-3xl text-left">
-          {hero.eyebrow && (
-            <p className="eyebrow mb-4 text-[#E5CFAC] tracking-[0.3em] font-medium">
-              {hero.eyebrow}
-            </p>
-          )}
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-5 sm:px-8 md:px-12">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
+          {/* LEFT COLUMN: Product Title, Newsletter Pill, Mini Switcher Pill & Tagline */}
+          <div className="lg:col-span-4 flex flex-col justify-between space-y-6 text-left">
+            <div>
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#7A1C24] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white shadow-sm">
+                🎄 {activeProduct?.badge || "Christmas Edition 2026"}
+              </p>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProduct?.id || "default-title"}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  <h1 className="font-display text-3xl sm:text-4xl xl:text-5xl font-medium tracking-tight text-white leading-[1.08]">
+                    {activeProduct?.name || `${hero.titleLine1} ${hero.titleLine2}`}
+                  </h1>
+                  <p className="mt-3 text-xs sm:text-sm text-white/75 leading-relaxed max-w-sm line-clamp-2">
+                    {activeProduct?.note || activeProduct?.description || hero.subtitle}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
 
-          <h1 className="font-display text-[12vw] leading-[1.02] tracking-[-0.02em] sm:text-[11vw] sm:tracking-[-0.03em] md:text-[8vw] md:leading-[0.95] md:tracking-[-0.04em] text-white">
-            <AnimatedWords text={hero.titleLine1 || "Woven with"} className="block" />
-            <AnimatedWords
-              text={hero.titleLine2 || "Purpose & Grace"}
-              delay={0.25}
-              className="block italic text-white/90"
-            />
-          </h1>
-
-          {hero.subtitle && (
-            <p className="mt-6 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed font-light">
-              {hero.subtitle}
-            </p>
-          )}
-
-          <div className="mt-8 flex flex-wrap gap-4 sm:mt-12 items-center">
-            <Reveal delay={0.5}>
-              <a
-                href={hero.ctaLink || "/shop"}
-                onMouseEnter={() => onHover(true)}
-                onMouseLeave={() => onHover(false)}
-                className="w-fit rounded-full border border-white bg-transparent px-8 py-3.5 text-center text-sm font-medium uppercase tracking-[0.15em] text-white shadow-sm transition-all duration-300 hover:bg-white hover:text-[#47352F]"
+              {/* Frosted Newsletter Pill */}
+              <form
+                onSubmit={handleNewsletterSubmit}
+                className="mt-5 flex w-full max-w-sm items-center rounded-full border border-white/20 bg-white/12 p-1 backdrop-blur-md"
               >
-                {hero.ctaText || "Explore The Collection"}
-                <span className="ml-2 font-sans" aria-hidden>
-                  →
-                </span>
-              </a>
-            </Reveal>
+                <input
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder={subscribed ? "Subscribed to drops ✓" : "Subscribe to newsletter"}
+                  className="min-w-0 flex-1 bg-transparent px-4 py-2 text-xs text-white placeholder:text-white/60 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  onMouseEnter={() => onHover(true)}
+                  onMouseLeave={() => onHover(false)}
+                  className="shrink-0 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#1D1A18] transition hover:bg-[#E5CFAC] cursor-pointer"
+                >
+                  {subscribed ? "Joined ✓" : "Subscribe"}
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-4 pt-2">
+              <p className="text-xs text-white/65 leading-relaxed max-w-xs">
+                Designed for everyday life, made to reflect faith, purpose, and timeless grace.
+              </p>
+
+              {/* Frosted 4-Thumbnail Switcher Pill + View more */}
+              {heroProducts.length > 0 && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 p-1.5 pr-4 backdrop-blur-md">
+                  <div className="flex items-center gap-1.5">
+                    {heroProducts.slice(0, 4).map((item, idx) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveIdx(idx)}
+                        title={item.name}
+                        className={`h-9 w-9 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
+                          activeIdx === idx
+                            ? "border-white ring-2 ring-[#E5CFAC] scale-105"
+                            : "border-white/30 opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={item.img}
+                          alt={item.name}
+                          className="h-full w-full object-contain rounded-full"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <a
+                    href="#shop"
+                    onMouseEnter={() => onHover(true)}
+                    onMouseLeave={() => onHover(false)}
+                    className="ml-1 text-xs font-semibold text-white hover:text-[#E5CFAC] whitespace-nowrap transition"
+                  >
+                    View more
+                  </a>
+                </div>
+              )}
+
+              <p className="font-display text-lg sm:text-xl text-white/95 leading-snug pt-1">
+                He is the Reason for the Season.
+                <br />
+                <span className="italic text-[#E5CFAC]">“For unto us a child is born.” — Isaiah 9:6</span>
+              </p>
+            </div>
+          </div>
+
+          {/* CENTER COLUMN: Large Hero Product Centerpiece */}
+          <div className="lg:col-span-4 flex items-center justify-center">
+            {activeProduct && (
+              <div className="relative flex h-[320px] sm:h-[420px] lg:h-[500px] w-full items-center justify-center">
+                {/* Soft radial spotlight behind the garment */}
+                <div className="absolute h-64 w-64 sm:h-80 sm:w-80 rounded-full bg-[#E5CFAC]/15 blur-3xl pointer-events-none" />
+                <AnimatePresence mode="wait">
+                  <motion.a
+                    key={`${activeProduct.id}-${selectedColorIdx}`}
+                    href={`/product/${activeProduct.id}`}
+                    initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: -12 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 flex h-full w-full items-center justify-center"
+                  >
+                    <img
+                      src={mainDisplayImg}
+                      alt={activeProduct.name}
+                      className="max-h-full max-w-full object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.55)] transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </motion.a>
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT COLUMN: Frosted Glass Product Card + Vertical Thumbnail Rail */}
+          <div className="lg:col-span-4 flex items-center justify-center lg:justify-end gap-4">
+            {activeProduct && (
+              <>
+                <div className="w-full max-w-[340px] rounded-3xl border border-white/20 bg-white/12 p-4 sm:p-5 backdrop-blur-xl shadow-2xl">
+                  {/* Card Image + Vertical Size Selector */}
+                  <div className="relative flex h-52 sm:h-60 items-center justify-center rounded-2xl bg-black/25 p-3 overflow-hidden">
+                    <a
+                      href={`/product/${activeProduct.id}`}
+                      className="flex h-full w-full items-center justify-center pr-10"
+                    >
+                      <img
+                        src={cardDetailImg}
+                        alt={activeProduct.name}
+                        className="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105"
+                      />
+                    </a>
+
+                    {/* Vertical Size Selector Pills */}
+                    <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex flex-col gap-1.5">
+                      {productSizes.map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setSelectedSize(sz)}
+                          className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold transition cursor-pointer ${
+                            selectedSize === sz
+                              ? "bg-white text-[#1D1A18] shadow-md scale-105"
+                              : "bg-white/15 text-white/75 hover:bg-white/30"
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Product Name, Category & Price */}
+                  <div className="mt-4 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <a href={`/product/${activeProduct.id}`} className="hover:underline">
+                        <h3 className="truncate text-sm font-semibold text-white">
+                          {activeProduct.name}
+                        </h3>
+                      </a>
+                      <p className="truncate text-xs text-white/65">
+                        {activeColor?.name ? `${activeColor.name} · ` : ""}
+                        {activeProduct.category}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-base font-bold text-white">
+                      {activeProduct.price}
+                    </span>
+                  </div>
+
+                  {/* Frosted Add to Cart Pill Button */}
+                  <button
+                    type="button"
+                    onClick={handleHeroAddToCart}
+                    onMouseEnter={() => onHover(true)}
+                    onMouseLeave={() => onHover(false)}
+                    className="mt-4 w-full rounded-full border border-white/30 bg-white/15 py-2.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white hover:text-[#1D1A18] cursor-pointer"
+                  >
+                    {addedFeedback ? "Added to cart ✓" : "+ Add to cart"}
+                  </button>
+                </div>
+
+                {/* Vertical Circular Color / Product Rail */}
+                <div className="hidden sm:flex flex-col items-center gap-2.5">
+                  {(productColors.length > 1 ? productColors : heroProducts).map((item, idx) => {
+                    const isColorMode = productColors.length > 1;
+                    const isActive = isColorMode ? selectedColorIdx === idx : activeIdx === idx;
+                    const thumbImg = isColorMode
+                      ? (item as { img?: string }).img || activeProduct.img
+                      : (item as Product).img;
+                    const label = item.name;
+
+                    return (
+                      <button
+                        key={`${label}-${idx}`}
+                        type="button"
+                        title={label}
+                        onClick={() =>
+                          isColorMode ? setSelectedColorIdx(idx) : setActiveIdx(idx)
+                        }
+                        className={`h-10 w-10 overflow-hidden rounded-full border-2 transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
+                          isActive
+                            ? "border-white ring-2 ring-[#E5CFAC] scale-110 opacity-100"
+                            : "border-white/25 opacity-55 hover:opacity-90"
+                        }`}
+                      >
+                        <img
+                          src={thumbImg}
+                          alt={label}
+                          className="h-full w-full object-contain rounded-full"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.2, delay: 2.2 }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:block"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <span className="eyebrow text-white/60">Scroll</span>
-          <motion.div
-            className="h-8 w-px bg-white/40"
-            animate={{ scaleY: [0.3, 1, 0.3], originY: 0 }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </div>
-      </motion.div>
     </section>
   );
 }
@@ -342,10 +579,21 @@ interface CampaignCard {
 function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
   const slides: AdSlide[] = [
     {
+      id: "christmas-winter-edit",
+      eyebrow: "🎄 CHRISTMAS COLLECTION 2026 · ISAIAH 9:6",
+      headline: "THE CHRISTMAS & WINTER EDIT",
+      subheadline: "Heavyweight faith-inspired tees, cozy fleece hoodies & keepsakes celebrating the birth of Christ.",
+      offerTag: "UP TO 38% OFF · CODE: EDEN300",
+      ctaText: "SHOP CHRISTMAS DROP",
+      link: "/shop?category=Christmas+Tees",
+      img: adBanner2,
+      theme: "light",
+    },
+    {
       id: "oversized-streetwear",
-      eyebrow: "THE BIG FASHION DROP · 240 GSM",
+      eyebrow: "HEAVYWEIGHT WINTER DROP · 240 GSM",
       headline: "OVERSIZED STREETWEAR",
-      subheadline: "Heavyweight combed organic cotton with boxy drop-shoulder silhouettes.",
+      subheadline: "Combed organic cotton with boxy drop-shoulder silhouettes built for winter layering.",
       offerTag: "FLAT ₹500 OFF · FROM ₹899",
       ctaText: "SHOP OVERSIZED",
       link: "/shop?category=Oversized+T-Shirts",
@@ -353,21 +601,10 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       theme: "dark",
     },
     {
-      id: "christmas-winter-edit",
-      eyebrow: "LIMITED FESTIVE EDITION",
-      headline: "THE CHRISTMAS & WINTER EDIT",
-      subheadline: "Hand-illustrated Nativity tees, cozy fleece hoodies & keepsakes for the season.",
-      offerTag: "UP TO 38% OFF · CODE: EDEN300",
-      ctaText: "EXPLORE FESTIVE DROP",
-      link: "/shop?category=Christmas+Tees",
-      img: adBanner2,
-      theme: "light",
-    },
-    {
       id: "end-of-season-grace",
       eyebrow: "SEASONAL STEALS · SCRIPTURE SERIES",
       headline: "WEAR YOUR STORY IN GRACE",
-      subheadline: "Timeless faith-inspired tees, hoodies & frames crafted for everyday wear.",
+      subheadline: "Timeless faith-inspired tees, hoodies & frames crafted for church services, carols & gifting.",
       offerTag: "MIN. 30% OFF · STARTING ₹799",
       ctaText: "SHOP ALL DEALS",
       link: "/shop",
@@ -430,20 +667,21 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
 
   return (
     <section className="bg-[#FAF6F0] border-b border-black/5">
-      {/* Myntra-style Promo / Coupon Strip */}
-      <div className="bg-[#221B18] text-[#E5CFAC] border-b border-[#47352F]/40">
+      {/* Myntra-style Christmas Promo / Coupon Strip */}
+      <div className="bg-[#173326] text-[#E5CFAC] border-b border-[#C9A25D]/30">
         <div className="mx-auto max-w-[1600px] px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em]">
           <span className="inline-flex items-center gap-1.5">
-            <Tag className="h-3.5 w-3.5 text-[#C39A5B]" />
-            FLAT ₹300 OFF ON FIRST ORDER · CODE: <span className="text-white underline underline-offset-2">EDEN300</span>
+            <Tag className="h-3.5 w-3.5 text-[#E5CFAC]" />
+            🎄 CHRISTMAS SPECIAL: FLAT ₹300 OFF · CODE:{" "}
+            <span className="rounded bg-[#7A1C24] px-2 py-0.5 text-white">EDEN300</span>
           </span>
           <span className="hidden sm:inline text-white/30">|</span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-[#C39A5B]" />
-            FREE EXPRESS SHIPPING ABOVE ₹999
+            <Sparkles className="h-3.5 w-3.5 text-[#E5CFAC]" />
+            FREE EXPRESS GIFT DELIVERY ABOVE ₹999
           </span>
           <span className="hidden md:inline text-white/30">|</span>
-          <span className="hidden md:inline">7-DAY HASSLE-FREE RETURNS</span>
+          <span className="hidden md:inline">7-DAY HASSLE-FREE EXCHANGES</span>
         </div>
       </div>
 
@@ -1294,38 +1532,38 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
 
 function CTASection({ onHover }: { onHover: (v: boolean) => void }) {
   return (
-    <section className="relative overflow-hidden bg-[#47352F] text-white py-24 md:py-36">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#173326] via-[#12291e] to-[#3a1217] text-white py-24 md:py-36">
       <div className="relative z-10 mx-auto max-w-[1200px] px-6 text-center">
         <Reveal>
           <p className="eyebrow mb-4 text-[#E5CFAC] tracking-[0.3em]">
-            WEAR YOUR STORY · WALK IN GRACE
+            🎄 WEAR YOUR STORY · CELEBRATE HIS GRACE
           </p>
           <h2 className="font-display text-3xl sm:text-5xl md:text-7xl leading-tight">
-            Every thread tells a story.
+            He is the reason for the season.
             <br />
-            <span className="italic text-[#E5CFAC]">Every design carries a purpose.</span>
+            <span className="italic text-[#E5CFAC]">Every thread carries His light.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-sm md:text-base text-white/85 leading-relaxed font-light">
-            And every day is an opportunity to reflect His goodness in the way we live. We are here to
-            remind you that you were beautifully created, deeply loved, and made with purpose.
+            From cozy Christmas church services and carol nights to thoughtful gifts for loved ones,
+            our faith-inspired apparel is crafted to remind you that you are deeply loved and made with purpose.
           </p>
           <p className="mt-4 text-xs font-medium uppercase tracking-[0.2em] text-[#E5CFAC]/90">
-            “For we are God’s handiwork, created in Christ Jesus to do good works.” — Ephesians 2:10
+            “For unto us a child is born, to us a son is given.” — Isaiah 9:6
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <a
-              href="/shop"
+              href="/shop?category=Christmas+Tees"
               onMouseEnter={() => onHover(true)}
               onMouseLeave={() => onHover(false)}
-              className="btn-luxe-inverse"
+              className="rounded-full bg-[#7A1C24] px-8 py-3.5 text-center text-xs font-bold uppercase tracking-[0.18em] text-white shadow-lg transition hover:bg-[#93222b]"
             >
-              Explore The Collection
+              Shop Christmas Collection →
             </a>
             <a
               href="/about"
               onMouseEnter={() => onHover(true)}
               onMouseLeave={() => onHover(false)}
-              className="rounded-full border border-white/60 bg-transparent px-8 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-white hover:text-[#47352F]"
+              className="rounded-full border border-white/60 bg-transparent px-8 py-3.5 text-center text-xs font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-white hover:text-[#173326]"
             >
               Our Story & Inspiration
             </a>

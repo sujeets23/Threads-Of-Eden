@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
+import { SnowfallOverlay } from "../components/SnowfallOverlay";
 import { CartProvider } from "../context/CartContext";
 import { CartDrawer } from "../components/CartDrawer";
 import { StoreProvider } from "../context/StoreContext";
@@ -194,6 +195,7 @@ function RootComponent() {
 function AppLayout() {
   return (
     <>
+      <SnowfallOverlay />
       <Nav />
       <Outlet />
       <Footer />

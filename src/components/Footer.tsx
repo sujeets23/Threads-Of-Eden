@@ -7,28 +7,28 @@ export function Footer() {
   const { settings } = useStore();
 
   return (
-    <footer className="bg-[#f3efe7] text-[#3b2d29]">
-      <div className="border-b border-[#4c3129]/10 bg-[#4c3129] text-[#f5efe8]">
+    <footer className="bg-[#f2ece1] text-[#1B221E] border-t border-[#173326]/10">
+      <div className="border-b border-[#173326]/20 bg-[#173326] text-[#faf6f0]">
         <div className="mx-auto flex max-w-[1600px] flex-col items-center gap-8 px-6 py-14 md:flex-row md:justify-between md:px-12">
           <div className="text-center md:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#d9c08c]">
-              Walk in Grace
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E5CFAC]">
+              🎄 Christmas Grace &amp; Joy · Isaiah 9:6
             </p>
-            <p className="mt-2 text-2xl font-light tracking-[-0.02em] text-[#f5efe8]">
-              Stay connected with new faith-inspired drops, scriptures, and stories
+            <p className="mt-2 text-2xl font-light tracking-[-0.02em] text-[#faf6f0]">
+              Celebrate the Reason for the Season with new faith-inspired Christmas drops
             </p>
           </div>
 
           <form
             onSubmit={(e) => e.preventDefault()}
-            className="flex w-full max-w-md items-center gap-0 overflow-hidden rounded-full border border-white/20 bg-white/5"
+            className="flex w-full max-w-md items-center gap-0 overflow-hidden rounded-full border border-white/20 bg-white/10"
           >
             <input
               type="email"
               placeholder="Enter your email address"
-              className="flex-1 bg-transparent px-6 py-3.5 text-sm text-[#f5efe8] placeholder:text-[#f5efe8]/50 focus:outline-none"
+              className="flex-1 bg-transparent px-6 py-3.5 text-sm text-[#faf6f0] placeholder:text-[#faf6f0]/60 focus:outline-none"
             />
-            <button className="bg-[#d9c08c] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-[#3b2d29] transition-opacity hover:opacity-90">
+            <button className="bg-[#7A1C24] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-white transition hover:bg-[#93222b] cursor-pointer">
               Subscribe
             </button>
           </form>

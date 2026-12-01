@@ -17,12 +17,26 @@ import {
   saveStoredOrders,
   resetStoreToDefaults,
 } from "@/lib/store";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import {
+  fetchStoreSnapshot,
+  upsertProductToSupabase,
+  deleteProductFromSupabase,
+  syncCategoriesToSupabase,
+  deleteCategoryFromSupabase,
+  saveSettingsToSupabase,
+  insertOrderToSupabase,
+  updateOrderStatusInSupabase,
+  seedSupabaseFromDefaults,
+} from "@/lib/backend";
 
 interface StoreContextType {
   products: Product[];
   categories: string[];
   settings: StoreSettings;
   orders: Order[];
+  isBackendConnected: boolean;
+  isSyncing: boolean;
   addProduct: (product: Omit<Product, "id"> & { id?: string }) => Product;
   updateProduct: (id: string, updates: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
@@ -34,6 +48,7 @@ interface StoreContextType {
   addOrder: (order: Omit<Order, "id" | "createdAt">) => Order;
   updateOrderStatus: (orderId: string, status: Order["status"]) => void;
   resetDefaults: () => void;
+  seedBackend: () => Promise<{ ok: boolean; message: string }>;
   getProduct: (id: string) => Product | undefined;
 }
 
@@ -42,6 +57,8 @@ export const DEFAULT_STORE_CONTEXT: StoreContextType = {
   categories: INITIAL_CATEGORIES,
   settings: INITIAL_SETTINGS,
   orders: INITIAL_ORDERS,
+  isBackendConnected: false,
+  isSyncing: false,
   addProduct: (product) => ({
     ...product,
     id: product.id || "prod_" + Math.random().toString(36).slice(2, 8),
@@ -65,6 +82,7 @@ export const DEFAULT_STORE_CONTEXT: StoreContextType = {
   }),
   updateOrderStatus: () => {},
   resetDefaults: () => {},
+  seedBackend: async () => ({ ok: false, message: "StoreProvider not mounted" }),
   getProduct: (id: string) => INITIAL_PRODUCTS.find((p) => p.id === id),
 };
 
@@ -75,9 +93,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<string[]>(INITIAL_CATEGORIES);
   const [settings, setSettings] = useState<StoreSettings>(INITIAL_SETTINGS);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const isBackendConnected = isSupabaseConfigured();
 
-  // Sync state from storage
+  // Sync state from local storage
   const syncFromStorage = useCallback(() => {
     setProducts(getStoredProducts());
     setCategories(getStoredCategories());
@@ -85,10 +104,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setOrders(getStoredOrders());
   }, []);
 
+  // Hydrate from Supabase if configured
+  const syncFromBackend = useCallback(async () => {
+    if (!isBackendConnected) return;
+    setIsSyncing(true);
+    try {
+      const snapshot = await fetchStoreSnapshot();
+      if (snapshot.products) {
+        setProducts(snapshot.products);
+        saveStoredProducts(snapshot.products);
+      }
+      if (snapshot.categories) {
+        setCategories(snapshot.categories);
+        saveStoredCategories(snapshot.categories);
+      }
+      if (snapshot.settings) {
+        setSettings(snapshot.settings);
+        saveStoredSettings(snapshot.settings);
+      }
+      if (snapshot.orders) {
+        setOrders(snapshot.orders);
+        saveStoredOrders(snapshot.orders);
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [isBackendConnected]);
+
   // Initial load
   useEffect(() => {
     syncFromStorage();
-    setIsLoaded(true);
+    syncFromBackend();
 
     const handleCustomUpdate = () => {
       syncFromStorage();
@@ -109,7 +155,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("arovia_store_updated", handleCustomUpdate);
       window.removeEventListener("storage", handleStorageEvent);
     };
-  }, [syncFromStorage]);
+  }, [syncFromStorage, syncFromBackend]);
 
   const addProduct = (newProdData: Omit<Product, "id"> & { id?: string }): Product => {
     const slug =
@@ -133,25 +179,43 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updated = [newProduct, ...products];
     setProducts(updated);
     saveStoredProducts(updated);
+    void upsertProductToSupabase(newProduct);
     return newProduct;
   };
 
   const updateProduct = (id: string, updates: Partial<Product>) => {
-    const updated = products.map((p) => (p.id === id ? { ...p, ...updates } : p));
+    let updatedItem: Product | undefined;
+    const updated = products.map((p) => {
+      if (p.id === id) {
+        updatedItem = { ...p, ...updates };
+        return updatedItem;
+      }
+      return p;
+    });
     setProducts(updated);
     saveStoredProducts(updated);
+    if (updatedItem) void upsertProductToSupabase(updatedItem);
   };
 
   const deleteProduct = (id: string) => {
     const updated = products.filter((p) => p.id !== id);
     setProducts(updated);
     saveStoredProducts(updated);
+    void deleteProductFromSupabase(id);
   };
 
   const toggleStock = (id: string) => {
-    const updated = products.map((p) => (p.id === id ? { ...p, inStock: !p.inStock } : p));
+    let toggledItem: Product | undefined;
+    const updated = products.map((p) => {
+      if (p.id === id) {
+        toggledItem = { ...p, inStock: !p.inStock };
+        return toggledItem;
+      }
+      return p;
+    });
     setProducts(updated);
     saveStoredProducts(updated);
+    if (toggledItem) void upsertProductToSupabase(toggledItem);
   };
 
   const addCategory = (categoryName: string) => {
@@ -160,6 +224,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updated = [...categories, trimmed];
     setCategories(updated);
     saveStoredCategories(updated);
+    void syncCategoriesToSupabase(updated);
   };
 
   const editCategory = (oldName: string, newName: string) => {
@@ -168,11 +233,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updatedCategories = categories.map((c) => (c === oldName ? trimmedNew : c));
     setCategories(updatedCategories);
     saveStoredCategories(updatedCategories);
+    void deleteCategoryFromSupabase(oldName).then(() => syncCategoriesToSupabase(updatedCategories));
 
-    // Also update any products categorized under the previous name
-    const updatedProducts = products.map((p) =>
-      p.category === oldName ? { ...p, category: trimmedNew } : p,
-    );
+    const updatedProducts = products.map((p) => {
+      if (p.category === oldName) {
+        const next = { ...p, category: trimmedNew };
+        void upsertProductToSupabase(next);
+        return next;
+      }
+      return p;
+    });
     setProducts(updatedProducts);
     saveStoredProducts(updatedProducts);
   };
@@ -182,6 +252,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updated = categories.filter((c) => c !== categoryName);
     setCategories(updated);
     saveStoredCategories(updated);
+    void deleteCategoryFromSupabase(categoryName);
   };
 
   const updateSettings = (updates: Partial<StoreSettings>) => {
@@ -203,6 +274,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
     setSettings(updated);
     saveStoredSettings(updated);
+    void saveSettingsToSupabase(updated);
   };
 
   const addOrder = (orderData: Omit<Order, "id" | "createdAt">): Order => {
@@ -214,6 +286,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updated = [newOrder, ...orders];
     setOrders(updated);
     saveStoredOrders(updated);
+    void insertOrderToSupabase(newOrder);
     return newOrder;
   };
 
@@ -221,11 +294,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const updated = orders.map((o) => (o.id === orderId ? { ...o, status } : o));
     setOrders(updated);
     saveStoredOrders(updated);
+    void updateOrderStatusInSupabase(orderId, status);
   };
 
   const resetDefaults = () => {
     resetStoreToDefaults();
     syncFromStorage();
+  };
+
+  const seedBackend = async () => {
+    setIsSyncing(true);
+    try {
+      return await seedSupabaseFromDefaults(products, categories, settings);
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   const getProduct = (id: string): Product | undefined => {
@@ -239,6 +322,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         categories,
         settings,
         orders,
+        isBackendConnected,
+        isSyncing,
         addProduct,
         updateProduct,
         deleteProduct,
@@ -250,6 +335,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         addOrder,
         updateOrderStatus,
         resetDefaults,
+        seedBackend,
         getProduct,
       }}
     >
