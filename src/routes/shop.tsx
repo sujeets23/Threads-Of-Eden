@@ -1123,8 +1123,9 @@ function ShopProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-black/8 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between">
-      {/* Product Image Link with Headless Model Crop */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-[#F5EFE6] p-2 flex items-center justify-center">
+      {/* Product Image Link with Evergreen Studio Spotlight */}
+      <div className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_58%,#0c1c14_100%)] p-1 flex items-center justify-center shadow-inner">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.18),transparent_65%)]" />
         <Link
           to="/product/$id"
           params={{ id: product.id }}
@@ -1135,13 +1136,13 @@ function ShopProductCard({ product }: { product: Product }) {
             src={displayImg}
             alt={`${product.name} — ${activeColor?.name || "Model Preview"}`}
             loading="lazy"
-            className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain object-center scale-[1.08] drop-shadow-[0_20px_28px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-out group-hover:scale-[1.16]"
           />
         </Link>
 
         {/* Product Badges */}
         <div className="absolute top-2.5 left-2.5 z-10">
-          <span className="rounded-full bg-[#2A1E1A] px-2.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider text-[#E5CFAC] shadow-xs">
+          <span className="rounded-full bg-[#7A1C24] px-2.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider text-white shadow-sm">
             {product.badge || "THREADS EDITION"}
           </span>
         </div>

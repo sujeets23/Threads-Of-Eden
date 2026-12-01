@@ -35,32 +35,6 @@ function mapRowToProduct(row: Record<string, any>): Product {
   };
 }
 
-function mapProductToRow(p: Product): Record<string, any> {
-  return {
-    id: p.id,
-    name: p.name,
-    category: p.category,
-    department: p.department ?? null,
-    sub_category: p.subCategory ?? null,
-    price: p.price,
-    original_price: p.originalPrice ?? null,
-    note: p.note ?? "",
-    description: p.description ?? "",
-    img: p.img ?? "",
-    images: p.images ?? [],
-    color_images: p.colorImages ?? {},
-    details: p.details ?? [],
-    sizes: p.sizes ?? [],
-    colors: p.colors ?? [],
-    in_stock: p.inStock,
-    stock_count: p.stockCount,
-    is_featured: Boolean(p.isFeatured),
-    is_new_arrival: Boolean(p.isNewArrival),
-    badge: p.badge ?? null,
-    updated_at: new Date().toISOString(),
-  };
-}
-
 function mapRowToOrder(row: Record<string, any>): Order {
   return {
     id: row.id,
@@ -95,7 +69,7 @@ function mapRowToSettings(row: Record<string, any>): StoreSettings {
   };
 }
 
-/* ----------------------------- Fetch Helpers ----------------------------- */
+/* ----------------------------- Public Read Helpers ----------------------------- */
 
 export async function fetchStoreSnapshot(): Promise<{
   products: Product[] | null;
@@ -130,50 +104,49 @@ export async function fetchStoreSnapshot(): Promise<{
   }
 }
 
-/* ----------------------------- Mutation Helpers ----------------------------- */
+/* ----------------------------- Server-Authorized Admin Mutations ----------------------------- */
+
+async function callAdminStoreApi(action: string, payload: unknown): Promise<{ ok: boolean; message?: string }> {
+  if (typeof window === "undefined") return { ok: false };
+  try {
+    const res = await fetch("/api/admin/store", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action, payload }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string };
+    if (!res.ok) {
+      return { ok: false, message: data.error || `Request failed (${res.status})` };
+    }
+    return { ok: true, message: data.message };
+  } catch (err: any) {
+    return { ok: false, message: err?.message || "Network error" };
+  }
+}
 
 export async function upsertProductToSupabase(product: Product): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const { error } = await supabase.from("products").upsert(mapProductToRow(product), { onConflict: "id" });
-  if (error) console.error("Supabase upsertProduct error:", error.message);
+  await callAdminStoreApi("upsertProduct", product);
 }
 
 export async function deleteProductFromSupabase(id: string): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const { error } = await supabase.from("products").delete().eq("id", id);
-  if (error) console.error("Supabase deleteProduct error:", error.message);
+  await callAdminStoreApi("deleteProduct", { id });
 }
 
 export async function syncCategoriesToSupabase(categories: string[]): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const clean = categories.filter((c) => c !== "All");
-  const rows = clean.map((name, idx) => ({ name, sort_order: idx + 1 }));
-  const { error } = await supabase.from("categories").upsert(rows, { onConflict: "name" });
-  if (error) console.error("Supabase syncCategories error:", error.message);
+  await callAdminStoreApi("syncCategories", { categories });
 }
 
 export async function deleteCategoryFromSupabase(name: string): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const { error } = await supabase.from("categories").delete().eq("name", name);
-  if (error) console.error("Supabase deleteCategory error:", error.message);
+  await callAdminStoreApi("deleteCategory", { name });
 }
 
 export async function saveSettingsToSupabase(settings: StoreSettings): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const { error } = await supabase.from("store_settings").upsert(
-    {
-      id: "default",
-      brand_name: settings.brandName,
-      brand_tagline: settings.brandTagline,
-      hero: settings.hero,
-      announcement: settings.announcement,
-      contact: settings.contact,
-      marquee_items: settings.marqueeItems,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "id" },
-  );
-  if (error) console.error("Supabase saveSettings error:", error.message);
+  await callAdminStoreApi("saveSettings", settings);
+}
+
+export async function updateOrderStatusInSupabase(orderId: string, status: Order["status"]): Promise<void> {
+  await callAdminStoreApi("updateOrderStatus", { orderId, status });
 }
 
 export async function insertOrderToSupabase(order: Order, userId?: string): Promise<void> {
@@ -199,15 +172,6 @@ export async function insertOrderToSupabase(order: Order, userId?: string): Prom
   if (error) console.error("Supabase insertOrder error:", error.message);
 }
 
-export async function updateOrderStatusInSupabase(orderId: string, status: Order["status"]): Promise<void> {
-  if (!isSupabaseConfigured() || !supabase) return;
-  const { error } = await supabase
-    .from("orders")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("id", orderId);
-  if (error) console.error("Supabase updateOrderStatus error:", error.message);
-}
-
 export async function subscribeNewsletterInSupabase(email: string): Promise<{ ok: boolean; error?: string }> {
   if (!isSupabaseConfigured() || !supabase) {
     return { ok: true };
@@ -219,34 +183,18 @@ export async function subscribeNewsletterInSupabase(email: string): Promise<{ ok
   return { ok: true };
 }
 
-/**
- * Seeds initial catalog, categories, and store settings into Supabase (admin action).
- */
 export async function seedSupabaseFromDefaults(
   currentProducts: Product[] = INITIAL_PRODUCTS,
   currentCategories: string[] = INITIAL_CATEGORIES,
   currentSettings: StoreSettings = INITIAL_SETTINGS,
 ): Promise<{ ok: boolean; message: string }> {
-  if (!isSupabaseConfigured() || !supabase) {
-    return {
-      ok: false,
-      message: "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env first.",
-    };
-  }
-
-  try {
-    const productRows = currentProducts.map(mapProductToRow);
-    const { error: prodErr } = await supabase.from("products").upsert(productRows, { onConflict: "id" });
-    if (prodErr) return { ok: false, message: `Products sync failed: ${prodErr.message}` };
-
-    await syncCategoriesToSupabase(currentCategories);
-    await saveSettingsToSupabase(currentSettings);
-
-    return {
-      ok: true,
-      message: `Synced ${productRows.length} products, categories, and store settings to Supabase.`,
-    };
-  } catch (err: any) {
-    return { ok: false, message: err?.message || "Failed to seed Supabase." };
-  }
+  const res = await callAdminStoreApi("seedCatalog", {
+    products: currentProducts,
+    categories: currentCategories,
+    settings: currentSettings,
+  });
+  return {
+    ok: res.ok,
+    message: res.message || (res.ok ? "Synced to Supabase." : "Sync failed — sign in to Admin Console first."),
+  };
 }

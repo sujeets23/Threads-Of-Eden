@@ -835,12 +835,13 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
                   </p>
                 </div>
 
-                <div className="my-2 aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F5EFE6] p-1.5 sm:p-2 flex items-center justify-center">
+                <div className="my-2 aspect-[4/3] w-full overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_55%,#0c1c14_100%)] p-1 flex items-center justify-center relative shadow-inner">
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.16),transparent_65%)]" />
                   <img
                     src={camp.img}
                     alt={camp.title}
                     loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="h-full w-full object-contain scale-[1.06] drop-shadow-[0_16px_24px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.13]"
                   />
                 </div>
 
@@ -948,12 +949,13 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
                 className="group block border-[1.5px] border-[#eedac5] bg-[#fffaf5] p-2 sm:p-2.5 transition-all duration-300 hover:border-[#47352F] hover:shadow-md rounded-xl overflow-hidden"
               >
                 {/* Product/Model Image */}
-                <div className="aspect-[4/5] w-full overflow-hidden bg-[#f4ece3] rounded-lg p-2 flex items-center justify-center">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_55%,#0c1c14_100%)] rounded-lg p-1 flex items-center justify-center relative shadow-inner">
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.16),transparent_65%)]" />
                   <img
                     src={cat.img}
                     alt={cat.title}
                     loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="h-full w-full object-contain scale-[1.06] drop-shadow-[0_16px_22px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.14]"
                   />
                 </div>
 
@@ -1139,9 +1141,10 @@ function ShoppableProductCard({
         onMouseEnter={() => onHover(true)}
         onMouseLeave={() => onHover(false)}
       >
-        {/* Card Image Container: Warm cream background matching Image 3 */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#F5EFE6] border border-black/5 flex items-center justify-center p-2 sm:p-3">
-          {/* Main T-Shirt Mockup Image with Headless Crop */}
+        {/* Card Image Container: Evergreen studio spotlight */}
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg sm:rounded-xl bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_58%,#0c1c14_100%)] border border-[#173326]/20 flex items-center justify-center p-1 shadow-inner">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.18),transparent_65%)]" />
+          {/* Main T-Shirt Mockup Image */}
           <a
             href={`/product/${product.id}${activeColor?.name ? `?color=${encodeURIComponent(activeColor.name)}` : ""}`}
             className="h-full w-full flex items-center justify-center overflow-hidden"
@@ -1150,23 +1153,23 @@ function ShoppableProductCard({
               src={displayImg}
               alt={`${product.name} — ${activeColor?.name || "Model Cut"}`}
               loading="lazy"
-              className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
+              className="h-full w-full object-contain object-center scale-[1.08] drop-shadow-[0_20px_28px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-out group-hover:scale-[1.16]"
             />
           </a>
 
-          {/* Badge at Top Left matching Image 3 (e.g. CHRISTMAS EDITION, KIDS FAVORITE, FAITH BESTSELLER) */}
+          {/* Badge at Top Left */}
           <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 z-10">
-            <span className="rounded-full bg-[#2A1E1A] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-[#E5CFAC] shadow-xs">
+            <span className="rounded-full bg-[#7A1C24] px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-white shadow-sm">
               {product.badge || "THREADS EDITION"}
             </span>
           </div>
 
           {/* Headless Model Framing Label */}
-          <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 rounded-full bg-white/90 px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
+          <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 rounded-full bg-white/90 px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[#173326] shadow-2xs backdrop-blur border border-black/5">
             Model Fit
           </div>
 
-          {/* Quick Add To Bag Bar Overlay on bottom of Image Container matching Image 3 */}
+          {/* Quick Add To Bag Bar Overlay */}
           <button
             type="button"
             onClick={(e) => {
@@ -1174,7 +1177,7 @@ function ShoppableProductCard({
               e.stopPropagation();
               addToCart(product, undefined, activeColor?.name);
             }}
-            className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-1.5 bg-[#2A1E1A]/95 py-2 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-white opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-black"
+            className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center gap-1.5 bg-[#0e2118]/95 py-2 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#E5CFAC] opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-[#7A1C24] hover:text-white cursor-pointer"
           >
             QUICK ADD TO BAG +
           </button>

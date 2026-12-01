@@ -17,6 +17,8 @@ import {
   Settings,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { toast } from "sonner";
 import logo from "@/assets/top right logo.png";
 
 export const Route = createFileRoute("/login")({
@@ -93,14 +95,18 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
     }
   };
 
-  const fillDemoCredentials = () => {
-    setSignInEmail("eleanor@threadsofeeden.com");
-    setSignInPassword("password123");
-  };
-
-  const handleForgotPassword = (e: React.FormEvent) => {
+  const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!forgotEmail) return;
+    if (!forgotEmail.trim()) return;
+    if (isSupabaseConfigured() && supabase) {
+      const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim(), {
+        redirectTo: `${window.location.origin}/login`,
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+    }
     setForgotSent(true);
   };
 
@@ -175,21 +181,6 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                 </div>
               </a>
 
-              <a
-                href="/admin"
-                className="flex items-center gap-4 rounded-2xl border border-[#dcc9b8] bg-[#f7f2eb] p-5 transition hover:border-[#47352f] hover:bg-[#efe0d0]/40 group"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#3b2d29] text-white">
-                  <Settings className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-sm text-[#2a201d] group-hover:text-[#47352f]">
-                    Admin Console
-                  </h3>
-                  <p className="text-xs text-black/60">Manage products & orders</p>
-                </div>
-              </a>
-
               <button
                 onClick={logout}
                 className="flex items-center gap-4 rounded-2xl border border-red-200 bg-red-50/40 p-5 text-left transition hover:border-red-300 hover:bg-red-50 group"
@@ -255,20 +246,6 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                 </button>
               </div>
 
-              {/* Quick Demo Credentials Helper */}
-              {tab === "signin" && (
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-[#dcc9b8] bg-[#f7f2eb] px-4 py-2.5 text-xs">
-                  <span className="text-[#47352f]/80">Demo: eleanor@threadsofeeden.com</span>
-                  <button
-                    type="button"
-                    onClick={fillDemoCredentials}
-                    className="font-semibold text-[#47352f] underline hover:text-black transition"
-                  >
-                    Auto-Fill
-                  </button>
-                </div>
-              )}
-
               {/* Forms */}
               <AnimatePresence mode="wait">
                 {tab === "signin" ? (
@@ -292,7 +269,7 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                           required
                           value={signInEmail}
                           onChange={(e) => setSignInEmail(e.target.value)}
-                          placeholder="parent@example.com"
+                          placeholder="you@example.com"
                           className="w-full rounded-xl border border-[#dcc9b8] bg-[#f7f2eb] pl-11 pr-4 py-3.5 text-sm text-[#2a201d] placeholder:text-black/35 focus:border-[#47352f] focus:bg-[#fbf7f0] focus:outline-none transition"
                         />
                       </div>
@@ -383,7 +360,7 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                           required
                           value={signUpName}
                           onChange={(e) => setSignUpName(e.target.value)}
-                          placeholder="Eleanor Vance"
+                          placeholder="Your full name"
                           className="w-full rounded-xl border border-[#dcc9b8] bg-[#f7f2eb] pl-11 pr-4 py-3.5 text-sm text-[#2a201d] placeholder:text-black/35 focus:border-[#47352f] focus:bg-[#fbf7f0] focus:outline-none transition"
                         />
                       </div>
@@ -400,7 +377,7 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                           required
                           value={signUpEmail}
                           onChange={(e) => setSignUpEmail(e.target.value)}
-                          placeholder="eleanor@example.com"
+                          placeholder="you@example.com"
                           className="w-full rounded-xl border border-[#dcc9b8] bg-[#f7f2eb] pl-11 pr-4 py-3.5 text-sm text-[#2a201d] placeholder:text-black/35 focus:border-[#47352f] focus:bg-[#fbf7f0] focus:outline-none transition"
                         />
                       </div>

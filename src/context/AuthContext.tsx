@@ -30,24 +30,7 @@ interface AuthContextType {
 const STORAGE_SESSION_KEY = "threads_eden_user_session";
 const STORAGE_USERS_KEY = "threads_eden_registered_users";
 
-const INITIAL_DEMO_USERS: StoredUserAccount[] = [
-  {
-    id: "usr_demo_1",
-    name: "Eleanor Vance",
-    email: "eleanor@threadsofeeden.com",
-    role: "customer",
-    passwordHash: "password123",
-    createdAt: "2026-01-15T10:00:00.000Z",
-  },
-  {
-    id: "usr_admin_1",
-    name: "Eden Store Atelier",
-    email: "admin@threadsofeeden.com",
-    role: "admin",
-    passwordHash: "admin123",
-    createdAt: "2026-01-01T08:00:00.000Z",
-  },
-];
+const INITIAL_DEMO_USERS: StoredUserAccount[] = [];
 
 export const DEFAULT_AUTH_CONTEXT: AuthContextType = {
   user: null,
@@ -203,7 +186,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password: cleanPassword,
       });
       if (error || !data.user) {
-        toast.error(error?.message || "Invalid email or password.");
+        const msg = error?.message || "Invalid email or password.";
+        if (msg.toLowerCase().includes("email not confirmed")) {
+          toast.error(
+            "Email not confirmed in Supabase. Disable 'Confirm email' in Supabase Auth → Providers → Email for instant sign-in.",
+          );
+        } else {
+          toast.error(msg);
+        }
         return false;
       }
       toast.success("Signed in successfully!");
@@ -362,18 +352,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const socialLogin = useCallback(async (provider: "google" | "apple"): Promise<boolean> => {
-    const isGoogle = provider === "google";
-    const demoUser: User = {
-      id: `usr_${provider}_` + Math.random().toString(36).substring(2, 8),
-      name: isGoogle ? "Google Member" : "Apple Member",
-      email: isGoogle ? "member@gmail.com" : "member@icloud.com",
-      role: "customer",
-      createdAt: new Date().toISOString(),
-    };
-
-    setUser(demoUser);
-    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(demoUser));
-    toast.success(`Signed in with ${isGoogle ? "Google" : "Apple"}. Welcome!`);
+    if (!isSupabaseConfigured() || !supabase) {
+      toast.error("Social login requires Supabase Auth to be configured.");
+      return false;
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) {
+      toast.error(error.message);
+      return false;
+    }
     return true;
   }, []);
 

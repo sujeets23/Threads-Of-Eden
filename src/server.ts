@@ -2,6 +2,8 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { getNormalizedAdminPath } from "./lib/admin-auth.server";
+import { handleAdminApiRequest } from "./lib/admin-api.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -45,12 +47,66 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function notFoundResponse(): Response {
+  return new Response("Not Found", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      const pathname = url.pathname.replace(/\/+$/, "") || "/";
+
+      // 1. Always return 404 for predictable /admin and internal route paths
+      if (
+        pathname === "/admin" ||
+        pathname.startsWith("/admin/") ||
+        pathname === "/internal-console-gate" ||
+        pathname.startsWith("/internal-console-gate/")
+      ) {
+        return notFoundResponse();
+      }
+
+      // 2. Server-side Admin API routes (/api/admin/*)
+      if (pathname.startsWith("/api/admin/")) {
+        return await handleAdminApiRequest(request);
+      }
+
+      // 3. Rewrite secret ADMIN_PATH to internal console route
+      const secretAdminPath = getNormalizedAdminPath();
+      let effectiveRequest = request;
+      let isSecretAdminRequest = false;
+
+      if (secretAdminPath && pathname === secretAdminPath) {
+        isSecretAdminRequest = true;
+        const rewrittenUrl = new URL(request.url);
+        rewrittenUrl.pathname = "/internal-console-gate";
+        effectiveRequest = new Request(rewrittenUrl.toString(), request);
+      }
+
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const response = await handler.fetch(effectiveRequest, env, ctx);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+
+      if (isSecretAdminRequest) {
+        const headers = new Headers(normalized.headers);
+        headers.set("x-robots-tag", "noindex, nofollow");
+        headers.set("cache-control", "no-store, no-cache, must-revalidate");
+        return new Response(normalized.body, {
+          status: normalized.status,
+          statusText: normalized.statusText,
+          headers,
+        });
+      }
+
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(error), {

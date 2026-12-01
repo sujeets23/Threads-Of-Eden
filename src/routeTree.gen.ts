@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -19,6 +18,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as IngredientsRouteImport } from './routes/ingredients'
+import { Route as InternalConsoleGateRouteImport } from './routes/internal-console-gate'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
 import { Route as OrderTrackingRouteImport } from './routes/order-tracking'
@@ -44,11 +44,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogRoute = BlogRouteImport.update({
@@ -84,6 +79,11 @@ const FaqRoute = FaqRouteImport.update({
 const IngredientsRoute = IngredientsRouteImport.update({
   id: '/ingredients',
   path: '/ingredients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternalConsoleGateRoute = InternalConsoleGateRouteImport.update({
+  id: '/internal-console-gate',
+  path: '/internal-console-gate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -170,7 +170,6 @@ const ProductIdRoute = ProductIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/blog': typeof BlogRoute
   '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
@@ -178,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
+  '/internal-console-gate': typeof InternalConsoleGateRoute
   '/login': typeof LoginRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/order-tracking': typeof OrderTrackingRoute
@@ -198,7 +198,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/blog': typeof BlogRoute
   '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
@@ -206,6 +205,7 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
+  '/internal-console-gate': typeof InternalConsoleGateRoute
   '/login': typeof LoginRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/order-tracking': typeof OrderTrackingRoute
@@ -227,7 +227,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/blog': typeof BlogRoute
   '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
@@ -235,6 +234,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
+  '/internal-console-gate': typeof InternalConsoleGateRoute
   '/login': typeof LoginRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/order-tracking': typeof OrderTrackingRoute
@@ -257,7 +257,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/admin'
     | '/blog'
     | '/careers'
     | '/checkout'
@@ -265,6 +264,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/faq'
     | '/ingredients'
+    | '/internal-console-gate'
     | '/login'
     | '/order-confirmation'
     | '/order-tracking'
@@ -285,7 +285,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/admin'
     | '/blog'
     | '/careers'
     | '/checkout'
@@ -293,6 +292,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/faq'
     | '/ingredients'
+    | '/internal-console-gate'
     | '/login'
     | '/order-confirmation'
     | '/order-tracking'
@@ -313,7 +313,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/admin'
     | '/blog'
     | '/careers'
     | '/checkout'
@@ -321,6 +320,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/faq'
     | '/ingredients'
+    | '/internal-console-gate'
     | '/login'
     | '/order-confirmation'
     | '/order-tracking'
@@ -342,7 +342,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
   BlogRoute: typeof BlogRoute
   CareersRoute: typeof CareersRoute
   CheckoutRoute: typeof CheckoutRoute
@@ -350,6 +349,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   FaqRoute: typeof FaqRoute
   IngredientsRoute: typeof IngredientsRoute
+  InternalConsoleGateRoute: typeof InternalConsoleGateRoute
   LoginRoute: typeof LoginRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   OrderTrackingRoute: typeof OrderTrackingRoute
@@ -382,13 +382,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog': {
@@ -438,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/ingredients'
       fullPath: '/ingredients'
       preLoaderRoute: typeof IngredientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/internal-console-gate': {
+      id: '/internal-console-gate'
+      path: '/internal-console-gate'
+      fullPath: '/internal-console-gate'
+      preLoaderRoute: typeof InternalConsoleGateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -558,7 +558,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
   BlogRoute: BlogRoute,
   CareersRoute: CareersRoute,
   CheckoutRoute: CheckoutRoute,
@@ -566,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   FaqRoute: FaqRoute,
   IngredientsRoute: IngredientsRoute,
+  InternalConsoleGateRoute: InternalConsoleGateRoute,
   LoginRoute: LoginRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
   OrderTrackingRoute: OrderTrackingRoute,

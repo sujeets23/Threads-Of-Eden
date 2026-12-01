@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useStore } from "@/context/StoreContext";
-import { useAuth } from "@/context/AuthContext";
 import { Product, ProductColor, Order } from "@/lib/store";
 import {
   Package,
@@ -30,11 +29,11 @@ import {
   CloudUpload,
 } from "lucide-react";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/internal-console-gate")({
   head: () => ({
     meta: [
-      { title: "Admin Console — Threads of Eden" },
-      { name: "description", content: "Manage products, categories, orders, and store settings." },
+      { title: "Console — Threads of Eden" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
@@ -98,12 +97,14 @@ function AdminPage() {
     resetDefaults,
     seedBackend,
   } = useStore();
-  const { user, isLoading: authLoading, login, logout } = useAuth();
 
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [adminSessionEmail, setAdminSessionEmail] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
 
   // Product modal state
@@ -113,6 +114,28 @@ function AdminPage() {
   // Settings form state
   const [formSettings, setFormSettings] = useState(settings);
 
+  // Verify HttpOnly session cookie with server on mount (never stored in localStorage)
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/session", { credentials: "include" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as { authenticated?: boolean; email?: string };
+      })
+      .then((data) => {
+        if (active && data?.authenticated && data.email) {
+          setAdminSessionEmail(data.email);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setSessionLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Show transient toast
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -121,44 +144,65 @@ function AdminPage() {
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthError(null);
     setSigningIn(true);
     try {
-      await login(adminEmail, adminPassword);
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        authenticated?: boolean;
+        email?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.authenticated) {
+        setAuthError(data.error || "Authentication failed.");
+        return;
+      }
+      setAdminSessionEmail(data.email || adminEmail);
+      setAdminPassword("");
+    } catch {
+      setAuthError("Network error while verifying credentials.");
     } finally {
       setSigningIn(false);
     }
   };
 
-  if (authLoading) {
+  const handleAdminLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST", credentials: "include" }).catch(() => {});
+    setAdminSessionEmail(null);
+  };
+
+  if (sessionLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] text-[#47352F]">
-        <p className="text-sm font-medium tracking-wider uppercase">Loading Admin Console...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] text-[#173326]">
+        <p className="text-sm font-medium tracking-wider uppercase">Verifying Session...</p>
       </div>
     );
   }
 
-  if (!user || user.role !== "admin") {
+  if (!adminSessionEmail) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f7f7f5] px-4 py-16">
         <div className="w-full max-w-md rounded-2xl border border-black/10 bg-white p-8 shadow-xl">
           <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#47352F] text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#173326] text-white">
               <Lock className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="font-display text-2xl font-semibold text-[#221B18]">Admin Sign In</h1>
+              <h1 className="font-display text-2xl font-semibold text-[#1B221E]">Protected Console</h1>
               <p className="text-xs text-black/60">
-                {isBackendConnected
-                  ? "Connected to Supabase Auth"
-                  : "Local Demo Mode (configure .env for Supabase)"}
+                Server-verified HttpOnly session required
               </p>
             </div>
           </div>
 
-          {user && user.role !== "admin" && (
-            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              Signed in as <strong>{user.email}</strong> (customer). Please sign in with an{" "}
-              <strong>admin</strong> account to access the console.
+          {authError && (
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800">
+              {authError}
             </div>
           )}
 
@@ -170,10 +214,11 @@ function AdminPage() {
               <input
                 type="email"
                 required
+                autoComplete="username"
                 value={adminEmail}
                 onChange={(e) => setAdminEmail(e.target.value)}
-                placeholder="admin@threadsofeeden.com"
-                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+                placeholder="Enter admin email"
+                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#173326] focus:outline-none"
               />
             </div>
 
@@ -184,36 +229,25 @@ function AdminPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+                className="w-full rounded-xl border border-black/15 px-4 py-2.5 text-sm focus:border-[#173326] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full rounded-full bg-[#47352F] py-3 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#34241E] disabled:opacity-60 cursor-pointer"
+              className="w-full rounded-full bg-[#173326] py-3 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#0f241a] disabled:opacity-60 cursor-pointer"
             >
-              {signingIn ? "Signing in..." : "Enter Admin Console →"}
+              {signingIn ? "Verifying..." : "Sign In →"}
             </button>
           </form>
 
-          {!isBackendConnected && (
-            <div className="mt-5 rounded-xl bg-[#FAF6F0] border border-[#E8DED2] p-3.5 text-xs text-[#47352F]">
-              <p className="font-bold">Demo Admin Credentials:</p>
-              <p className="mt-1">
-                Email: <code className="font-mono">admin@threadsofeeden.com</code>
-              </p>
-              <p>
-                Password: <code className="font-mono">admin123</code>
-              </p>
-            </div>
-          )}
-
           <div className="mt-6 text-center">
-            <Link to="/" className="text-xs font-medium text-black/60 hover:text-[#47352F] underline">
+            <Link to="/" className="text-xs font-medium text-black/60 hover:text-[#173326] underline">
               ← Back to Storefront
             </Link>
           </div>
@@ -261,7 +295,7 @@ function AdminPage() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Signed in as {user.email} · Manage products, categories, orders & layout
+                Signed in as {adminSessionEmail} · Manage products, categories, orders & layout
               </p>
             </div>
           </div>
@@ -313,7 +347,7 @@ function AdminPage() {
             </Link>
 
             <button
-              onClick={logout}
+              onClick={handleAdminLogout}
               className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-2 text-xs font-medium text-black/70 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition cursor-pointer"
               title="Sign out of Admin Console"
             >
