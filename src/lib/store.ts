@@ -6,6 +6,9 @@ import design25 from "@/assets/Christmas designs/25.png";
 import designHolyNight from "@/assets/Christmas designs/holy night.png";
 import designKidsHoHo from "@/assets/Christmas designs/kids ho ho.png";
 import designUnisex from "@/assets/Christmas designs/unisex.png";
+import modelRed from "@/assets/model-red.jpg";
+import modelBlack from "@/assets/model-black.jpg";
+import modelFaithBlack from "@/assets/model-faith-black.jpg";
 
 export interface ProductColor {
   name: string;
@@ -160,7 +163,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Boxy streetwear fit · 240 GSM heavy cotton",
     description:
       "Proclaim the glad tidings in a relaxed streetwear silhouette. Crafted with premium heavyweight cotton, dropped shoulder hems, and vibrant holiday nativity ornament artwork.",
-    img: designUnisex,
+    img: modelFaithBlack,
     details: [
       "100% heavy combed cotton jersey (240 GSM)",
       "Roomy boxy oversized fit with relaxed drape",
@@ -170,9 +173,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Midnight Black", hex: "#141414", img: modelFaithBlack },
+      { name: "Deep Cranberry", hex: "#8A1822", img: modelRed },
       { name: "Pure White", hex: "#FFFFFF", img: designUnisex },
-      { name: "Pine Green", hex: "#1C3B2B", img: design24 },
-      { name: "Deep Cranberry", hex: "#8A1822", img: design21 },
     ],
     inStock: true,
     stockCount: 40,
@@ -191,7 +194,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Collegiate relaxed fit · Pine trees & star",
     description:
       "Inspired by the angelic proclamation in Luke 2:14. Styled in an effortless oversized streetwear silhouette with evergreen pine tree silhouettes and the shining Bethlehem star.",
-    img: design24,
+    img: modelRed,
     details: [
       "240 GSM heavyweight combed organic cotton",
       "Drop-shoulder oversized comfort drape",
@@ -201,9 +204,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Festive Red", hex: "#9E2A2B", img: modelRed },
+      { name: "Obsidian Black", hex: "#141414", img: modelBlack },
       { name: "Crisp White", hex: "#FFFFFF", img: design24 },
-      { name: "Pine Green", hex: "#1C3F24", img: design24 },
-      { name: "Festive Red", hex: "#9E2A2B", img: design21 },
     ],
     inStock: true,
     stockCount: 36,
@@ -222,7 +225,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Drop shoulder streetwear cut · Luke 2:10",
     description:
       "'Good news. Great joy. — Luke 2:10.' A bold modern oversized tee pairing timeless scripture with festive evergreen illustrations and gold accents.",
-    img: design25,
+    img: modelBlack,
     details: [
       "240 GSM heavy combed organic cotton",
       "Roomy boxy cut with dropped shoulders",
@@ -232,9 +235,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Obsidian Black", hex: "#141414", img: modelBlack },
+      { name: "Mulled Wine", hex: "#4E121D", img: modelRed },
       { name: "Bright White", hex: "#FFFFFF", img: design25 },
-      { name: "Forest Emerald", hex: "#1B3B2B", img: design24 },
-      { name: "Mulled Wine", hex: "#4E121D", img: design21 },
     ],
     inStock: true,
     stockCount: 35,
@@ -286,7 +289,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "3D plush print · Santa hat & reindeer antlers",
     description:
       "An ultra-cheerful Christmas tee for kids featuring tactile 3D-effect 'HO HO HO' lettering with a Santa hat, reindeer antlers, and winter snowflakes. Made with soft cotton for all-day festive comfort.",
-    img: designKidsHoHo,
+    img: modelRed,
     details: [
       "Ultra-soft 100% ring-spun cotton jersey",
       "Vibrant 3D-effect plush holiday lettering",
@@ -296,9 +299,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"],
     colors: [
+      { name: "Holiday Red", hex: "#9E2A2B", img: modelRed },
+      { name: "Midnight Black", hex: "#141414", img: modelBlack },
       { name: "Snow White", hex: "#FFFFFF", img: designKidsHoHo },
-      { name: "Holiday Red", hex: "#A94442", img: design22 },
-      { name: "Pine Green", hex: "#1F4229", img: design24 },
     ],
     inStock: true,
     stockCount: 50,
@@ -317,7 +320,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Devotional scripture tee · Nativity ornament design",
     description:
       "Proclaim the glad tidings with this bold 'Joy to the World' Christian Christmas tee. Features a Christmas ornament framing the holy nativity scene, accented with stars and evergreen boughs.",
-    img: designUnisex,
+    img: modelFaithBlack,
     details: [
       "100% combed cotton jersey",
       "Vibrant festive lettering with detailed nativity ornament",
@@ -327,9 +330,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Midnight Black", hex: "#141414", img: modelFaithBlack },
+      { name: "Deep Cranberry", hex: "#8A1822", img: modelRed },
       { name: "Pure White", hex: "#FFFFFF", img: designUnisex },
-      { name: "Pine Green", hex: "#1C3B2B", img: design24 },
-      { name: "Deep Cranberry", hex: "#8A1822", img: design21 },
     ],
     inStock: true,
     stockCount: 40,
@@ -441,7 +444,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Luke 2:14 scripture · Gold Bethlehem star & pine trees",
     description:
       "Inspired by the angelic hymn in Luke 2:14: 'Glory to God in the highest, and on earth peace, good will toward men.' Clean evergreen pine silhouettes topped with a radiant Bethlehem star.",
-    img: design24,
+    img: modelRed,
     details: [
       "100% combed ringspun cotton for superior hand-feel",
       "Devotional Luke 2:14 scripture and Bethlehem star print",
@@ -451,9 +454,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Festive Red", hex: "#9E2A2B", img: modelRed },
+      { name: "Midnight Black", hex: "#141414", img: modelBlack },
       { name: "Crisp White", hex: "#FFFFFF", img: design24 },
-      { name: "Pine Green", hex: "#1C3F24", img: design24 },
-      { name: "Oatmeal Heather", hex: "#E9ECEF", img: designHolyNight },
     ],
     inStock: true,
     stockCount: 36,
@@ -472,7 +475,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Luke 2:10 scripture · Evergreen trees & festive typography",
     description:
       "'Good news. Great joy. — Luke 2:10.' A spirited festive design blending timeless Scripture with joyful evergreen holiday aesthetics and gold lettering.",
-    img: design25,
+    img: modelBlack,
     details: [
       "100% fine cotton jersey with vintage-soft wash",
       "High-definition holiday typography and evergreen trees",
@@ -482,9 +485,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Obsidian Black", hex: "#141414", img: modelBlack },
+      { name: "Mulled Wine", hex: "#4E121D", img: modelRed },
       { name: "Bright White", hex: "#FFFFFF", img: design25 },
-      { name: "Forest Emerald", hex: "#1B3B2B", img: design24 },
-      { name: "Mulled Wine", hex: "#4E121D", img: design21 },
     ],
     inStock: true,
     stockCount: 32,
@@ -505,7 +508,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "420 GSM brushed winter fleece · Nativity ornament design",
     description:
       "Designed for cold winter nights and church celebrations. Heavyweight 420 GSM cotton fleece with double-layered hood, kangaroo pouch pocket, and the iconic Joy to the World nativity ornament artwork.",
-    img: designUnisex,
+    img: modelFaithBlack,
     details: [
       "420 GSM heavy brushed thermal fleece",
       "Double-lined hood with braided drawstrings",
@@ -515,9 +518,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Midnight Black", hex: "#141414", img: modelFaithBlack },
+      { name: "Mulled Crimson", hex: "#8A1822", img: modelRed },
       { name: "Snow White", hex: "#FFFFFF", img: designUnisex },
-      { name: "Pine Green", hex: "#1C3F24", img: design24 },
-      { name: "Mulled Crimson", hex: "#8A1822", img: design21 },
     ],
     inStock: true,
     stockCount: 28,
