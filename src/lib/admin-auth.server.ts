@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 
 const SESSION_COOKIE_NAME = "toe_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 2; // 2 hours
@@ -13,8 +15,50 @@ interface RateLimitEntry {
 
 const failedLoginStore = new Map<string, RateLimitEntry>();
 
+function readDotEnvFiles(): Record<string, string> {
+  const vars: Record<string, string> = {};
+  try {
+    const cwd = process.cwd();
+    for (const filename of [".env", ".env.local"]) {
+      const filePath = path.join(cwd, filename);
+      if (!fs.existsSync(filePath)) continue;
+      const content = fs.readFileSync(filePath, "utf8");
+      for (const rawLine of content.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#")) continue;
+        const eqIdx = line.indexOf("=");
+        if (eqIdx <= 0) continue;
+        const key = line.slice(0, eqIdx).trim();
+        let val = line.slice(eqIdx + 1).trim();
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
+          val = val.slice(1, -1);
+        }
+        vars[key] = val;
+      }
+    }
+  } catch {
+    // Ignore filesystem errors in restricted runtimes
+  }
+  return vars;
+}
+
+function getServerEnv(name: string): string {
+  const direct = (process.env[name] || "").trim();
+  if (direct) return direct;
+  const dotEnv = readDotEnvFiles();
+  for (const [k, v] of Object.entries(dotEnv)) {
+    if (!process.env[k] && v) {
+      process.env[k] = v;
+    }
+  }
+  return (dotEnv[name] || "").trim();
+}
+
 export function getNormalizedAdminPath(): string | null {
-  const raw = (process.env.ADMIN_PATH || "").trim();
+  const raw = getServerEnv("ADMIN_PATH");
   if (!raw) return null;
   const normalized = raw.startsWith("/") ? raw.replace(/\/+$/, "") : `/${raw.replace(/\/+$/, "")}`;
   // Never allow predictable /admin or root paths
@@ -25,7 +69,7 @@ export function getNormalizedAdminPath(): string | null {
 }
 
 function getSessionSecret(): string | null {
-  const secret = (process.env.ADMIN_SESSION_SECRET || "").trim();
+  const secret = getServerEnv("ADMIN_SESSION_SECRET");
   if (!secret || secret.length < 16) return null;
   return secret;
 }
@@ -37,9 +81,9 @@ function timingSafeEqualString(a: string, b: string): boolean {
 }
 
 export function verifyAdminCredentials(email: string, password: string): boolean {
-  const expectedEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const expectedPassword = process.env.ADMIN_PASSWORD || "";
-  const expectedPasswordSha256 = (process.env.ADMIN_PASSWORD_SHA256 || "").trim().toLowerCase();
+  const expectedEmail = getServerEnv("ADMIN_EMAIL").toLowerCase();
+  const expectedPassword = getServerEnv("ADMIN_PASSWORD");
+  const expectedPasswordSha256 = getServerEnv("ADMIN_PASSWORD_SHA256").toLowerCase();
 
   if (!expectedEmail || (!expectedPassword && !expectedPasswordSha256)) {
     return false;

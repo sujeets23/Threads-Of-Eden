@@ -39,39 +39,47 @@ export const Route = createFileRoute("/internal-console-gate")({
   component: AdminPage,
 });
 
-// Preset photos for quick selection when adding/editing t-shirts
+// Preset transparent PNG designs & frame photos for quick selection when adding/editing products
 const PRESET_IMAGES = [
   {
-    label: "Kids' Polo Tee",
-    url: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=1000&auto=format&fit=crop&q=85",
+    label: "Holy Night Tee",
+    url: "/christmas-designs/holy-night.png",
   },
   {
-    label: "Chalk White Tee",
-    url: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1000&auto=format&fit=crop&q=85",
+    label: "Joy to the World Tee",
+    url: "/christmas-designs/unisex.png",
   },
   {
-    label: "Kids' Round Neck Tee",
-    url: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop&q=85",
+    label: "Kids' Ho Ho Ho Tee",
+    url: "/christmas-designs/kids-ho-ho.png",
   },
   {
-    label: "Kids' Christmas Tee",
-    url: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=1000&auto=format&fit=crop&q=85",
+    label: "Jesus Reason Tee",
+    url: "/christmas-designs/21.png",
   },
   {
-    label: "Striped Kids' Polo",
-    url: "https://images.unsplash.com/photo-1625910513413-7e5c545f949c?w=1000&auto=format&fit=crop&q=85",
+    label: "Santa's Voyage Red Tee",
+    url: "/christmas-designs/22.png",
   },
   {
-    label: "Boxy Charcoal Tee",
-    url: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=1000&auto=format&fit=crop&q=85",
+    label: "Panda & Snowman Tee",
+    url: "/christmas-designs/23.png",
   },
   {
-    label: "Striped Riviera Polo",
-    url: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?w=1000&auto=format&fit=crop&q=85",
+    label: "Glory to God Tee",
+    url: "/christmas-designs/24.png",
   },
   {
-    label: "Flax Linen-Cotton Tee",
-    url: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1000&auto=format&fit=crop&q=85",
+    label: "Good News Tee",
+    url: "/christmas-designs/25.png",
+  },
+  {
+    label: "LED Photo Frame",
+    url: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1000&auto=format&fit=crop&q=85",
+  },
+  {
+    label: "Oak Photo Frame",
+    url: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=1000&auto=format&fit=crop&q=85",
   },
 ];
 
@@ -799,7 +807,7 @@ function ProductsTab({
                         <img
                           src={prod.img}
                           alt={prod.name}
-                          className="h-14 w-12 rounded-lg object-cover border border-black/10 bg-secondary"
+                          className="h-14 w-12 rounded-lg object-contain p-0.5 border border-black/10 bg-[#173326]"
                         />
                         <div>
                           <div className="flex items-center gap-2">
@@ -1582,38 +1590,53 @@ function ProductModal({
   onClose: () => void;
   onSave: (product: Omit<Product, "id">) => void;
 }) {
+  if (!isOpen) return null;
+
   const [name, setName] = useState(initialProduct?.name || "");
   const [category, setCategory] = useState(
     initialProduct?.category || categories[0] || "Oversized T-Shirts",
   );
-  const [price, setPrice] = useState(initialProduct?.price || "₹799");
-  const [originalPrice, setOriginalPrice] = useState(initialProduct?.originalPrice || "₹1,099");
+  const [price, setPrice] = useState(initialProduct?.price || "₹899");
+  const [originalPrice, setOriginalPrice] = useState(initialProduct?.originalPrice || "₹1,299");
   const [note, setNote] = useState(
-    initialProduct?.note || "Soft cotton jersey · Comfortable everyday fit",
+    initialProduct?.note || "100% combed organic cotton · Comfortable everyday fit",
   );
   const [badge, setBadge] = useState(initialProduct?.badge || "");
   const [description, setDescription] = useState(
-    initialProduct?.description || "A comfortable kids' t-shirt made for everyday adventures.",
+    initialProduct?.description || "Crafted with 100% combed organic cotton and timeless faith-inspired art.",
   );
   const [img, setImg] = useState(initialProduct?.img || PRESET_IMAGES[0].url);
   const [stockCount, setStockCount] = useState<number>(initialProduct?.stockCount ?? 25);
   const [inStock, setInStock] = useState<boolean>(initialProduct?.inStock ?? true);
   const [isFeatured, setIsFeatured] = useState<boolean>(initialProduct?.isFeatured ?? false);
+  const [isNewArrival, setIsNewArrival] = useState<boolean>(initialProduct?.isNewArrival ?? true);
   const [department, setDepartment] = useState<"Men" | "Women" | "Kids" | "Unisex" | "Accessories">(
-    initialProduct?.department || "Kids",
+    initialProduct?.department || "Unisex",
   );
   const [subCategory, setSubCategory] = useState<string>(
-    initialProduct?.subCategory || "Round Neck",
+    initialProduct?.subCategory || "Christmas",
   );
 
-  // Sizes selection
-  const standardSizes = ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"];
-  const [sizes, setSizes] = useState<string[]>(initialProduct?.sizes || standardSizes);
+  // Sizes selection (supports Adult, Kids, and Custom sizes)
+  const adultSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+  const kidsSizes = ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y", "12-13Y"];
+  const [sizes, setSizes] = useState<string[]>(initialProduct?.sizes || ["S", "M", "L", "XL", "XXL"]);
+  const [customSize, setCustomSize] = useState("");
+
+  // Color variants editing
+  const [colors, setColors] = useState<ProductColor[]>(
+    initialProduct?.colors && initialProduct.colors.length > 0
+      ? initialProduct.colors
+      : [{ name: "Chalk White", hex: "#FFFFFF", img: initialProduct?.img || PRESET_IMAGES[0].url }],
+  );
+  const [newColorName, setNewColorName] = useState("");
+  const [newColorHex, setNewColorHex] = useState("#FFFFFF");
+  const [newColorImg, setNewColorImg] = useState("");
 
   // Bullet details
   const [details, setDetails] = useState<string[]>(
     initialProduct?.details || [
-      "Soft cotton jersey",
+      "100% combed organic cotton",
       "Comfortable fit for everyday movement",
       "Machine washable",
     ],
@@ -1626,6 +1649,52 @@ function ProductModal({
     } else {
       setSizes([...sizes, sz]);
     }
+  };
+
+  const addCustomSize = () => {
+    const trimmed = customSize.trim();
+    if (!trimmed) return;
+    if (!sizes.includes(trimmed)) {
+      setSizes([...sizes, trimmed]);
+    }
+    setCustomSize("");
+  };
+
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setImg(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const addColorVariant = () => {
+    const trimmedName = newColorName.trim();
+    if (!trimmedName) return;
+    setColors([
+      ...colors,
+      {
+        name: trimmedName,
+        hex: newColorHex || "#FFFFFF",
+        img: newColorImg.trim() || img,
+      },
+    ]);
+    setNewColorName("");
+    setNewColorHex("#FFFFFF");
+    setNewColorImg("");
+  };
+
+  const updateColorVariant = (idx: number, patch: Partial<ProductColor>) => {
+    setColors(colors.map((c, i) => (i === idx ? { ...c, ...patch } : c)));
+  };
+
+  const removeColorVariant = (idx: number) => {
+    if (colors.length <= 1) return;
+    setColors(colors.filter((_, i) => i !== idx));
   };
 
   const addDetail = () => {
@@ -1642,8 +1711,16 @@ function ProductModal({
     e.preventDefault();
     if (!name.trim()) return;
 
+    // Keep first color swatch image aligned with main image if it previously matched initialProduct.img or was unset
+    const syncedColors = colors.map((c, idx) => {
+      if (idx === 0 && (!c.img || (initialProduct && c.img === initialProduct.img))) {
+        return { ...c, img };
+      }
+      return c;
+    });
+
     onSave({
-      name,
+      name: name.trim(),
       category,
       price: price.startsWith("₹") ? price : `₹${price}`,
       originalPrice: originalPrice
@@ -1658,18 +1735,12 @@ function ProductModal({
       stockCount: Number(stockCount),
       inStock,
       isFeatured,
-      sizes: sizes.length > 0 ? sizes : standardSizes,
+      isNewArrival,
+      sizes: sizes.length > 0 ? sizes : ["S", "M", "L", "XL", "XXL"],
       details,
-      colors: initialProduct?.colors || [
-        { name: "Ocean Blue", hex: "#3A668C" },
-        { name: "Chalk White", hex: "#FFFFFF" },
-      ],
-      department: category.toLowerCase().includes("christmas")
-        ? department
-        : initialProduct?.department,
-      subCategory: category.toLowerCase().includes("christmas")
-        ? subCategory
-        : initialProduct?.subCategory,
+      colors: syncedColors,
+      department,
+      subCategory: subCategory.trim() || undefined,
     });
   };
 
@@ -1687,6 +1758,7 @@ function ProductModal({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="rounded-full p-2 text-black/40 hover:bg-black/5 hover:text-black transition"
           >
@@ -1706,7 +1778,7 @@ function ProductModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Play-All-Day Oversized T-Shirt"
+                placeholder="e.g. Holy Night Nativity Oversized T-Shirt"
                 className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
               />
             </div>
@@ -1729,70 +1801,40 @@ function ProductModal({
             </div>
           </div>
 
-          {/* Christmas Sub-Filter Fields */}
-          {category.toLowerCase().includes("christmas") && (
-            <div className="rounded-xl border border-[#8A1822]/20 bg-[#8A1822]/5 p-4 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#8A1822] flex items-center gap-1.5">
-                <span>🎄</span> Christmas Sub-Filter Tagging
-              </span>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
-                    Department *
-                  </label>
-                  <select
-                    value={department}
-                    onChange={(e) => {
-                      const newDept = e.target.value as "Men" | "Women" | "Kids";
-                      setDepartment(newDept);
-                      if (newDept === "Kids") {
-                        setSubCategory("Boys");
-                      } else {
-                        setSubCategory("Round Neck");
-                      }
-                    }}
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-white px-4 py-2 text-sm focus:border-[#47352F] focus:outline-none"
-                  >
-                    <option value="Men">Men</option>
-                    <option value="Women">Women</option>
-                    <option value="Kids">Kids</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
-                    Sub-Category *
-                  </label>
-                  <select
-                    value={subCategory}
-                    onChange={(e) => setSubCategory(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-white px-4 py-2 text-sm focus:border-[#47352F] focus:outline-none"
-                  >
-                    {department === "Men" && (
-                      <>
-                        <option value="Round Neck">Round Neck</option>
-                        <option value="Polo">Polo</option>
-                        <option value="Hoodies">Hoodies</option>
-                      </>
-                    )}
-                    {department === "Women" && (
-                      <>
-                        <option value="Round Neck">Round Neck</option>
-                        <option value="Polo">Polo</option>
-                        <option value="Hoodies">Hoodies</option>
-                      </>
-                    )}
-                    {department === "Kids" && (
-                      <>
-                        <option value="Boys">Boys</option>
-                        <option value="Girls">Girls</option>
-                      </>
-                    )}
-                  </select>
-                </div>
-              </div>
+          {/* Department & Sub-Category */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
+                Department
+              </label>
+              <select
+                value={department}
+                onChange={(e) =>
+                  setDepartment(e.target.value as "Men" | "Women" | "Kids" | "Unisex" | "Accessories")
+                }
+                className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+              >
+                <option value="Unisex">Unisex</option>
+                <option value="Men">Men</option>
+                <option value="Women">Women</option>
+                <option value="Kids">Kids</option>
+                <option value="Accessories">Accessories</option>
+              </select>
             </div>
-          )}
+
+            <div>
+              <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
+                Sub-Category / Tag
+              </label>
+              <input
+                type="text"
+                value={subCategory}
+                onChange={(e) => setSubCategory(e.target.value)}
+                placeholder="e.g. Oversized, Christmas, Hoodies, Acrylic LED"
+                className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
+              />
+            </div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
@@ -1804,7 +1846,7 @@ function ProductModal({
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="₹1,999"
+                placeholder="₹899"
                 className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
               />
             </div>
@@ -1816,7 +1858,7 @@ function ProductModal({
                 type="text"
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
-                placeholder="₹2,799"
+                placeholder="₹1,299"
                 className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
               />
             </div>
@@ -1828,7 +1870,7 @@ function ProductModal({
                 type="text"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
-                placeholder="e.g. Bestseller, New"
+                placeholder="e.g. Oversized Fit, Christmas Edition"
                 className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
               />
             </div>
@@ -1842,7 +1884,7 @@ function ProductModal({
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Soft cotton jersey · Comfortable everyday fit"
+              placeholder="e.g. 240 GSM heavy combed cotton · Drop shoulder oversized fit"
               className="mt-1 w-full rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2.5 text-sm focus:border-[#47352F] focus:outline-none"
             />
           </div>
@@ -1859,25 +1901,36 @@ function ProductModal({
             />
           </div>
 
-          {/* Image URL & Preset Picker */}
+          {/* Image URL, Upload & Preset Picker */}
           <div className="space-y-3">
             <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
-              Product Image URL
+              Product Image URL or Upload
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 required
                 value={img}
                 onChange={(e) => setImg(e.target.value)}
+                placeholder="Paste image URL or upload file..."
                 className="flex-1 rounded-xl border border-black/10 bg-[#f7f7f5] px-4 py-2 text-xs focus:border-[#47352F] focus:outline-none"
               />
+              <label className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#47352F] bg-white px-4 py-2 text-xs font-semibold text-[#47352F] hover:bg-[#47352F]/5 cursor-pointer shrink-0">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span>Upload PNG/JPG</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageFileUpload}
+                  className="hidden"
+                />
+              </label>
             </div>
 
             {/* Quick Presets */}
             <div>
               <span className="text-[11px] font-medium text-black/50">
-                Or pick a curated t-shirt photo preset:
+                Or pick a curated clean design / frame preset:
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {PRESET_IMAGES.map((preset) => (
@@ -1885,7 +1938,7 @@ function ProductModal({
                     key={preset.label}
                     type="button"
                     onClick={() => setImg(preset.url)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
                       img === preset.url
                         ? "border-[#47352F] bg-[#47352F] text-white"
                         : "border-black/10 bg-white text-black/70 hover:border-[#47352F]"
@@ -1903,36 +1956,176 @@ function ProductModal({
                 <img
                   src={img}
                   alt="Preview"
-                  className="h-16 w-14 rounded-lg object-cover border border-black/10"
+                  className="h-16 w-14 rounded-lg object-contain p-0.5 border border-black/10 bg-[#173326]"
                 />
                 <span className="text-xs text-muted-foreground">Image preview active</span>
               </div>
             )}
           </div>
 
-          {/* Available Sizes */}
-          <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-black/60 mb-2 block">
+          {/* Available Sizes (Adult + Kids + Custom) */}
+          <div className="space-y-3">
+            <label className="text-xs font-semibold uppercase tracking-wider text-black/60 block">
               Available Sizes
             </label>
-            <div className="flex flex-wrap gap-2">
-              {standardSizes.map((sz) => {
-                const isSelected = sizes.includes(sz);
-                return (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase text-black/45 mr-1">Adult:</span>
+                {adultSizes.map((sz) => {
+                  const isSelected = sizes.includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => toggleSize(sz)}
+                      className={`rounded-lg border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                        isSelected
+                          ? "border-[#47352F] bg-[#47352F] text-white"
+                          : "border-black/10 bg-white text-black/70 hover:border-black/30"
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase text-black/45 mr-1">Kids:</span>
+                {kidsSizes.map((sz) => {
+                  const isSelected = sizes.includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => toggleSize(sz)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                        isSelected
+                          ? "border-[#47352F] bg-[#47352F] text-white"
+                          : "border-black/10 bg-white text-black/70 hover:border-black/30"
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+              {/* Custom sizes currently active (e.g. frame dimensions) */}
+              {sizes.filter((s) => !adultSizes.includes(s) && !kidsSizes.includes(s)).length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase text-black/45 mr-1">Custom:</span>
+                  {sizes
+                    .filter((s) => !adultSizes.includes(s) && !kidsSizes.includes(s))
+                    .map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => toggleSize(sz)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#47352F] bg-[#47352F] px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+                        title="Click to remove"
+                      >
+                        <span>{sz}</span>
+                        <X className="h-3 w-3" />
+                      </button>
+                    ))}
+                </div>
+              )}
+              <div className="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Add custom size (e.g. 3XL or 8x10 inch)..."
+                  value={customSize}
+                  onChange={(e) => setCustomSize(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomSize();
+                    }
+                  }}
+                  className="flex-1 rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomSize}
+                  className="rounded-xl border border-black/20 bg-white px-3 py-1 text-xs font-medium hover:bg-black/5 cursor-pointer"
+                >
+                  Add Size
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Color Variants */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-black/60 block">
+              Color Variants
+            </label>
+            <div className="space-y-2">
+              {colors.map((c, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-[auto_1fr_1.4fr_auto] items-center gap-2 rounded-xl border border-black/10 bg-[#fafafa] p-2"
+                >
+                  <input
+                    type="color"
+                    value={c.hex || "#FFFFFF"}
+                    onChange={(e) => updateColorVariant(idx, { hex: e.target.value })}
+                    className="h-7 w-7 cursor-pointer rounded border border-black/15 bg-transparent p-0"
+                    title="Pick color swatch"
+                  />
+                  <input
+                    type="text"
+                    value={c.name}
+                    onChange={(e) => updateColorVariant(idx, { name: e.target.value })}
+                    placeholder="Color name"
+                    className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={c.img || ""}
+                    onChange={(e) => updateColorVariant(idx, { img: e.target.value })}
+                    placeholder="Variant image URL (optional)"
+                    className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+                  />
                   <button
-                    key={sz}
                     type="button"
-                    onClick={() => toggleSize(sz)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                      isSelected
-                        ? "border-[#47352F] bg-[#47352F] text-white"
-                        : "border-black/10 bg-white text-black/70 hover:border-black/30"
-                    }`}
+                    onClick={() => removeColorVariant(idx)}
+                    disabled={colors.length <= 1}
+                    className="p-1 text-black/40 hover:text-red-600 disabled:opacity-30 cursor-pointer"
+                    title="Remove color variant"
                   >
-                    {sz}
+                    <X className="h-3.5 w-3.5" />
                   </button>
-                );
-              })}
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="color"
+                value={newColorHex}
+                onChange={(e) => setNewColorHex(e.target.value)}
+                className="h-8 w-8 cursor-pointer rounded border border-black/15 bg-transparent p-0"
+              />
+              <input
+                type="text"
+                placeholder="New color name (e.g. Pine Green)"
+                value={newColorName}
+                onChange={(e) => setNewColorName(e.target.value)}
+                className="flex-1 min-w-[140px] rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
+              />
+              <input
+                type="text"
+                placeholder="Variant image URL (optional)"
+                value={newColorImg}
+                onChange={(e) => setNewColorImg(e.target.value)}
+                className="flex-1 min-w-[140px] rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={addColorVariant}
+                className="rounded-xl border border-black/20 bg-white px-3 py-1.5 text-xs font-medium hover:bg-black/5 cursor-pointer"
+              >
+                Add Color
+              </button>
             </div>
           </div>
 
@@ -1977,7 +2170,7 @@ function ProductModal({
           </div>
 
           {/* Stock & Featured Toggles */}
-          <div className="grid gap-4 sm:grid-cols-3 pt-2 border-t border-black/5">
+          <div className="grid gap-4 sm:grid-cols-4 pt-2 border-t border-black/5">
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-black/60">
                 Stock Count
@@ -1999,7 +2192,7 @@ function ProductModal({
                 className="h-4 w-4 rounded accent-[#47352F]"
               />
               <label htmlFor="inStockCheck" className="text-xs font-semibold cursor-pointer">
-                In Stock & Available
+                In Stock
               </label>
             </div>
 
@@ -2012,7 +2205,20 @@ function ProductModal({
                 className="h-4 w-4 rounded accent-[#47352F]"
               />
               <label htmlFor="isFeaturedCheck" className="text-xs font-semibold cursor-pointer">
-                Feature on Homepage
+                Featured
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2 pt-5">
+              <input
+                type="checkbox"
+                id="isNewArrivalCheck"
+                checked={isNewArrival}
+                onChange={(e) => setIsNewArrival(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#47352F]"
+              />
+              <label htmlFor="isNewArrivalCheck" className="text-xs font-semibold cursor-pointer">
+                New Arrival
               </label>
             </div>
           </div>

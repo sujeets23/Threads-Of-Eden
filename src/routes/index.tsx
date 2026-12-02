@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight, Sparkles, Tag } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Tag, Gift, Copy, Check } from "lucide-react";
 import Lenis from "lenis";
 import { useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
@@ -161,7 +161,10 @@ function HomePage() {
       {/* 2. Myntra-Style Advertisement & Campaign Carousel */}
       <AdvertisementSection onHover={setHover} />
 
-      {/* 3. Shoppable Bestsellers & Filterable Product Showcase */}
+      {/* 3. Special Christmas Collection Spotlight */}
+      <ChristmasSpecialSection onHover={setHover} />
+
+      {/* 4. Shoppable Bestsellers & Filterable Product Showcase */}
       <ShowcaseSection onHover={setHover} />
 
       {/* 4. LED & Regular Photo Frames Advertisement */}
@@ -614,6 +617,30 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       img: adBanner3,
       theme: "dark",
     },
+    {
+      id: "led-photo-frames",
+      eyebrow: "✨ ILLUMINATED KEEPSAKES · LED EDITION",
+      headline: "LED PHOTO FRAMES",
+      subheadline:
+        "Warm ambient edge-lit crystal acrylic & wooden halo frames designed to make cherished memories and scripture glow.",
+      offerTag: "UP TO 30% OFF · STARTING ₹1,299",
+      ctaText: "SHOP LED FRAMES",
+      link: "/shop?category=LED+Photo+Frame",
+      img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1400&auto=format&fit=crop&q=85",
+      theme: "dark",
+    },
+    {
+      id: "regular-photo-frames",
+      eyebrow: "🪵 HANDCRAFTED SOLID WOOD · GALLERY SERIES",
+      headline: "REGULAR PHOTO FRAMES",
+      subheadline:
+        "Seasoned solid oak and vintage walnut gallery frames with archival mat boards and crystal-clear glass.",
+      offerTag: "UP TO 33% OFF · STARTING ₹799",
+      ctaText: "SHOP REGULAR FRAMES",
+      link: "/shop?category=Regular+Photo+Frame",
+      img: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=1400&auto=format&fit=crop&q=85",
+      theme: "light",
+    },
   ];
 
   const campaigns: CampaignCard[] = [
@@ -859,6 +886,186 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
               </a>
             </Reveal>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------ 3. Special Christmas Section ------------------------ */
+
+function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const { products } = useStore();
+  const [activeDept, setActiveDept] = useState<string>("All");
+  const [copied, setCopied] = useState(false);
+
+  const christmasProducts = useMemo(() => {
+    return products.filter((p) => {
+      const cat = (p.category || "").toLowerCase();
+      const sub = (p.subCategory || "").toLowerCase();
+      const badge = (p.badge || "").toLowerCase();
+      const name = (p.name || "").toLowerCase();
+      const isApparel = !cat.includes("frame");
+      return (
+        isApparel &&
+        (sub.includes("christmas") ||
+          cat.includes("christmas") ||
+          badge.includes("christmas") ||
+          name.includes("christmas") ||
+          name.includes("nativity") ||
+          name.includes("santa") ||
+          name.includes("holy night") ||
+          name.includes("ho ho") ||
+          name.includes("joy to the world") ||
+          name.includes("glory to god") ||
+          name.includes("good news"))
+      );
+    });
+  }, [products]);
+
+  const filteredChristmas = useMemo(() => {
+    const list = christmasProducts.filter((p) => {
+      if (activeDept === "All") return true;
+      if (activeDept === "Oversized") {
+        return (
+          (p.category || "").toLowerCase().includes("oversize") ||
+          (p.category || "").toLowerCase().includes("hoodie") ||
+          (p.subCategory || "").toLowerCase().includes("oversize")
+        );
+      }
+      return p.department === activeDept;
+    });
+    return list.slice(0, 8);
+  }, [christmasProducts, activeDept]);
+
+  const deptTabs = [
+    { id: "All", label: "All Christmas" },
+    { id: "Men", label: "Men" },
+    { id: "Women", label: "Women" },
+    { id: "Kids", label: "Kids" },
+    { id: "Oversized", label: "Oversized & Hoodie" },
+  ];
+
+  const handleCopyCode = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("EDEN300").catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (christmasProducts.length === 0) return null;
+
+  return (
+    <section
+      id="christmas-special"
+      className="relative overflow-hidden bg-gradient-to-br from-[#0e2118] via-[#173326] to-[#2e1014] py-12 md:py-20 text-white border-b border-[#C9A25D]/25"
+    >
+      {/* Ambient Holiday Glows */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#C9A25D]/12 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#7A1C24]/25 blur-3xl" />
+
+      <div className="relative z-10 mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12">
+        {/* Top Editorial Banner + Coupon Card */}
+        <div className="mb-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <Reveal>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#7A1C24] px-3.5 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-white shadow-sm mb-3">
+              <Gift className="h-3.5 w-3.5 text-[#E5CFAC]" />
+              CHRISTMAS SPECIAL 2026 · ISAIAH 9:6
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.06]">
+              The Christmas{" "}
+              <span className="italic font-normal text-[#E5CFAC]">Special Edit</span>
+            </h2>
+            <p className="mt-2.5 max-w-xl text-xs sm:text-sm text-white/75 leading-relaxed">
+              Celebrate the birth of Christ with hand-illustrated Nativity art, joyful Kids&apos;
+              holiday prints, and 100% combed organic cotton tees crafted for church carols,
+              family gatherings, and meaningful gifting.
+            </p>
+          </Reveal>
+
+          {/* Festive Offer / Coupon Pill */}
+          <Reveal delay={0.08}>
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E5CFAC]/25 bg-white/10 p-3.5 sm:p-4 backdrop-blur-md shadow-lg">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E5CFAC]">
+                  🎄 FESTIVE GIFTING OFFER
+                </p>
+                <p className="mt-0.5 text-sm sm:text-base font-extrabold text-white">
+                  Flat ₹300 OFF Christmas Orders
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                onMouseEnter={() => onHover(true)}
+                onMouseLeave={() => onHover(false)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#E5CFAC] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#173326] transition hover:bg-white cursor-pointer shadow-xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Copied EDEN300
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Code: EDEN300
+                  </>
+                )}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Department Filter Pills */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            {deptTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveDept(tab.id)}
+                className={`rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                  activeDept === tab.id
+                    ? "bg-[#E5CFAC] text-[#173326] shadow-sm"
+                    : "border border-white/20 bg-white/10 text-white/85 hover:bg-white/20"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <a
+            href="/shop?category=Christmas+Tees"
+            onMouseEnter={() => onHover(true)}
+            onMouseLeave={() => onHover(false)}
+            className="text-xs font-bold uppercase tracking-wider text-[#E5CFAC] hover:underline"
+          >
+            View All Christmas ({christmasProducts.length}) →
+          </a>
+        </div>
+
+        {/* Christmas Product Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
+          {filteredChristmas.map((p, i) => (
+            <ShoppableProductCard key={p.id} product={p} index={i} onHover={onHover} />
+          ))}
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="mt-10 text-center">
+          <a
+            href="/shop?category=Christmas+Tees"
+            onMouseEnter={() => onHover(true)}
+            onMouseLeave={() => onHover(false)}
+            className="inline-flex items-center gap-2.5 rounded-full bg-[#7A1C24] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#96222c] shadow-md border border-[#E5CFAC]/25"
+          >
+            <Sparkles className="h-4 w-4 text-[#E5CFAC]" />
+            Explore Full Christmas Collection
+            <span aria-hidden>→</span>
+          </a>
         </div>
       </div>
     </section>
