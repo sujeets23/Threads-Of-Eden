@@ -8,7 +8,7 @@ export const Route = createFileRoute("/signup")({
       {
         name: "description",
         content:
-          "Join Threads of Eden. Create an account for exclusive early access to playful, comfortable kids' t-shirt collections and special releases.",
+          "Join Threads of Eden. Create an account for priority access to seasonal drops, order tracking, and faith-inspired apparel.",
       },
     ],
   }),

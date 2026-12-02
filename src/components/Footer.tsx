@@ -164,7 +164,7 @@ export function Footer() {
             © 2026 {settings.brandName || "Threads of Eden"} — All rights reserved
           </p>
           <div className="flex items-center gap-4 text-xs text-[#3b2d29]/60">
-            <span>7-Day Return & Replacement Policy</span>
+            <span>Made to Order · 7-Day Defect Replacement</span>
             <span>·</span>
             <span>Worldwide Express Delivery</span>
           </div>

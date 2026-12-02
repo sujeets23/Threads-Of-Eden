@@ -90,17 +90,27 @@ function OrderTrackingPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Retrieve matching order
+  // Retrieve matching order (checks arovia_orders and store orders)
   const order = useMemo<Order | null>(() => {
     if (!activeQuery) return null;
     try {
-      const orders: Order[] = JSON.parse(localStorage.getItem("arovia_orders") || "[]");
-      const matched = orders.find(
-        (o) =>
-          o.id.toLowerCase() === activeQuery.id.toLowerCase().trim() &&
-          o.email.toLowerCase() === activeQuery.email.toLowerCase().trim()
+      const ordersA = JSON.parse(localStorage.getItem("arovia_orders") || "[]");
+      const ordersB = JSON.parse(localStorage.getItem("thread_roots_orders_v3") || "[]");
+      const allOrders = [...ordersA, ...ordersB];
+      const matched = allOrders.find(
+        (o: any) =>
+          o?.id?.toLowerCase() === activeQuery.id.toLowerCase().trim() &&
+          o?.email?.toLowerCase() === activeQuery.email.toLowerCase().trim(),
       );
-      return matched || null;
+      if (!matched) return null;
+      return {
+        ...matched,
+        name: matched.name || matched.customerName || "Customer",
+        items: (matched.items || []).map((it: any) => ({
+          ...it,
+          id: it.id || it.productId || it.name,
+        })),
+      };
     } catch (e) {
       console.error(e);
       return null;

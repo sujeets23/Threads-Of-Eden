@@ -101,13 +101,17 @@ function OrderConfirmationPage() {
             </h2>
             
             <div className="space-y-4 max-h-[220px] overflow-y-auto pr-2">
-              {order.items.map((item: any) => (
-                <div key={item.id} className="flex gap-4 items-center">
+              {order.items.map((item: any, idx: number) => (
+                <div key={`${item.id || item.productId}-${item.size || ""}-${item.color || ""}-${idx}`} className="flex gap-4 items-center">
                   <img src={item.img} alt={item.name} className="h-12 w-10 object-cover rounded bg-secondary shrink-0" />
                   <div className="flex-1 flex justify-between text-xs">
                     <div>
                       <h4 className="font-medium text-black line-clamp-1">{item.name}</h4>
-                      <p className="text-muted-foreground mt-0.5">Qty: {item.quantity}</p>
+                      <p className="text-muted-foreground mt-0.5">
+                        Qty: {item.quantity}
+                        {item.size ? ` · ${item.size}` : ""}
+                        {item.color ? ` · ${item.color}` : ""}
+                      </p>
                     </div>
                     <span className="font-medium text-black">{item.price}</span>
                   </div>
@@ -146,13 +150,17 @@ function OrderConfirmationPage() {
             <div className="space-y-4 text-xs leading-relaxed text-muted-foreground">
               <div>
                 <p className="font-semibold text-black uppercase tracking-wider text-[9px] mb-1">Customer</p>
-                <p className="text-black font-medium">{order.name}</p>
+                <p className="text-black font-medium">{order.name || order.customerName}</p>
                 <p>{order.phone}</p>
               </div>
 
               <div>
                 <p className="font-semibold text-black uppercase tracking-wider text-[9px] mb-1">Shipping Address</p>
-                <p className="text-black font-medium">{order.address}</p>
+                <p className="text-black font-medium">
+                  {order.address}
+                  {order.city ? `, ${order.city}` : ""}
+                  {order.pincode ? ` - ${order.pincode}` : ""}
+                </p>
               </div>
 
               <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f5] p-4 text-xs text-muted-foreground mt-4">
@@ -160,7 +168,7 @@ function OrderConfirmationPage() {
                 <div>
                   <p className="font-semibold text-black uppercase tracking-wider text-[9px]">Estimated Delivery</p>
                   <p className="mt-1">
-                    Your luxury botanical parcel will arrive in 2-3 business days. You can track its preparation in real-time.
+                    Your Threads of Eden order is custom-made to order and will ship via express courier. You can track its progress below.
                   </p>
                 </div>
               </div>

@@ -6,13 +6,14 @@ export interface CartItem {
   quantity: number;
   selectedSize?: string;
   selectedColor?: string;
+  selectedImg?: string;
 }
 
 interface CartContextType {
   items: CartItem[];
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
-  addToCart: (product: Product, size?: string, color?: string) => void;
+  addToCart: (product: Product, size?: string, color?: string, quantity?: number) => void;
   removeFromCart: (productId: string, size?: string, color?: string) => void;
   updateQuantity: (productId: string, quantity: number, size?: string, color?: string) => void;
   clearCart: () => void;
@@ -20,14 +21,30 @@ interface CartContextType {
   cartTotal: number;
 }
 
+const CART_STORAGE_KEY = "threads_of_eden_cart_v1";
+const LEGACY_CART_KEY = "thread_and_roots_cart";
+
+export function resolveVariantImage(product: Product, colorName?: string): string {
+  if (colorName && product.colors && product.colors.length > 0) {
+    const matched = product.colors.find(
+      (c) => c.name.toLowerCase() === colorName.toLowerCase(),
+    );
+    if (matched?.img) return matched.img;
+  }
+  if (colorName && product.colorImages && product.colorImages[colorName]) {
+    return product.colorImages[colorName];
+  }
+  return product.img;
+}
+
 export const DEFAULT_CART_CONTEXT: CartContextType = {
   items: [],
   cartOpen: false,
-  setCartOpen: () => { },
-  addToCart: () => { },
-  removeFromCart: () => { },
-  updateQuantity: () => { },
-  clearCart: () => { },
+  setCartOpen: () => {},
+  addToCart: () => {},
+  removeFromCart: () => {},
+  updateQuantity: () => {},
+  clearCart: () => {},
   cartCount: 0,
   cartTotal: 0,
 };
@@ -36,56 +53,89 @@ const CartContext = createContext<CartContextType>(DEFAULT_CART_CONTEXT);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [hasHydrated, setHasHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
 
-  // Load from localStorage
+  // Load from localStorage once on mount
   useEffect(() => {
     try {
       const saved =
-        localStorage.getItem("thread_and_roots_cart") || localStorage.getItem("arovia_cart_v2");
+        localStorage.getItem(CART_STORAGE_KEY) || localStorage.getItem(LEGACY_CART_KEY);
       if (saved) {
-        setItems(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter(
+            (entry: any) =>
+              entry &&
+              entry.product &&
+              typeof entry.product.id === "string" &&
+              typeof entry.product.name === "string" &&
+              typeof entry.product.price === "string" &&
+              typeof entry.quantity === "number" &&
+              entry.quantity > 0,
+          );
+          setItems(
+            valid.map((entry: CartItem) => ({
+              ...entry,
+              selectedImg:
+                entry.selectedImg || resolveVariantImage(entry.product, entry.selectedColor),
+            })),
+          );
+        }
       }
     } catch (e) {
       console.error("Error loading cart from storage", e);
+    } finally {
+      setHasHydrated(true);
     }
   }, []);
 
-  // Save to localStorage
+  // Save to localStorage only after initial hydration so we never overwrite saved items with []
   useEffect(() => {
+    if (!hasHydrated) return;
     try {
-      localStorage.setItem("thread_and_roots_cart", JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch (e) {
       console.error("Error saving cart to storage", e);
     }
-  }, [items]);
+  }, [items, hasHydrated]);
 
-  const addToCart = (product: Product, size?: string, color?: string) => {
+  const addToCart = (product: Product, size?: string, color?: string, quantity = 1) => {
+    const qtyToAdd = Math.max(1, Math.floor(quantity));
     const defaultSize =
       size || (product.sizes && product.sizes.length > 0 ? product.sizes[0] : "M");
     const defaultColor =
       color || (product.colors && product.colors.length > 0 ? product.colors[0].name : "Standard");
+    const variantImg = resolveVariantImage(product, defaultColor);
 
     setItems((prev) => {
       const existingIndex = prev.findIndex(
         (item) =>
           item.product.id === product.id &&
-          item.selectedSize === defaultSize &&
-          item.selectedColor === defaultColor,
+          (item.selectedSize || "M") === defaultSize &&
+          (item.selectedColor || "Standard").toLowerCase() === defaultColor.toLowerCase(),
       );
 
       if (existingIndex > -1) {
         return prev.map((item, idx) =>
-          idx === existingIndex ? { ...item, quantity: item.quantity + 1 } : item,
+          idx === existingIndex
+            ? {
+                ...item,
+                product,
+                selectedImg: variantImg,
+                quantity: item.quantity + qtyToAdd,
+              }
+            : item,
         );
       }
       return [
         ...prev,
         {
           product,
-          quantity: 1,
+          quantity: qtyToAdd,
           selectedSize: defaultSize,
           selectedColor: defaultColor,
+          selectedImg: variantImg,
         },
       ];
     });
@@ -94,14 +144,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeFromCart = (productId: string, size?: string, color?: string) => {
     setItems((prev) =>
-      prev.filter(
-        (item) =>
-          !(
-            item.product.id === productId &&
-            (!size || item.selectedSize === size) &&
-            (!color || item.selectedColor === color)
-          ),
-      ),
+      prev.filter((item) => {
+        const sameProduct = item.product.id === productId;
+        const sameSize = size === undefined || item.selectedSize === size;
+        const sameColor =
+          color === undefined ||
+          (item.selectedColor || "").toLowerCase() === color.toLowerCase();
+        return !(sameProduct && sameSize && sameColor);
+      }),
     );
   };
 
@@ -112,11 +162,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     setItems((prev) =>
       prev.map((item) => {
-        const matches =
-          item.product.id === productId &&
-          (!size || item.selectedSize === size) &&
-          (!color || item.selectedColor === color);
-        return matches ? { ...item, quantity } : item;
+        const sameProduct = item.product.id === productId;
+        const sameSize = size === undefined || item.selectedSize === size;
+        const sameColor =
+          color === undefined ||
+          (item.selectedColor || "").toLowerCase() === color.toLowerCase();
+        return sameProduct && sameSize && sameColor ? { ...item, quantity } : item;
       }),
     );
   };
@@ -127,7 +178,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Helper to parse price e.g. "₹2,199" -> 2199
   const parsePrice = (priceStr: string) => {
     if (!priceStr) return 0;
     const cleaned = priceStr.replace(/[^0-9]/g, "");

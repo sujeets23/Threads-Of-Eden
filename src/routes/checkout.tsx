@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useCart } from "@/context/CartContext";
+import { useCart, resolveVariantImage } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
-import { ArrowLeft, CreditCard, Landmark, Truck } from "lucide-react";
+import { ArrowLeft, CreditCard, Tag, Truck } from "lucide-react";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/actions";
 import { toast } from "sonner";
 
@@ -46,13 +46,28 @@ function CheckoutPage() {
   const [phone, setPhone] = useState("");
 
   const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">("razorpay");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStep, setProcessingStep] = useState("");
 
   // Totals
-  const shippingFee = cartTotal > 2000 ? 0 : 150;
-  const tax = Math.round(cartTotal * 0.18); // 18% GST
-  const grandTotal = cartTotal + shippingFee + tax;
+  const discount = appliedPromo === "EDEN300" ? Math.min(300, cartTotal) : 0;
+  const discountedSubtotal = Math.max(0, cartTotal - discount);
+  const shippingFee = discountedSubtotal > 2000 ? 0 : 150;
+  const tax = Math.round(discountedSubtotal * 0.18); // 18% GST
+  const grandTotal = discountedSubtotal + shippingFee + tax;
+
+  const handleApplyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    if (code === "EDEN300") {
+      setAppliedPromo("EDEN300");
+      toast.success("Promo code EDEN300 applied (₹300 off).");
+    } else {
+      toast.error("Invalid promo code. Try EDEN300.");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +76,13 @@ function CheckoutPage() {
     setIsProcessing(true);
 
     if (paymentMethod === "razorpay") {
+      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || "";
+      if (!razorpayKey) {
+        toast.error("Razorpay checkout is not configured yet (missing VITE_RAZORPAY_KEY_ID). You can use Cash on Delivery.");
+        setIsProcessing(false);
+        return;
+      }
+
       setProcessingStep("Initializing Payment Gateway...");
       
       // Load script
@@ -78,6 +100,7 @@ function CheckoutPage() {
             items: items.map((i) => ({ id: i.product.id, quantity: i.quantity })),
             email: email.toLowerCase().trim(),
             name: `${firstName} ${lastName}`,
+            promoCode: appliedPromo || undefined,
           },
         });
 
@@ -88,17 +111,51 @@ function CheckoutPage() {
         setProcessingStep("Opening transaction checkout screen...");
 
         const options = {
-          key: "rzp_test_luxury_arovia_2026",
+          key: razorpayKey,
           amount: response.amount,
           currency: response.currency,
           name: "Threads of Eden",
-          description: "Luxury T-Shirts & Polos - Order Payment",
-          image: "https://threadandroots.com/logo.png",
+          description: "Threads of Eden — Order Payment",
           order_id: response.razorpayOrderId,
           handler: async function (paymentRes: any) {
             try {
               setIsProcessing(true);
               setProcessingStep("Verifying transaction signatures...");
+
+              const verified = await verifyRazorpayPayment({
+                data: {
+                  razorpay_payment_id: paymentRes.razorpay_payment_id || `pay_sim_${Date.now()}`,
+                  razorpay_order_id: paymentRes.razorpay_order_id || response.razorpayOrderId,
+                  razorpay_signature: paymentRes.razorpay_signature || "mock_sig_verified",
+                  orderDetails: {
+                    email: email.toLowerCase().trim(),
+                    name: `${firstName} ${lastName}`,
+                    phone,
+                    address: `${address}, ${city} - ${pincode}`,
+                    promoCode: appliedPromo || undefined,
+                    items: items.map((i) => ({ id: i.product.id, quantity: i.quantity })),
+                  },
+                },
+              });
+
+              if (!verified?.verified) {
+                throw new Error("Server payment verification failed.");
+              }
+
+              const mappedItems = items.map((item) => {
+                const variantImg =
+                  item.selectedImg || resolveVariantImage(item.product, item.selectedColor);
+                return {
+                  productId: item.product.id,
+                  id: item.product.id,
+                  name: item.product.name,
+                  price: item.product.price,
+                  quantity: item.quantity,
+                  size: item.selectedSize || "M",
+                  color: item.selectedColor || "Standard",
+                  img: variantImg,
+                };
+              });
 
               const createdOrder = addOrder({
                 customerName: `${firstName} ${lastName}`,
@@ -107,16 +164,8 @@ function CheckoutPage() {
                 address,
                 city,
                 pincode,
-                items: items.map((item) => ({
-                  productId: item.product.id,
-                  name: item.product.name,
-                  price: item.product.price,
-                  quantity: item.quantity,
-                  size: item.selectedSize || "M",
-                  color: item.selectedColor || "Standard",
-                  img: item.product.img,
-                })),
-                subtotal: cartTotal,
+                items: mappedItems,
+                subtotal: discountedSubtotal,
                 tax,
                 shipping: shippingFee,
                 total: grandTotal,
@@ -124,9 +173,14 @@ function CheckoutPage() {
                 status: "Processing",
               });
 
-              // Also preserve backward compatibility for order-confirmation page
+              const compatOrder = {
+                ...createdOrder,
+                name: createdOrder.customerName,
+                paymentVerified: true,
+                razorpayPaymentId: paymentRes.razorpay_payment_id,
+              };
               const existingOrders = JSON.parse(localStorage.getItem("arovia_orders") || "[]");
-              localStorage.setItem("arovia_orders", JSON.stringify([createdOrder, ...existingOrders]));
+              localStorage.setItem("arovia_orders", JSON.stringify([compatOrder, ...existingOrders]));
 
               clearCart();
               setIsProcessing(false);
@@ -165,6 +219,21 @@ function CheckoutPage() {
       // Cash on Delivery
       setProcessingStep("Securing your apparel order reservation...");
       setTimeout(() => {
+        const mappedItems = items.map((item) => {
+          const variantImg =
+            item.selectedImg || resolveVariantImage(item.product, item.selectedColor);
+          return {
+            productId: item.product.id,
+            id: item.product.id,
+            name: item.product.name,
+            price: item.product.price,
+            quantity: item.quantity,
+            size: item.selectedSize || "M",
+            color: item.selectedColor || "Standard",
+            img: variantImg,
+          };
+        });
+
         const createdOrder = addOrder({
           customerName: `${firstName} ${lastName}`,
           email: email.toLowerCase().trim(),
@@ -172,16 +241,8 @@ function CheckoutPage() {
           address,
           city,
           pincode,
-          items: items.map((item) => ({
-            productId: item.product.id,
-            name: item.product.name,
-            price: item.product.price,
-            quantity: item.quantity,
-            size: item.selectedSize || "M",
-            color: item.selectedColor || "Standard",
-            img: item.product.img,
-          })),
-          subtotal: cartTotal,
+          items: mappedItems,
+          subtotal: discountedSubtotal,
           tax,
           shipping: shippingFee,
           total: grandTotal,
@@ -189,8 +250,13 @@ function CheckoutPage() {
           status: "Processing",
         });
 
+        const compatOrder = {
+          ...createdOrder,
+          name: createdOrder.customerName,
+          paymentVerified: false,
+        };
         const existingOrders = JSON.parse(localStorage.getItem("arovia_orders") || "[]");
-        localStorage.setItem("arovia_orders", JSON.stringify([createdOrder, ...existingOrders]));
+        localStorage.setItem("arovia_orders", JSON.stringify([compatOrder, ...existingOrders]));
 
         clearCart();
         setIsProcessing(false);
@@ -205,7 +271,7 @@ function CheckoutPage() {
         <div className="max-w-md rounded-3xl border border-black/10 bg-white p-10 shadow-lg">
           <p className="eyebrow mb-4">Checkout</p>
           <h1 className="font-display text-4xl">Your bag is empty</h1>
-          <p className="mt-4 text-sm text-muted-foreground">Add a kids' t-shirt to your bag before proceeding.</p>
+          <p className="mt-4 text-sm text-muted-foreground">Add an item to your bag before proceeding.</p>
           <div className="mt-8">
             <a href="/shop" className="btn-luxe">Back to Boutique</a>
           </div>
@@ -410,13 +476,25 @@ function CheckoutPage() {
 
               {/* Items List */}
               <div className="max-h-[360px] overflow-y-auto space-y-4 pr-2">
-                {items.map((item) => (
-                  <div key={item.product.id} className="flex gap-4 border-b border-black/5 pb-4 last:border-0 last:pb-0">
-                    <img src={item.product.img} alt={item.product.name} className="h-16 w-14 object-cover rounded-lg bg-secondary shrink-0" />
+                {items.map((item, idx) => (
+                  <div
+                    key={`${item.product.id}-${item.selectedSize}-${item.selectedColor}-${idx}`}
+                    className="flex gap-4 border-b border-black/5 pb-4 last:border-0 last:pb-0"
+                  >
+                    <img
+                      src={
+                        item.selectedImg ||
+                        resolveVariantImage(item.product, item.selectedColor)
+                      }
+                      alt={item.product.name}
+                      className="h-16 w-14 object-cover rounded-lg bg-secondary shrink-0"
+                    />
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
                         <h4 className="text-xs font-medium text-black line-clamp-1">{item.product.name}</h4>
-                        <p className="text-[9px] uppercase tracking-wide text-[#47352F] mt-0.5">{item.product.category}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          Size: {item.selectedSize || "M"} · {item.selectedColor || "Standard"}
+                        </p>
                       </div>
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-muted-foreground">Qty: {item.quantity}</span>
@@ -427,12 +505,54 @@ function CheckoutPage() {
                 ))}
               </div>
 
+              {/* Promo Code Input */}
+              <div className="border-t border-black/5 pt-4">
+                <label className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                  <Tag className="h-3 w-3" /> Promo Code
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder="Enter code (e.g. EDEN300)"
+                    className="flex-1 rounded-xl border border-black/10 bg-white px-3.5 py-2 text-xs uppercase outline-none focus:border-[#47352F]"
+                  />
+                  {appliedPromo ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput("");
+                      }}
+                      className="rounded-xl border border-black/15 px-3.5 py-2 text-xs font-semibold text-black/70 hover:bg-black/5 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleApplyPromo}
+                      className="rounded-xl bg-[#47352F] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#34241E] cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Math breakdown */}
               <div className="border-t border-black/5 pt-4 space-y-3.5 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium">₹{cartTotal.toLocaleString()}</span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Promo ({appliedPromo})</span>
+                    <span className="font-semibold">-₹{discount.toLocaleString()}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Taxes (18% GST)</span>
                   <span className="font-medium">₹{tax.toLocaleString()}</span>

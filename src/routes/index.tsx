@@ -678,10 +678,10 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
           <span className="hidden sm:inline text-white/30">|</span>
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-[#E5CFAC]" />
-            FREE EXPRESS GIFT DELIVERY ABOVE ₹999
+            EXPRESS DELIVERY ACROSS INDIA · CALCULATED AT CHECKOUT
           </span>
           <span className="hidden md:inline text-white/30">|</span>
-          <span className="hidden md:inline">7-DAY HASSLE-FREE EXCHANGES</span>
+          <span className="hidden md:inline">MADE TO ORDER · 7-DAY DEFECT REPLACEMENT</span>
         </div>
       </div>
 
@@ -989,7 +989,7 @@ function Marquee() {
       ? settings.marqueeItems
       : [
         "100% Combed Organic Cotton",
-        "7-Day Hassle-Free Return Policy",
+        "7-Day Defect & Damage Replacement",
         "3 Color Variants per Design",
         "Scripture & Devotional Prints",
         "Kids sizes 2-13Y",

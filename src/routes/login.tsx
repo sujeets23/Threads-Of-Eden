@@ -28,7 +28,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Access your Threads of Eden account. Enjoy early drop access, curated kidswear collections, and seamless order management.",
+          "Access your Threads of Eden account. Enjoy early drop access, curated apparel collections, and seamless order management.",
       },
     ],
   }),
@@ -216,7 +216,7 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                 <p className="mt-2 max-w-md text-sm text-[#47352f]/70">
                   {tab === "signin"
                     ? "Sign in to track orders, save favorites, and enjoy priority access to seasonal drops."
-                    : "Join our community for early access to limited edition kids' styles, fit perks, and private previews."}
+                    : "Join our community for priority access to seasonal drops, order tracking, and exclusive releases."}
                 </p>
               </div>
 
@@ -552,13 +552,13 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
                   Eden Privilege Club
                 </div>
                 <h2 className="mt-6 font-display text-3xl font-light leading-snug text-white xl:text-4xl">
-                  Made for play.
+                  Woven with purpose.
                   <br />
-                  <span className="italic text-[#e5cfac]">Ready for every day.</span>
+                  <span className="italic text-[#e5cfac]">Walk in grace.</span>
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-[#fbf7f0]/80">
-                  Join families who appreciate thoughtful craftsmanship, ultrasoft organic cotton,
-                  and kidswear designed to move with ease.
+                  Join our community for thoughtful craftsmanship, heavyweight combed organic cotton,
+                  and faith-inspired apparel designed for everyday life.
                 </p>
               </div>
 
@@ -566,20 +566,20 @@ export function LoginPage({ initialTab = "signin" }: { initialTab?: "signin" | "
               <div className="relative z-10 my-10 space-y-4 border-y border-[#fbf7f0]/15 py-8">
                 {[
                   {
-                    title: "First Access to Secret Drops",
-                    desc: "Shop limited holiday tees 48 hours before general release",
+                    title: "Priority Access to New Drops",
+                    desc: "Shop limited seasonal & Christmas editions before general release",
                   },
                   {
-                    title: "Complimentary Express Delivery",
-                    desc: "Free courier doorstep shipping on domestic orders over $75",
+                    title: "Express Pan-India Delivery",
+                    desc: "Tracked doorstep courier shipping calculated in ₹ at checkout",
                   },
                   {
-                    title: "100% Gentle Combed Cotton",
-                    desc: "Breathable, itch-free, and safe for sensitive young skin",
+                    title: "100% Combed Organic Cotton",
+                    desc: "Breathable, heavyweight fabrics crafted for lasting comfort",
                   },
                   {
-                    title: "Easy 7-Day Returns & Exchanges",
-                    desc: "Hassle-free 7-day returns & swaps for the perfect fit",
+                    title: "7-Day Defect & Damage Protection",
+                    desc: "Made-to-order quality guarantee with 7-day replacement for damaged or misprinted items",
                   },
                 ].map((perk) => (
                   <div key={perk.title} className="flex items-start gap-3">

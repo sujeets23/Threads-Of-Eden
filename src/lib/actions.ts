@@ -22,6 +22,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       ),
       email: z.string().email(),
       name: z.string(),
+      promoCode: z.string().optional(),
     })
   )
   .handler(async ({ data }) => {
@@ -45,9 +46,12 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       });
     }
 
-    const shipping = subtotal > 2000 ? 0 : 150;
-    const tax = Math.round(subtotal * 0.18); // 18% GST
-    const total = subtotal + shipping + tax;
+    const promo = (data.promoCode || "").trim().toUpperCase();
+    const discount = promo === "EDEN300" ? Math.min(300, subtotal) : 0;
+    const discountedSubtotal = Math.max(0, subtotal - discount);
+    const shipping = discountedSubtotal > 2000 ? 0 : 150;
+    const tax = Math.round(discountedSubtotal * 0.18); // 18% GST
+    const total = discountedSubtotal + shipping + tax;
 
     // Simulate calling Razorpay API (razorpay.orders.create)
     // In production, you would do:
@@ -64,6 +68,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       receipt,
       totals: {
         subtotal,
+        discount,
         shipping,
         tax,
         total,
@@ -83,6 +88,7 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
         name: z.string(),
         phone: z.string(),
         address: z.string(),
+        promoCode: z.string().optional(),
         items: z.array(
           z.object({
             id: z.string(),
@@ -132,9 +138,12 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
       });
     }
 
-    const shipping = subtotal > 2000 ? 0 : 150;
-    const tax = Math.round(subtotal * 0.18);
-    const total = subtotal + shipping + tax;
+    const promo = (data.orderDetails.promoCode || "").trim().toUpperCase();
+    const discount = promo === "EDEN300" ? Math.min(300, subtotal) : 0;
+    const discountedSubtotal = Math.max(0, subtotal - discount);
+    const shipping = discountedSubtotal > 2000 ? 0 : 150;
+    const tax = Math.round(discountedSubtotal * 0.18);
+    const total = discountedSubtotal + shipping + tax;
 
     // Generate unique order reference ID
     const orderId = `AE-2026-${Math.floor(10000 + Math.random() * 90000)}`;

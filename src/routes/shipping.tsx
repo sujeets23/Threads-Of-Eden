@@ -12,7 +12,7 @@ export const Route = createFileRoute("/shipping")({
 
 function ShippingPage() {
   const options = [
-    { method: "Standard Shipping", time: "5–7 business days", cost: "Free on orders above ₹1,499" },
+    { method: "Standard Shipping", time: "5–7 business days", cost: "Calculated at checkout (in ₹)" },
     { method: "Express Shipping", time: "2–3 business days", cost: "₹249" },
     { method: "Next-Day Delivery", time: "1 business day", cost: "₹499" },
     { method: "International Shipping", time: "7–14 business days", cost: "Calculated at checkout" },

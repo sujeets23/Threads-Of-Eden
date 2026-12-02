@@ -5,13 +5,13 @@ import { useCart } from "@/context/CartContext";
 import { Check, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/product/$id")({
-  head: ({ params }) => ({
+  head: () => ({
     meta: [
       { title: `Product — Threads of Eden` },
       {
         name: "description",
         content:
-          "Shop kids' t-shirts with product details, age-based sizes, and easy add-to-bag checkout.",
+          "Shop faith-inspired apparel and keepsakes with full size details and easy add-to-bag checkout.",
       },
     ],
   }),
@@ -39,22 +39,25 @@ function ProductDetailPage() {
   const [addedAnimation, setAddedAnimation] = useState(false);
 
   useEffect(() => {
+    if (!product) return;
+    const defaultSize = standardSizes[0] || "M";
+    let nextColor = standardColors[0]?.name || "Standard";
+
     if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const urlColor = params.get("color");
-      if (urlColor && standardColors.some((c) => c.name.toLowerCase() === urlColor.toLowerCase())) {
-        setSelectedColor(urlColor);
+      const searchParams = new URLSearchParams(window.location.search);
+      const urlColor = searchParams.get("color");
+      if (urlColor) {
+        const matched = standardColors.find(
+          (c) => c.name.toLowerCase() === urlColor.toLowerCase(),
+        );
+        if (matched) nextColor = matched.name;
       }
     }
-  }, [product?.id]);
 
-  useEffect(() => {
-    if (product) {
-      if (standardSizes[0]) setSelectedSize(standardSizes[0]);
-      if (standardColors[0]?.name && !selectedColor) setSelectedColor(standardColors[0].name);
-      setQuantity(1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    setSelectedSize(defaultSize);
+    setSelectedColor(nextColor);
+    setQuantity(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [product?.id]);
 
   const activeColorObj = standardColors.find((c) => c.name.toLowerCase() === selectedColor.toLowerCase()) || standardColors[0];
@@ -87,9 +90,7 @@ function ProductDetailPage() {
   }
 
   const handleAdd = () => {
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product, selectedSize, selectedColor);
-    }
+    addToCart(product, selectedSize, selectedColor, quantity);
     setAddedAnimation(true);
     setTimeout(() => setAddedAnimation(false), 2000);
   };

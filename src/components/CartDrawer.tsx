@@ -1,4 +1,4 @@
-import { useCart } from "@/context/CartContext";
+import { useCart, resolveVariantImage } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
@@ -61,7 +61,7 @@ export function CartDrawer() {
                   <div>
                     <h3 className="font-display text-2xl">Your bag is empty</h3>
                     <p className="mt-2 text-xs text-muted-foreground max-w-[240px] mx-auto">
-                      Explore oversized, polo, round neck, and festive Christmas t-shirts for kids.
+                      Explore oversized tees, round-neck tees, hoodies, and Christmas editions.
                     </p>
                   </div>
                   <button
@@ -86,8 +86,11 @@ export function CartDrawer() {
                   >
                     <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-secondary border border-black/5">
                       <img
-                        src={item.product.img}
-                        alt={item.product.name}
+                        src={
+                          item.selectedImg ||
+                          resolveVariantImage(item.product, item.selectedColor)
+                        }
+                        alt={`${item.product.name} — ${item.selectedColor || "Standard"}`}
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -178,7 +181,7 @@ export function CartDrawer() {
                   </span>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-normal">
-                  Complimentary express shipping applied at checkout.
+                  Shipping, promo codes, and taxes calculated at checkout.
                 </p>
                 <button
                   onClick={handleCheckout}

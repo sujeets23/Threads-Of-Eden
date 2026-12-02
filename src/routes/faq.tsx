@@ -7,7 +7,7 @@ export const Route = createFileRoute("/faq")({
       { title: "FAQ — Threads of Eden" },
       {
         name: "description",
-        content: "Frequently asked questions about kids' t-shirts, sizing, shipping, and returns.",
+        content: "Frequently asked questions about Threads of Eden apparel, sizing, shipping, and returns.",
       },
     ],
   }),
@@ -49,7 +49,7 @@ const FAQS = [
       },
       {
         q: "Is shipping free?",
-        a: "All orders above ₹1,999 qualify for complimentary express shipping.",
+        a: "Shipping charges in ₹ are calculated transparently at checkout based on your order total and delivery option.",
       },
     ],
   },
@@ -82,7 +82,7 @@ function FAQPage() {
           <Link to="/" className="eyebrow mb-8 inline-flex items-center gap-2 text-[#47352F]">
             ← Back to Home
           </Link>
-          <p className="eyebrow mb-4">Kidswear Help Centre</p>
+          <p className="eyebrow mb-4">Customer Help Centre</p>
           <h1 className="font-display text-5xl leading-[1.02] md:text-7xl">
             Frequently asked
             <br />

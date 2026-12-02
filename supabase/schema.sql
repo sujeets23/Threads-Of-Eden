@@ -8,7 +8,7 @@ create extension if not exists "pgcrypto";
 -- 1. PROFILES (extends auth.users with role & display name)
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  name text not null,
+  name text not null,d
   email text not null unique,
   role text not null default 'customer' check (role in ('customer', 'admin')),
   avatar_url text,
