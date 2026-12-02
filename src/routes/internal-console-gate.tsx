@@ -34,6 +34,7 @@ export const Route = createFileRoute("/internal-console-gate")({
     meta: [
       { title: "Console — Threads of Eden" },
       { name: "robots", content: "noindex, nofollow" },
+      { name: "x-console-gate", content: "1" },
     ],
   }),
   component: AdminPage,
