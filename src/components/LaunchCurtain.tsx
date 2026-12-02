@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Rocket, CheckCircle2 } from "lucide-react";
 import logo from "@/assets/top right logo.png";
 
-const LAUNCH_STORAGE_KEY = "threads_of_eden_launched_v1";
+const LAUNCH_STORAGE_KEY = "threads_of_eden_grand_launch_v2";
 
 interface ConfettiPiece {
   id: number;
