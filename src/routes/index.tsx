@@ -164,7 +164,10 @@ function HomePage() {
       {/* 3. Shoppable Bestsellers & Filterable Product Showcase */}
       <ShowcaseSection onHover={setHover} />
 
-      {/* 4. Categories / Shop by Category */}
+      {/* 4. LED & Regular Photo Frames Advertisement */}
+      <FramesAdvertisementSection onHover={setHover} />
+
+      {/* 5. Categories / Shop by Category */}
       <ShopByCategorySection onHover={setHover} />
 
       {/* 5. Values Marquee */}
@@ -852,6 +855,120 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
                   <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#47352F] group-hover:underline">
                     SHOP NOW →
                   </span>
+                </div>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------ 4. LED & Regular Frames Advertisement ------------------------ */
+
+function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const { products } = useStore();
+
+  const ledFrame =
+    products.find((p) => p.category === "LED Photo Frame") ||
+    products.find((p) => p.id === "led-acrylic-glow-frame");
+  const regularFrame =
+    products.find((p) => p.category === "Regular Photo Frame") ||
+    products.find((p) => p.id === "classic-oak-gallery-frame");
+
+  const frameCampaigns = [
+    {
+      id: "led-frames-ad",
+      badge: "✨ ILLUMINATED KEEPSAKES",
+      title: "LED Photo Frames",
+      subtitle:
+        "Warm ambient halo & custom illuminated acrylic frames — built to light up Christmas gifting.",
+      offer: ledFrame?.price ? `Starting ${ledFrame.price}` : "Festive Gift Edition",
+      cta: "Shop LED Frames",
+      href: "/shop?category=LED+Photo+Frame",
+      img:
+        ledFrame?.img ||
+        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=900&auto=format&fit=crop&q=85",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
+    },
+    {
+      id: "regular-frames-ad",
+      badge: "🪵 HANDCRAFTED SOLID WOOD",
+      title: "Regular Photo Frames",
+      subtitle:
+        "Seasoned oak & vintage walnut gallery frames with archival mat boards for timeless memories.",
+      offer: regularFrame?.price ? `Starting ${regularFrame.price}` : "Gallery Collection",
+      cta: "Shop Regular Frames",
+      href: "/shop?category=Regular+Photo+Frame",
+      img:
+        regularFrame?.img ||
+        "https://images.unsplash.com/photo-1582053433976-25c00369fc93?w=900&auto=format&fit=crop&q=85",
+      gradient: "from-[#2b1014] via-[#4a1820] to-[#1d1816]",
+      badgeBg: "bg-[#7A1C24] text-white",
+    },
+  ];
+
+  return (
+    <section className="bg-[#FAF6F0] py-10 md:py-14 border-b border-black/5">
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#7A1C24]">
+              🎄 CHRISTMAS GIFTING SPOTLIGHT
+            </p>
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-[0.12em] text-[#1B221E] uppercase">
+              LED &amp; REGULAR PHOTO FRAMES
+            </h2>
+          </div>
+          <a
+            href="/shop?category=Photo+Frames"
+            className="text-xs font-bold uppercase tracking-wider text-[#173326] hover:underline"
+          >
+            View All Frames →
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {frameCampaigns.map((ad, idx) => (
+            <Reveal key={ad.id} delay={idx * 0.06}>
+              <a
+                href={ad.href}
+                onMouseEnter={() => onHover(true)}
+                onMouseLeave={() => onHover(false)}
+                className={`group relative flex flex-col sm:flex-row items-center justify-between gap-6 overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br ${ad.gradient} p-6 sm:p-8 text-white shadow-lg border border-[#E5CFAC]/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}
+              >
+                <div className="relative z-10 flex-1 text-left">
+                  <span
+                    className={`inline-block rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${ad.badgeBg}`}
+                  >
+                    {ad.badge}
+                  </span>
+                  <h3 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
+                    {ad.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
+                    {ad.subtitle}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <span className="rounded-lg border border-[#E5CFAC]/30 bg-white/10 px-3 py-1 text-xs font-bold text-[#E5CFAC]">
+                      {ad.offer}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#173326] transition group-hover:bg-[#E5CFAC]">
+                      {ad.cta} →
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 h-44 w-full sm:h-48 sm:w-44 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-black/25 shadow-inner">
+                  <img
+                    src={ad.img}
+                    alt={ad.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+                  />
                 </div>
               </a>
             </Reveal>
