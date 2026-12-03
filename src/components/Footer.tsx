@@ -163,6 +163,17 @@ export function Footer() {
           <p className="text-xs tracking-wide text-[#3b2d29]/60">
             © 2026 {settings.brandName || "Threads of Eden"} — All rights reserved
           </p>
+          <p className="text-xs tracking-wide text-[#3b2d29]/60">
+            Site designed and developed by{" "}
+            <a
+              href="https://dotlabsupdated.framer.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[#3b2d29]/30 underline-offset-4 transition-colors hover:text-[#4c3129]"
+            >
+              Dot Labs
+            </a>
+          </p>
           <div className="flex items-center gap-4 text-xs text-[#3b2d29]/60">
             <span>Made to Order · 7-Day Defect Replacement</span>
             <span>·</span>
