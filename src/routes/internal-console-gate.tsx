@@ -1670,16 +1670,19 @@ function ProductModal({
     setCustomSize("");
   };
 
-  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const readImageFile = (file: File | undefined, onLoaded: (dataUrl: string) => void) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setImg(reader.result);
+        onLoaded(reader.result);
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    readImageFile(e.target.files?.[0], setImg);
   };
 
   const addColorVariant = () => {
@@ -2073,7 +2076,7 @@ function ProductModal({
               {colors.map((c, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-[auto_1fr_1.4fr_auto] items-center gap-2 rounded-xl border border-black/10 bg-[#fafafa] p-2"
+                  className="grid grid-cols-[auto_1fr_1.4fr_auto_auto] items-center gap-2 rounded-xl border border-black/10 bg-[#fafafa] p-2"
                 >
                   <input
                     type="color"
@@ -2089,13 +2092,37 @@ function ProductModal({
                     placeholder="Color name"
                     className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
                   />
-                  <input
-                    type="text"
-                    value={c.img || ""}
-                    onChange={(e) => updateColorVariant(idx, { img: e.target.value })}
-                    placeholder="Variant image URL (optional)"
-                    className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
-                  />
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {c.img && (
+                      <img
+                        src={c.img}
+                        alt={c.name || "Variant"}
+                        className="h-7 w-7 shrink-0 rounded border border-black/10 object-cover bg-white"
+                      />
+                    )}
+                    <input
+                      type="text"
+                      value={c.img || ""}
+                      onChange={(e) => updateColorVariant(idx, { img: e.target.value })}
+                      placeholder="Variant image URL (optional)"
+                      className="w-full min-w-0 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+                    />
+                  </div>
+                  <label className="inline-flex items-center gap-1 rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-[11px] font-medium text-black/80 hover:bg-black/5 cursor-pointer shrink-0">
+                    <CloudUpload className="h-3.5 w-3.5" />
+                    <span>Upload</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        readImageFile(e.target.files?.[0], (dataUrl) =>
+                          updateColorVariant(idx, { img: dataUrl }),
+                        );
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
                   <button
                     type="button"
                     onClick={() => removeColorVariant(idx)}
@@ -2120,15 +2147,37 @@ function ProductModal({
                 placeholder="New color name (e.g. Pine Green)"
                 value={newColorName}
                 onChange={(e) => setNewColorName(e.target.value)}
-                className="flex-1 min-w-[140px] rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
+                className="flex-1 min-w-[130px] rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
               />
-              <input
-                type="text"
-                placeholder="Variant image URL (optional)"
-                value={newColorImg}
-                onChange={(e) => setNewColorImg(e.target.value)}
-                className="flex-1 min-w-[140px] rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
-              />
+              <div className="flex flex-1 min-w-[150px] items-center gap-1.5">
+                {newColorImg && (
+                  <img
+                    src={newColorImg}
+                    alt="New variant preview"
+                    className="h-7 w-7 shrink-0 rounded border border-black/10 object-cover bg-white"
+                  />
+                )}
+                <input
+                  type="text"
+                  placeholder="Variant image URL (optional)"
+                  value={newColorImg}
+                  onChange={(e) => setNewColorImg(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs focus:outline-none"
+                />
+              </div>
+              <label className="inline-flex items-center gap-1 rounded-xl border border-black/20 bg-white px-3 py-1.5 text-xs font-medium hover:bg-black/5 cursor-pointer shrink-0">
+                <CloudUpload className="h-3.5 w-3.5" />
+                <span>Upload</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    readImageFile(e.target.files?.[0], setNewColorImg);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
               <button
                 type="button"
                 onClick={addColorVariant}
