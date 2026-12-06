@@ -162,6 +162,9 @@ function HomePage() {
       {/* 2. Myntra-Style Advertisement & Campaign Carousel */}
       <AdvertisementSection onHover={setHover} />
 
+      {/* 2.5 Gift Something Meaningful — Hanging Gift Tags Garland */}
+      <ChristmasGiftTagsSection onHover={setHover} />
+
       {/* 3. Special Christmas Collection Spotlight */}
       <ChristmasSpecialSection onHover={setHover} />
 
@@ -906,6 +909,151 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
   );
 }
 
+function ChristmasGiftTagsSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const { products } = useStore();
+  const giftIds = [
+    "christmas-edition-bundle",
+    "festive-quad-merry-christmas-tee",
+    "holy-night-watercolor-hanger-tee",
+    "joy-to-the-world-nativity-tee",
+  ];
+  const giftProducts = useMemo(() => {
+    const picked = giftIds
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is Product => Boolean(p));
+    return picked.length >= 4 ? picked : products.slice(0, 4);
+  }, [products]);
+
+  if (giftProducts.length === 0) return null;
+
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#FAF4EA] via-[#F6EDE0] to-[#EFE2CE] py-14 md:py-20 border-b border-[#47352F]/10">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-8 md:px-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* Left Editorial Copy */}
+          <div className="lg:col-span-4 space-y-4">
+            <Reveal>
+              <h2 className="font-display italic text-4xl sm:text-5xl md:text-[54px] font-normal text-[#8B1A22] leading-[1.02]">
+                Gift something
+                <br />
+                meaningful
+              </h2>
+              <p className="mt-3 font-sans text-xl sm:text-2xl md:text-[28px] font-extrabold uppercase tracking-tight text-[#2B1714] leading-[1.12]">
+                TO THE ONES YOU LOVE THIS SEASON
+              </p>
+              <p className="mt-4 max-w-sm text-xs sm:text-sm text-[#3B2D29]/80 leading-relaxed">
+                Wrap the Word for your family and friends. Tees and Christmas bundles that carry
+                the hope of Christmas long after the wrapping paper is gone.
+              </p>
+              <div className="pt-6">
+                <a
+                  href="/shop?category=Christmas+Tees"
+                  onMouseEnter={() => onHover(true)}
+                  onMouseLeave={() => onHover(false)}
+                  className="inline-flex items-center gap-3 rounded-full bg-[#2B1316] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-md transition hover:bg-[#8B1A22]"
+                >
+                  FIND A GIFT
+                  <span aria-hidden>→</span>
+                </a>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Right Garland + 4 Hanging Gift-Tag Product Cards */}
+          <div className="lg:col-span-8 relative pt-6">
+            {/* Draped Festive Garland SVG */}
+            <div className="pointer-events-none relative -mb-3 hidden sm:block">
+              <svg
+                viewBox="0 0 900 58"
+                className="w-full h-12 overflow-visible"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M 20 12 Q 450 56 880 12"
+                  fill="none"
+                  stroke="#173326"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 20 12 Q 450 56 880 12"
+                  fill="none"
+                  stroke="#2E6F4E"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray="2 12"
+                />
+                {[80, 170, 260, 350, 450, 550, 640, 730, 820].map((cx, i) => {
+                  const t = (cx - 20) / 860;
+                  const cy = (1 - t) * (1 - t) * 12 + 2 * (1 - t) * t * 56 + t * t * 12;
+                  return (
+                    <circle
+                      key={cx}
+                      cx={cx}
+                      cy={cy}
+                      r={i % 2 === 0 ? 3.5 : 2.5}
+                      fill={i % 3 === 0 ? "#E5CFAC" : "#C9A25D"}
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              {giftProducts.map((p) => (
+                <a
+                  key={p.id}
+                  href={`/product/${p.id}`}
+                  onMouseEnter={() => onHover(true)}
+                  onMouseLeave={() => onHover(false)}
+                  className="group relative flex flex-col items-center transition-transform duration-300 hover:-translate-y-1.5"
+                >
+                  {/* Twine String */}
+                  <div className="hidden sm:block h-4 w-[1.5px] bg-[#C9A25D]/80" />
+
+                  {/* Gift Tag Card */}
+                  <div className="relative w-full bg-[#FFFDF8] px-3 pt-7 pb-4 shadow-[0_12px_28px_rgba(43,23,20,0.08)] border border-[#E8DEC9] [clip-path:polygon(16%_0%,84%_0%,100%_8%,100%_100%,0%_100%,0%_8%)]">
+                    {/* Red Ribbon Bow at Tag Hole */}
+                    <div className="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                      <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+                        <path
+                          d="M12 7C9 2 3 1 2 5C1 9 7 9 12 7ZM12 7C15 2 21 1 22 5C23 9 17 9 12 7Z"
+                          fill="#8B1A22"
+                        />
+                        <circle cx="12" cy="7" r="2.2" fill="#5E0E14" />
+                      </svg>
+                    </div>
+
+                    {/* Product Thumbnail */}
+                    <div className="aspect-[4/4.3] w-full overflow-hidden rounded-lg bg-[#F4ECE0] p-2 flex items-center justify-center">
+                      <img
+                        src={p.img}
+                        alt={p.name}
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+
+                    {/* Gift Tag Typography */}
+                    <div className="mt-3 text-left">
+                      <p className="font-display italic text-[11px] sm:text-xs text-[#8B1A22]">
+                        For someone you love
+                      </p>
+                      <h3 className="mt-0.5 line-clamp-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-[#221B18] leading-snug">
+                        {p.name}
+                      </h3>
+                      <p className="mt-1.5 text-xs font-bold text-[#221B18]/85">{p.price}</p>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------ 3. Special Christmas Section ------------------------ */
 
 function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void }) {
@@ -1230,51 +1378,51 @@ interface CategoryTile {
 function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
   const categoryTiles: CategoryTile[] = [
     {
-      title: "Oversized T-Shirts",
-      discount: "30-35% OFF",
-      img: designUnisex,
-      link: "/shop?category=Oversized+T-Shirts",
-    },
-    {
       title: "Christmas Tees",
-      discount: "30-38% OFF",
+      discount: "LIVE · UP TO 38% OFF",
       img: designHolyNight,
       link: "/shop?category=Christmas+Tees",
     },
     {
+      title: "Oversized T-Shirts",
+      discount: "COMING SOON",
+      img: designUnisex,
+      link: "/shop?category=Oversized+T-Shirts",
+    },
+    {
       title: "Men T-Shirts",
-      discount: "30-40% OFF",
+      discount: "COMING SOON",
       img: design24,
       link: "/shop?category=Men+T-Shirts",
     },
     {
       title: "Women T-Shirts",
-      discount: "30-38% OFF",
+      discount: "COMING SOON",
       img: design21,
       link: "/shop?category=Women+T-Shirts",
     },
     {
       title: "Kids T-Shirts",
-      discount: "27-35% OFF",
+      discount: "COMING SOON",
       img: designKidsHoHo,
       link: "/shop?category=Kids+T-Shirts",
     },
     {
       title: "Unisex Hoodies",
-      discount: "25-35% OFF",
+      discount: "COMING SOON",
       img: designUnisex,
       link: "/shop?category=Unisex+Hoodie",
     },
     {
       title: "Photo Frames",
-      discount: "30-50% OFF",
+      discount: "COMING SOON",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
       link: "/shop?category=Photo+Frames",
     },
   ];
 
   return (
-    <section className="bg-white py-12 md:py-16 border-b border-black/5">
+    <section className="bg-[#FAF4EA] py-12 md:py-16 border-b border-[#47352F]/10">
       <div className="mx-auto max-w-[1600px] px-4 md:px-12">
         {/* Section Heading */}
         <div className="mb-6 md:mb-8 flex items-baseline justify-between">
