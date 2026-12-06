@@ -211,31 +211,24 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
   const heroProducts = useMemo(() => {
-    const excludedFromHero = new Set([
-      "christmas-edition-bundle",
-      "retro-merry-christmas-navy-tee",
-      "festive-squad-merry-christmas-tee",
-      "joy-to-the-world-nativity-tee",
-      "cozy-holiday-crew-christmas-tee",
+    const heroPreferredIds = [
+      "festive-quad-merry-christmas-tee",
       "isaiah-9-6-child-is-born-tee",
-      "holy-night-watercolor-hanger-tee",
-      "jesus-reason-for-season-black-tee",
       "luke-2-11-savior-is-born-tee",
-      "today-in-david-savior-tee",
-    ]);
-    const eligible = products.filter((p) => !excludedFromHero.has(p.id));
-    const heroFirst = eligible.find((p) => p.id === "festive-quad-merry-christmas-tee");
-    const christmas = eligible.filter(
+      "holy-night-watercolor-hanger-tee",
+    ];
+    const preferred = heroPreferredIds
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is Product => Boolean(p));
+    const preferredSet = new Set(preferred.map((p) => p.id));
+    const christmas = products.filter(
       (p) =>
-        p !== heroFirst &&
+        p.id !== "christmas-edition-bundle" &&
+        !preferredSet.has(p.id) &&
         (p.category.toLowerCase().includes("christmas") ||
           (p.badge || "").toLowerCase().includes("christmas")),
     );
-    const featured = eligible.filter((p) => p !== heroFirst && p.isFeatured && !christmas.includes(p));
-    const rest = eligible.filter(
-      (p) => p !== heroFirst && !christmas.includes(p) && !featured.includes(p),
-    );
-    return [...(heroFirst ? [heroFirst] : []), ...christmas, ...featured, ...rest].slice(0, 5);
+    return [...preferred, ...christmas].slice(0, 4);
   }, [products]);
 
   const [activeIdx, setActiveIdx] = useState(0);
