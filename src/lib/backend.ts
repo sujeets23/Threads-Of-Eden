@@ -125,28 +125,33 @@ async function callAdminStoreApi(action: string, payload: unknown): Promise<{ ok
   }
 }
 
-export async function upsertProductToSupabase(product: Product): Promise<void> {
-  await callAdminStoreApi("upsertProduct", product);
+export type AdminApiResult = { ok: boolean; message?: string };
+
+export async function upsertProductToSupabase(product: Product): Promise<AdminApiResult> {
+  return callAdminStoreApi("upsertProduct", product);
 }
 
-export async function deleteProductFromSupabase(id: string): Promise<void> {
-  await callAdminStoreApi("deleteProduct", { id });
+export async function deleteProductFromSupabase(id: string): Promise<AdminApiResult> {
+  return callAdminStoreApi("deleteProduct", { id });
 }
 
-export async function syncCategoriesToSupabase(categories: string[]): Promise<void> {
-  await callAdminStoreApi("syncCategories", { categories });
+export async function syncCategoriesToSupabase(categories: string[]): Promise<AdminApiResult> {
+  return callAdminStoreApi("syncCategories", { categories });
 }
 
-export async function deleteCategoryFromSupabase(name: string): Promise<void> {
-  await callAdminStoreApi("deleteCategory", { name });
+export async function deleteCategoryFromSupabase(name: string): Promise<AdminApiResult> {
+  return callAdminStoreApi("deleteCategory", { name });
 }
 
-export async function saveSettingsToSupabase(settings: StoreSettings): Promise<void> {
-  await callAdminStoreApi("saveSettings", settings);
+export async function saveSettingsToSupabase(settings: StoreSettings): Promise<AdminApiResult> {
+  return callAdminStoreApi("saveSettings", settings);
 }
 
-export async function updateOrderStatusInSupabase(orderId: string, status: Order["status"]): Promise<void> {
-  await callAdminStoreApi("updateOrderStatus", { orderId, status });
+export async function updateOrderStatusInSupabase(
+  orderId: string,
+  status: Order["status"],
+): Promise<AdminApiResult> {
+  return callAdminStoreApi("updateOrderStatus", { orderId, status });
 }
 
 export async function insertOrderToSupabase(order: Order, userId?: string): Promise<void> {

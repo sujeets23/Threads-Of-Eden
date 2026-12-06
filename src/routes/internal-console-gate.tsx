@@ -296,11 +296,11 @@ function AdminPage() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                     isBackendConnected
                       ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
+                      : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   <Database className="h-3 w-3" />
-                  {isBackendConnected ? "Supabase Live" : "Local Demo Mode"}
+                  {isBackendConnected ? "Supabase Live" : "Live Store"}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -437,8 +437,13 @@ function AdminPage() {
             categories={categories}
             products={products}
             onAddCategory={(cat) => {
-              addCategory(cat);
-              showToast(`Category "${cat}" added successfully.`);
+              const res = addCategory(cat);
+              if (res.ok) {
+                showToast(`Category "${cat}" added successfully.`);
+              } else {
+                showToast(res.error || "Could not add category.");
+              }
+              return res;
             }}
             onEditCategory={(oldName, newName) => {
               editCategory(oldName, newName);
@@ -926,7 +931,7 @@ function CategoriesTab({
 }: {
   categories: string[];
   products: Product[];
-  onAddCategory: (category: string) => void;
+  onAddCategory: (category: string) => { ok: boolean; error?: string };
   onEditCategory: (oldName: string, newName: string) => void;
   onDeleteCategory: (category: string) => void;
 }) {
@@ -936,9 +941,12 @@ function CategoriesTab({
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCat.trim()) return;
-    onAddCategory(newCat.trim());
-    setNewCat("");
+    const trimmed = newCat.trim();
+    if (!trimmed) return;
+    const res = onAddCategory(trimmed);
+    if (res.ok) {
+      setNewCat("");
+    }
   };
 
   const startEdit = (cat: string) => {
@@ -974,6 +982,7 @@ function CategoriesTab({
       <form onSubmit={handleAdd} className="flex gap-3">
         <input
           type="text"
+          required
           placeholder="New category name (e.g. Vintage Wash, Polos, Knitwear)..."
           value={newCat}
           onChange={(e) => setNewCat(e.target.value)}
@@ -981,7 +990,7 @@ function CategoriesTab({
         />
         <button
           type="submit"
-          className="rounded-xl bg-[#47352F] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-sm hover:bg-[#39291F] transition flex items-center gap-1.5"
+          className="rounded-xl bg-[#47352F] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-sm hover:bg-[#39291F] transition flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>Add Category</span>

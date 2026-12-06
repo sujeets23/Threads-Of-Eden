@@ -41,7 +41,7 @@ interface StoreContextType {
   updateProduct: (id: string, updates: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
   toggleStock: (id: string) => void;
-  addCategory: (category: string) => void;
+  addCategory: (category: string) => { ok: boolean; error?: string };
   editCategory: (oldName: string, newName: string) => void;
   deleteCategory: (category: string) => void;
   updateSettings: (updates: Partial<StoreSettings>) => void;
@@ -71,7 +71,7 @@ export const DEFAULT_STORE_CONTEXT: StoreContextType = {
   updateProduct: () => {},
   deleteProduct: () => {},
   toggleStock: () => {},
-  addCategory: () => {},
+  addCategory: () => ({ ok: false }),
   editCategory: () => {},
   deleteCategory: () => {},
   updateSettings: () => {},
@@ -218,13 +218,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (toggledItem) void upsertProductToSupabase(toggledItem);
   };
 
-  const addCategory = (categoryName: string) => {
+  const addCategory = (categoryName: string): { ok: boolean; error?: string } => {
     const trimmed = categoryName.trim();
-    if (!trimmed || categories.includes(trimmed)) return;
+    if (!trimmed) {
+      return { ok: false, error: "Category name cannot be empty." };
+    }
+    if (categories.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      return { ok: false, error: `Category "${trimmed}" already exists.` };
+    }
     const updated = [...categories, trimmed];
     setCategories(updated);
     saveStoredCategories(updated);
-    void syncCategoriesToSupabase(updated);
+    void syncCategoriesToSupabase(updated).then((res) => {
+      if (!res.ok && res.message) console.error("Failed to sync category:", res.message);
+    });
+    return { ok: true };
   };
 
   const editCategory = (oldName: string, newName: string) => {
