@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight, Sparkles, Tag, Gift, Copy, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Tag, Gift, Copy, Check, Music2, Headphones } from "lucide-react";
 import Lenis from "lenis";
 import { useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
@@ -176,6 +176,9 @@ function HomePage() {
 
       {/* 4. Shoppable Bestsellers & Filterable Product Showcase */}
       <ShowcaseSection onHover={setHover} />
+
+      {/* 4.5 Christian Music Collection */}
+      <MusicCollectionSection onHover={setHover} />
 
       {/* 4. LED & Regular Photo Frames Advertisement */}
       <FramesAdvertisementSection onHover={setHover} />
@@ -1144,6 +1147,62 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
             <span aria-hidden>→</span>
           </a>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------ 4.5 Christian Music Collection ------------------------ */
+
+function MusicCollectionSection({ onHover }: { onHover: (v: boolean) => void }) {
+  return (
+    <section className="relative overflow-hidden border-b border-white/10 bg-[#10231a] py-16 text-white md:py-20">
+      <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden>
+        <div className="absolute left-[8%] top-1/2 h-44 w-44 -translate-y-1/2 rounded-full border border-[#E5CFAC]/30" />
+        <div className="absolute left-[11%] top-1/2 h-28 w-28 -translate-y-1/2 rounded-full border border-[#E5CFAC]/40" />
+        <div className="absolute right-[8%] top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-[#E5CFAC]/20" />
+      </div>
+
+      <div className="relative mx-auto grid max-w-[1400px] items-center gap-10 px-6 md:grid-cols-[1fr_0.75fr] md:px-12">
+        <Reveal>
+          <div className="flex items-center gap-3 text-[#E5CFAC]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5CFAC]/40 bg-white/5">
+              <Music2 className="h-5 w-5" />
+            </span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em]">
+              Threads of Eden | Christian Music Collection
+            </p>
+          </div>
+
+          <p className="mt-8 font-serif text-lg italic tracking-[0.12em] text-[#E5CFAC] sm:text-xl">
+            *SOUND OF WORSHIP*
+          </p>
+          <h2 className="mt-3 max-w-3xl font-sans text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
+            Faith in Every Beat.
+            <span className="block text-[#E5CFAC]">Praise in Every Note.</span>
+          </h2>
+        </Reveal>
+
+        <Reveal delay={0.12} className="md:justify-self-end">
+          <div
+            className="flex min-h-44 min-w-72 items-center gap-5 rounded-[2rem] border border-[#E5CFAC]/20 bg-white/[0.07] p-6 backdrop-blur-sm sm:min-w-96"
+            onMouseEnter={() => onHover(true)}
+            onMouseLeave={() => onHover(false)}
+          >
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#7A1C24] shadow-xl">
+              <Headphones className="h-7 w-7 text-[#E5CFAC]" />
+            </span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E5CFAC]/75">
+                Christian Music
+              </p>
+              <p className="mt-2 font-display text-2xl">A Collection in Grace</p>
+              <p className="mt-2 text-xs uppercase tracking-[0.16em] text-white/55">
+                Coming Soon
+              </p>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
