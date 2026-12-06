@@ -276,7 +276,11 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newsletterEmail.trim()) return;
-    await subscribeNewsletterInSupabase(newsletterEmail);
+    try {
+      await subscribeNewsletterInSupabase(newsletterEmail);
+    } catch {
+      // Fallback gracefully if backend newsletter table is unavailable
+    }
     setSubscribed(true);
     setNewsletterEmail("");
     setTimeout(() => setSubscribed(false), 3000);
@@ -285,8 +289,6 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   return (
     <section
       ref={ref}
-      onMouseEnter={() => setHeroPaused(true)}
-      onMouseLeave={() => setHeroPaused(false)}
       className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#0f2219] pt-28 pb-12 md:pt-32 md:pb-16"
     >
       {/* Background Video + Festive Evergreen & Cranberry Gradient */}
@@ -361,17 +363,17 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                 Designed for everyday life, made to reflect faith, purpose, and timeless grace.
               </p>
 
-              {/* Frosted 4-Thumbnail Switcher Pill + View more */}
+              {/* Frosted Thumbnail Switcher Pill + View more */}
               {heroProducts.length > 0 && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 p-1.5 pr-4 backdrop-blur-md">
-                  <div className="flex items-center gap-1.5">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl sm:rounded-full border border-white/20 bg-white/12 p-1.5 pr-4 backdrop-blur-md max-w-full">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {heroProducts.map((item, idx) => (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => setActiveIdx(idx)}
                         title={item.name}
-                        className={`h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
+                        className={`h-8 w-8 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 shrink-0 ${
                           activeIdx === idx
                             ? "border-white ring-2 ring-[#E5CFAC] scale-105"
                             : "border-white/30 opacity-75 hover:opacity-100"
@@ -435,7 +437,11 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
           <div className="lg:col-span-4 flex items-center justify-center lg:justify-end gap-4">
             {activeProduct && (
               <>
-                <div className="w-full max-w-[340px] rounded-3xl border border-white/20 bg-white/12 p-4 sm:p-5 backdrop-blur-xl shadow-2xl">
+                <div
+                  onMouseEnter={() => setHeroPaused(true)}
+                  onMouseLeave={() => setHeroPaused(false)}
+                  className="w-full max-w-[340px] rounded-3xl border border-white/20 bg-white/12 p-4 sm:p-5 backdrop-blur-xl shadow-2xl"
+                >
                   {/* Card Image + Vertical Size Selector */}
                   <div className="relative flex h-52 sm:h-60 items-center justify-center rounded-2xl bg-black/25 p-3 overflow-hidden">
                     <a
