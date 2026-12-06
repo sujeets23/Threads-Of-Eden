@@ -12,6 +12,7 @@ import { subscribeNewsletterInSupabase } from "@/lib/backend";
 import adBanner1 from "@/assets/ad-banner-1.jpg";
 import adBanner2 from "@/assets/ad-banner-2.jpg";
 import adBanner3 from "@/assets/ad-banner-3.jpg";
+import christmasBundleBanner from "@/assets/christmas-bundle-banner.jpg";
 import designHolyNight from "@/assets/Christmas designs/holy night.png";
 import designKidsHoHo from "@/assets/Christmas designs/kids ho ho.png";
 import designUnisex from "@/assets/Christmas designs/unisex.png";
@@ -584,6 +585,18 @@ interface CampaignCard {
 
 function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
   const slides: AdSlide[] = [
+    {
+      id: "special-christmas-bundle",
+      eyebrow: "🎁 SPECIAL CHRISTMAS EDITION BUNDLE · LIMITED DROP",
+      headline: "THE CHRISTMAS GIFT BUNDLE",
+      subheadline:
+        "Includes Scented Christmas Candles, a FREE Faith T-Shirt, Ceramic Coffee Mug & Glowing LED Photo Frame.",
+      offerTag: "FREE T-SHIRT INCLUDED · ₹1,999",
+      ctaText: "SHOP CHRISTMAS BUNDLE",
+      link: "/product/christmas-edition-bundle",
+      img: christmasBundleBanner,
+      theme: "light",
+    },
     {
       id: "christmas-winter-edit",
       eyebrow: "🎄 CHRISTMAS COLLECTION 2026 · ISAIAH 9:6",

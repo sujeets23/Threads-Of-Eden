@@ -6,6 +6,20 @@ import design25 from "@/assets/Christmas designs/25.png";
 import designHolyNight from "@/assets/Christmas designs/holy night.png";
 import designKidsHoHo from "@/assets/Christmas designs/kids ho ho.png";
 import designUnisex from "@/assets/Christmas designs/unisex.png";
+import christmasBundleBanner from "@/assets/christmas-bundle-banner.jpg";
+import teeRetroMerryNavy from "@/assets/Christmas designs/tee-retro-merry-navy.jpg";
+import teeSantaFriendsWhite from "@/assets/Christmas designs/tee-santa-friends-white.jpg";
+import teeJoyWorldWhite from "@/assets/Christmas designs/tee-joy-world-white.jpg";
+import teeHolidayCrewWhite from "@/assets/Christmas designs/tee-holiday-crew-white.jpg";
+import teeIsaiahBornBlack from "@/assets/Christmas designs/tee-isaiah-born-black.jpg";
+import teeIsaiahBornNavy from "@/assets/Christmas designs/tee-isaiah-born-navy.jpg";
+import teeHolyNightWhite from "@/assets/Christmas designs/tee-holy-night-white.jpg";
+import teeHolyNightBlack from "@/assets/Christmas designs/tee-holy-night-black.jpg";
+import teeJesusReasonBlack from "@/assets/Christmas designs/tee-jesus-reason-black.jpg";
+import teeSaviorBornBlack from "@/assets/Christmas designs/tee-savior-born-black.jpg";
+import teeSaviorBornWhite from "@/assets/Christmas designs/tee-savior-born-white.jpg";
+import teeFestiveQuadBlack from "@/assets/Christmas designs/tee-festive-quad-black.jpg";
+import teeTownOfDavidWhite from "@/assets/Christmas designs/tee-town-of-david-white.jpg";
 
 export interface ProductColor {
   name: string;
@@ -244,6 +258,314 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
 
   // --- Official Christmas Collection Designs ---
+  {
+    id: "christmas-edition-bundle",
+    name: "Special Christmas Edition Bundle",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹1,999",
+    originalPrice: "₹3,199",
+    note: "Scented Candles · Free T-Shirt · Coffee Mug · LED Frame",
+    description:
+      "Our limited-edition Christmas Gift Bundle curated for meaningful gifting. Includes two artisanal scented Christmas candles, a FREE heavyweight faith-inspired t-shirt, a matte ceramic holiday coffee mug, and a warm edge-lit LED photo frame.",
+    img: christmasBundleBanner,
+    details: [
+      "2x Artisanal Scented Christmas Jar Candles",
+      "1x FREE Heavyweight Cotton Christmas T-Shirt (select size)",
+      "1x Matte Ceramic Holiday Coffee Mug",
+      "1x Warm Edge-Lit Wooden LED Photo Frame",
+      "Packed in festive ready-to-gift keepsake box",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Forest Pine & Cream", hex: "#1C3F24", img: christmasBundleBanner },
+    ],
+    inStock: true,
+    stockCount: 30,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Bundle",
+  },
+  {
+    id: "retro-merry-christmas-navy-tee",
+    name: "Retro Merry Christmas Trees T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹899",
+    originalPrice: "₹1,299",
+    note: "100% combed cotton · Retro 70s holiday script",
+    description:
+      "Vintage-inspired 'Merry Christmas' typography paired with warm retro evergreen silhouettes on deep navy combed cotton.",
+    img: teeRetroMerryNavy,
+    details: [
+      "100% premium combed cotton",
+      "Soft-touch vintage puff-style screen print",
+      "Relaxed unisex crewneck fit",
+      "Pre-shrunk fabric for lasting shape",
+      "Machine wash cold, air dry in shade",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Midnight Navy", hex: "#1B2B4B", img: teeRetroMerryNavy }],
+    inStock: true,
+    stockCount: 40,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "festive-squad-merry-christmas-tee",
+    name: "Santa & Friends Merry Christmas T-Shirt",
+    category: "Christmas Tees",
+    department: "Kids",
+    subCategory: "Christmas",
+    price: "₹799",
+    originalPrice: "₹1,149",
+    note: "Soft breathable cotton · Santa, reindeer & snowman",
+    description:
+      "A cheerful holiday tee featuring Santa Claus, a festive reindeer, snowmen, and a decorated Christmas tree over bold 'Merry Christmas' lettering.",
+    img: teeSantaFriendsWhite,
+    details: [
+      "100% soft breathable combed cotton",
+      "Vibrant fade-resistant festive print",
+      "Comfortable everyday crewneck cut",
+      "Skin-friendly inks",
+      "Machine wash cold, inside out",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeSantaFriendsWhite }],
+    inStock: true,
+    stockCount: 38,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "joy-to-the-world-nativity-tee",
+    name: "Joy to the World Nativity Ornament T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹899",
+    originalPrice: "₹1,299",
+    note: "100% combed cotton · Nativity ornament emblem",
+    description:
+      "Celebrate the true meaning of Christmas with this 'Joy to the World' tee featuring a Bethlehem nativity ornament framed by winter snowflakes.",
+    img: teeJoyWorldWhite,
+    details: [
+      "100% premium combed organic cotton",
+      "Crisp festive red & forest green print",
+      "Unisex relaxed crewneck silhouette",
+      "Pre-shrunk fabric",
+      "Machine wash cold, air dry in shade",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeJoyWorldWhite }],
+    inStock: true,
+    stockCount: 42,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "cozy-holiday-crew-christmas-tee",
+    name: "Holiday Crew Merry Christmas T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹849",
+    originalPrice: "₹1,199",
+    note: "100% combed cotton · Illustrated winter crew",
+    description:
+      "Playful holiday tee showcasing a tartan-scarf reindeer, cocoa-loving snowmen, and Santa beneath classic 'Merry Christmas' script.",
+    img: teeHolidayCrewWhite,
+    details: [
+      "100% soft combed cotton",
+      "Detailed multi-color festive illustration",
+      "Relaxed unisex fit",
+      "Pre-shrunk and breathable",
+      "Machine wash cold",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeHolidayCrewWhite }],
+    inStock: true,
+    stockCount: 35,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "isaiah-9-6-child-is-born-tee",
+    name: "For to Us a Child Is Born (Isaiah 9:6) T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹949",
+    originalPrice: "₹1,399",
+    note: "220 GSM cotton · Isaiah 9:6 Nativity scripture",
+    description:
+      "Scripture-inspired Christmas tee proclaiming Isaiah 9:6 — 'For to us a child is born, to us a son is given' — above a glowing Bethlehem manger scene.",
+    img: teeIsaiahBornBlack,
+    details: [
+      "220 GSM heavyweight combed cotton",
+      "High-contrast scripture & nativity print",
+      "Available in Classic Black and Midnight Navy",
+      "Pre-shrunk tailored crewneck",
+      "Machine wash cold, inside out",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Classic Black", hex: "#141414", img: teeIsaiahBornBlack },
+      { name: "Midnight Navy", hex: "#1B2B4B", img: teeIsaiahBornNavy },
+    ],
+    inStock: true,
+    stockCount: 50,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Scripture Series",
+  },
+  {
+    id: "holy-night-watercolor-hanger-tee",
+    name: "Holy Night 4-Panel Nativity T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹899",
+    originalPrice: "₹1,299",
+    note: "100% combed cotton · Watercolor Bethlehem panels",
+    description:
+      "Four-panel starry night watercolor artwork depicting the Bethlehem manger beneath the Christmas star with 'holy night' calligraphy.",
+    img: teeHolyNightWhite,
+    details: [
+      "100% premium combed cotton",
+      "Rich watercolor-effect nativity artwork",
+      "Available in Chalk White and Classic Black",
+      "Relaxed unisex crewneck fit",
+      "Machine wash cold",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Chalk White", hex: "#FFFFFF", img: teeHolyNightWhite },
+      { name: "Classic Black", hex: "#141414", img: teeHolyNightBlack },
+    ],
+    inStock: true,
+    stockCount: 44,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "jesus-reason-for-season-black-tee",
+    name: "Jesus Is the Reason for the Season T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹899",
+    originalPrice: "₹1,299",
+    note: "100% combed cotton · Cross & gold star tree print",
+    description:
+      "Festive tree-shaped calligraphy reading 'Jesus is the Reason for the Season', crowned with a radiant golden cross and Bethlehem star.",
+    img: teeJesusReasonBlack,
+    details: [
+      "100% premium combed cotton",
+      "Luminous gold, forest & crimson lettering",
+      "Relaxed unisex fit",
+      "Pre-shrunk fabric",
+      "Machine wash cold, inside out",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Classic Black", hex: "#141414", img: teeJesusReasonBlack }],
+    inStock: true,
+    stockCount: 40,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Scripture Series",
+  },
+  {
+    id: "luke-2-11-savior-is-born-tee",
+    name: "A Savior Is Born (Luke 2:11) T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹949",
+    originalPrice: "₹1,399",
+    note: "220 GSM cotton · Luke 2:11 botanical panels",
+    description:
+      "Editorial four-panel Christmas design featuring the star of Bethlehem, shepherds, manger, and evergreens with Luke 2:11 scripture.",
+    img: teeSaviorBornBlack,
+    details: [
+      "220 GSM heavyweight combed cotton",
+      "Fine-detail gold & sepia panel artwork",
+      "Available in Classic Black and Chalk White",
+      "Pre-shrunk unisex crewneck",
+      "Machine wash cold, inside out",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [
+      { name: "Classic Black", hex: "#141414", img: teeSaviorBornBlack },
+      { name: "Chalk White", hex: "#FFFFFF", img: teeSaviorBornWhite },
+    ],
+    inStock: true,
+    stockCount: 46,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Scripture Series",
+  },
+  {
+    id: "festive-quad-merry-christmas-tee",
+    name: "Festive Quartet Merry Christmas T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹849",
+    originalPrice: "₹1,199",
+    note: "100% combed cotton · Gingerbread, Santa, Tree & Snowman",
+    description:
+      "Playful four-card holiday graphic featuring a gingerbread man, Santa Claus, decorated Christmas tree, and snowman with 'Merry Christmas' script.",
+    img: teeFestiveQuadBlack,
+    details: [
+      "100% soft combed cotton",
+      "Crisp full-color holiday panel print",
+      "Relaxed unisex crewneck fit",
+      "Pre-shrunk fabric",
+      "Machine wash cold",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack }],
+    inStock: true,
+    stockCount: 36,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Christmas Edition",
+  },
+  {
+    id: "today-in-david-savior-tee",
+    name: "Today in the Town of David Savior T-Shirt",
+    category: "Christmas Tees",
+    department: "Unisex",
+    subCategory: "Christmas",
+    price: "₹899",
+    originalPrice: "₹1,299",
+    note: "100% combed cotton · Monochrome Luke 2:11 engraving",
+    description:
+      "Minimalist monochrome Bethlehem star and manger illustration paired with Luke 2:11 — 'Today in the town of David a Savior has been born to you.'",
+    img: teeTownOfDavidWhite,
+    details: [
+      "100% premium combed organic cotton",
+      "Etched monochrome charcoal artwork",
+      "Clean relaxed crewneck silhouette",
+      "Pre-shrunk fabric",
+      "Machine wash cold, air dry in shade",
+    ],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeTownOfDavidWhite }],
+    inStock: true,
+    stockCount: 40,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "Scripture Series",
+  },
   {
     id: "xmas-holy-night-tee",
     name: "Holy Night Nativity Christmas T-Shirt",
@@ -786,7 +1108,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v11";
+const PRODUCTS_KEY = "thread_roots_products_v12";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -803,6 +1125,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v11",
       "thread_roots_products_v10",
       "thread_roots_products_v9",
       "thread_roots_products_v8",
