@@ -22,6 +22,12 @@ import design23 from "@/assets/Christmas designs/23.png";
 import design24 from "@/assets/Christmas designs/24.png";
 import design25 from "@/assets/Christmas designs/25.png";
 import heroVideo from "@/assets/hero bg vid/toe hero.mp4";
+import bestSellerVideo from "@/assets/videos/best-seller.mp4";
+import frameVideo1 from "@/assets/videos/frame-showcase-1.mp4";
+import frameVideo2 from "@/assets/videos/frame-showcase-2.mp4";
+import frameVideo3 from "@/assets/videos/frame-showcase-3.mp4";
+import frameVideo4 from "@/assets/videos/frame-showcase-4.mp4";
+import frameVideo5 from "@/assets/videos/frame-showcase-5.mp4";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -856,53 +862,52 @@ function ChristmasGiftingSection({ onHover }: { onHover: (v: boolean) => void })
           </a>
         </div>
 
-        {/* Asymmetric Editorial Grid: Bundle Spotlight + 3 Festive Tee Cards */}
+        {/* Asymmetric Editorial Grid: Best Seller Video Reel + 3 Festive Tee Cards */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {bundleProduct && (
-            <a
-              href={`/product/${bundleProduct.id}`}
-              onMouseEnter={() => onHover(true)}
-              onMouseLeave={() => onHover(false)}
-              className="group lg:col-span-5 relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#C9A25D]/40 bg-gradient-to-br from-[#173326] via-[#132B20] to-[#0D1F17] p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="rounded-full bg-[#7A1C24] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
-                    Limited Christmas Box
-                  </span>
-                  <span className="text-xs font-bold text-[#E5CFAC]">
-                    Candles + Free Tee + Mug + LED Frame
-                  </span>
-                </div>
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black/20">
-                  <img
-                    src={bundleProduct.img}
-                    alt={bundleProduct.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
+          <a
+            href="/shop?category=Christmas+Tees"
+            onMouseEnter={() => onHover(true)}
+            onMouseLeave={() => onHover(false)}
+            className="group lg:col-span-5 relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#C9A25D]/40 bg-gradient-to-br from-[#173326] via-[#132B20] to-[#0D1F17] p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="rounded-full bg-[#7A1C24] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
+                  Best Seller Reel
+                </span>
+                <span className="text-xs font-bold text-[#E5CFAC]">
+                  Christmas Collection 2026
+                </span>
               </div>
+              <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black/30">
+                <video
+                  src={bestSellerVideo}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            </div>
 
-              <div className="mt-5 flex items-end justify-between gap-4">
-                <div>
-                  <h3 className="font-display text-2xl font-medium text-white">
-                    {bundleProduct.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-white/75 line-clamp-2">
-                    {bundleProduct.note}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-xl font-extrabold text-[#E5CFAC]">{bundleProduct.price}</p>
-                  {bundleProduct.originalPrice && (
-                    <p className="text-xs text-white/50 line-through">
-                      {bundleProduct.originalPrice}
-                    </p>
-                  )}
-                </div>
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <h3 className="font-display text-2xl font-medium text-white">
+                  {bundleProduct?.name || "Christmas Best Sellers"}
+                </h3>
+                <p className="mt-1 text-xs text-white/75 line-clamp-2">
+                  240 GSM combed cotton tees &amp; limited-edition Christmas gifting
+                </p>
               </div>
-            </a>
-          )}
+              <div className="shrink-0 text-right">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E5CFAC] px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#173326]">
+                  Shop →
+                </span>
+              </div>
+            </div>
+          </a>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
             {featuredTees.map((p) => (
@@ -1242,15 +1247,58 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
                 </div>
 
                 <div className="relative z-10 h-44 w-full sm:h-48 sm:w-44 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-black/25 shadow-inner">
-                  <img
-                    src={ad.img}
-                    alt={ad.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
-                  />
+                  {ad.id === "regular-frames-ad" ? (
+                    <video
+                      src={frameVideo1}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+                    />
+                  ) : (
+                    <img
+                      src={ad.img}
+                      alt={ad.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+                    />
+                  )}
                 </div>
               </a>
             </Reveal>
+          ))}
+        </div>
+
+        {/* Regular Photo Frames Video Showcase */}
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {[frameVideo1, frameVideo2, frameVideo3, frameVideo4, frameVideo5].map((vid, vIdx) => (
+            <a
+              key={vIdx}
+              href="/shop?category=Regular+Photo+Frame"
+              onMouseEnter={() => onHover(true)}
+              onMouseLeave={() => onHover(false)}
+              className="group relative overflow-hidden rounded-2xl border border-[#47352F]/15 bg-[#173326] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="aspect-[9/12] w-full overflow-hidden bg-black/20">
+                <video
+                  src={vid}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex items-center justify-between px-3 py-2 bg-white/95">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#173326]">
+                  Regular Frame #{vIdx + 1}
+                </span>
+                <span className="text-[10px] font-bold text-[#7A1C24]">Soon →</span>
+              </div>
+            </a>
           ))}
         </div>
       </div>
