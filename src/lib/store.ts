@@ -30,6 +30,9 @@ import heroTeeJoyWorldBlack from "@/assets/Christmas designs/hero-tee-joy-world-
 import heroTeeJoyWorldWhite from "@/assets/Christmas designs/hero-tee-joy-world-white.png";
 import heroTeeFestiveQuadRed from "@/assets/Christmas designs/hero-tee-festive-quad-red.png";
 import heroTeeHolyNightRed from "@/assets/Christmas designs/hero-tee-holy-night-red.png";
+import heroTeeIsaiahBornBlack from "@/assets/Christmas designs/hero-tee-isaiah-born-black.png";
+import heroTeeIsaiahBornNavy from "@/assets/Christmas designs/hero-tee-isaiah-born-navy.png";
+import heroTeeTownOfDavidWhite from "@/assets/Christmas designs/hero-tee-town-of-david-white.png";
 
 export interface ProductColor {
   name: string;
@@ -296,7 +299,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "220 GSM cotton · Isaiah 9:6 Nativity scripture",
     description:
       "Scripture-inspired Christmas tee proclaiming Isaiah 9:6 — 'For to us a child is born, to us a son is given' — above a glowing Bethlehem manger scene.",
-    img: teeIsaiahBornBlack,
+    img: heroTeeIsaiahBornBlack,
     details: [
       "220 GSM heavyweight combed cotton",
       "High-contrast scripture & nativity print",
@@ -306,8 +309,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Classic Black", hex: "#141414", img: teeIsaiahBornBlack },
-      { name: "Midnight Navy", hex: "#1B2B4B", img: teeIsaiahBornNavy },
+      { name: "Classic Black", hex: "#141414", img: heroTeeIsaiahBornBlack },
+      { name: "Midnight Navy", hex: "#1B2B4B", img: heroTeeIsaiahBornNavy },
     ],
     inStock: true,
     stockCount: 50,
@@ -448,7 +451,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Monochrome Luke 2:11 engraving",
     description:
       "Minimalist monochrome Bethlehem star and manger illustration paired with Luke 2:11 — 'Today in the town of David a Savior has been born to you.'",
-    img: teeTownOfDavidWhite,
+    img: heroTeeTownOfDavidWhite,
     details: [
       "100% premium combed organic cotton",
       "Etched monochrome charcoal artwork",
@@ -457,7 +460,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold, air dry in shade",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeTownOfDavidWhite }],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: heroTeeTownOfDavidWhite }],
     inStock: true,
     stockCount: 40,
     isFeatured: true,
@@ -605,7 +608,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v19";
+const PRODUCTS_KEY = "thread_roots_products_v20";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -622,6 +625,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v19",
       "thread_roots_products_v18",
       "thread_roots_products_v17",
       "thread_roots_products_v16",

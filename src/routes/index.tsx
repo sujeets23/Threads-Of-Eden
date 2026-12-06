@@ -815,9 +815,9 @@ function ChristmasGiftingSection({ onHover }: { onHover: (v: boolean) => void })
   const bundleProduct = products.find((p) => p.id === "christmas-edition-bundle");
   const featuredTees = useMemo(() => {
     const ids = [
-      "festive-quad-merry-christmas-tee",
-      "holy-night-watercolor-hanger-tee",
-      "joy-to-the-world-nativity-tee",
+      "isaiah-9-6-child-is-born-tee",
+      "today-in-david-savior-tee",
+      "luke-2-11-savior-is-born-tee",
     ];
     return ids
       .map((id) => products.find((p) => p.id === id))
@@ -833,15 +833,15 @@ function ChristmasGiftingSection({ onHover }: { onHover: (v: boolean) => void })
         <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#7A1C24] px-3.5 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-white shadow-xs mb-3">
-              🎄 THREADS OF EDEN · CHRISTMAS EDITION
+              🎄 BEST SELLERS · CHRISTMAS EDITION
             </span>
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-[#173326] leading-[1.06]">
-              Wrapped in{" "}
-              <span className="italic font-normal text-[#7A1C24]">Grace &amp; Joy</span>
+              Best Seller{" "}
+              <span className="italic font-normal text-[#7A1C24]">T-Shirts</span>
             </h2>
             <p className="mt-2.5 max-w-xl text-xs sm:text-sm text-[#3B2D29]/80 leading-relaxed">
-              Celebrate the season with our curated Christmas Gift Bundle and faith-filled holiday
-              tees — crafted in soft combed cotton for family gatherings, carols, and gifting.
+              Our most-loved scripture and Christmas edition tees alongside the Special Christmas
+              Edition Bundle — crafted in soft combed cotton for gifting and everyday wear.
             </p>
           </Reveal>
 
@@ -851,7 +851,7 @@ function ChristmasGiftingSection({ onHover }: { onHover: (v: boolean) => void })
             onMouseLeave={() => onHover(false)}
             className="inline-flex w-fit items-center gap-2.5 rounded-full bg-[#173326] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#E5CFAC] shadow-md transition hover:bg-[#7A1C24] hover:text-white"
           >
-            Explore Christmas Gifts
+            Shop Best Sellers
             <span aria-hidden>→</span>
           </a>
         </div>
