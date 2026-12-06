@@ -1123,7 +1123,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v13";
+const PRODUCTS_KEY = "thread_roots_products_v15";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1140,6 +1140,8 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v14",
+      "thread_roots_products_v13",
       "thread_roots_products_v12",
       "thread_roots_products_v11",
       "thread_roots_products_v10",
