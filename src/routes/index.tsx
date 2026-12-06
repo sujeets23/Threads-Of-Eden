@@ -584,16 +584,6 @@ interface AdSlide {
   theme: "dark" | "light";
 }
 
-interface CampaignCard {
-  id: string;
-  badge: string;
-  title: string;
-  subtitle: string;
-  offer: string;
-  link: string;
-  img: string;
-}
-
 function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
   const slides: AdSlide[] = [
     {
@@ -664,45 +654,6 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       link: "/shop?category=Regular+Photo+Frame",
       img: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=1400&auto=format&fit=crop&q=85",
       theme: "light",
-    },
-  ];
-
-  const campaigns: CampaignCard[] = [
-    {
-      id: "christmas-drop",
-      badge: "Festive Drop",
-      title: "The Christmas Drop",
-      subtitle: "Hand-Illustrated Nativity & Holiday Prints",
-      offer: "Up to 38% OFF · From ₹799",
-      link: "/shop?category=Christmas+Tees",
-      img: designHolyNight,
-    },
-    {
-      id: "oversized-drop",
-      badge: "Oversized Drop",
-      title: "Oversized Collection",
-      subtitle: "240 GSM Heavy Cotton · Boxy Streetwear Cut",
-      offer: "Flat ₹500 OFF · 240 GSM",
-      link: "/shop?category=Oversized+T-Shirts",
-      img: designUnisex,
-    },
-    {
-      id: "kids-holiday",
-      badge: "Kids Favorite",
-      title: "Kids' Holiday Collection",
-      subtitle: "Playful 3D Ho Ho Ho & Festive Antlers",
-      offer: "Sizes 2-13Y · From ₹799",
-      link: "/shop?category=Kids+T-Shirts",
-      img: designKidsHoHo,
-    },
-    {
-      id: "winter-cozy",
-      badge: "Cozy Layers",
-      title: "Winter Hoodies & Keepsakes",
-      subtitle: "Warm Fleece Hoodies & Nativity Art",
-      offer: "Up to 35% OFF · Keepsakes",
-      link: "/shop?category=Unisex+Hoodie",
-      img: design24,
     },
   ];
 
@@ -853,56 +804,6 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
               ))}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Deal Spotlight Cards (2x2 on mobile, 4 columns on desktop) */}
-      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12 pb-6 sm:pb-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
-          {campaigns.map((camp, idx) => (
-            <Reveal key={camp.id} delay={idx * 0.04}>
-              <a
-                href={camp.link}
-                onMouseEnter={() => onHover(true)}
-                onMouseLeave={() => onHover(false)}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#E8DED2] bg-[#FFFDFC] p-3 sm:p-4 transition-all duration-300 hover:border-[#47352F] hover:shadow-md hover:-translate-y-0.5 overflow-hidden"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <span className="inline-block rounded-full bg-[#F3E8DB] px-2 py-0.5 text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider text-[#47352F]">
-                      {camp.badge}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xs sm:text-sm font-bold text-[#221B18] leading-tight line-clamp-1">
-                    {camp.title}
-                  </h3>
-                  <p className="mt-0.5 text-[10px] sm:text-xs text-black/60 line-clamp-1">
-                    {camp.subtitle}
-                  </p>
-                </div>
-
-                <div className="my-2 aspect-[4/3] w-full overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_55%,#0c1c14_100%)] p-1 flex items-center justify-center relative shadow-inner">
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.16),transparent_65%)]" />
-                  <img
-                    src={camp.img}
-                    alt={camp.title}
-                    loading="lazy"
-                    className="h-full w-full object-contain scale-[1.06] drop-shadow-[0_16px_24px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.13]"
-                  />
-                </div>
-
-                <div className="pt-0.5">
-                  <p className="text-[11px] sm:text-xs font-extrabold text-[#2C5D2E]">
-                    {camp.offer}
-                  </p>
-                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#47352F] group-hover:underline">
-                    SHOP NOW →
-                  </span>
-                </div>
-              </a>
-            </Reveal>
-          ))}
         </div>
       </div>
     </section>
