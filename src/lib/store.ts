@@ -209,6 +209,27 @@ export function applyOfficialCatalogMetadata(products: Product[]): Product[] {
   });
 }
 
+export function mergeCanonicalProducts(storedOrRemote: Product[]): Product[] {
+  const byId = new Map(storedOrRemote.map((product) => [product.id, product]));
+  INITIAL_PRODUCTS.forEach((canonical) => {
+    const existing = byId.get(canonical.id);
+    if (!existing) {
+      byId.set(canonical.id, canonical);
+    } else if (canonical.category.includes("Photo Frame")) {
+      byId.set(canonical.id, {
+        ...existing,
+        variants: existing.variants?.length ? existing.variants : canonical.variants,
+        sizes: existing.sizes?.length ? existing.sizes : canonical.sizes,
+        price: canonical.price,
+        originalPrice: canonical.originalPrice,
+        img: canonical.img || existing.img,
+        images: existing.images?.length ? existing.images : canonical.images,
+      });
+    }
+  });
+  return Array.from(byId.values());
+}
+
 export const INITIAL_PRODUCTS: Product[] = [
   // --- Official Christmas Collection Designs ---
   {
@@ -833,7 +854,7 @@ export function getStoredProducts(): Product[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return applyOfficialCatalogMetadata(parsed);
+        return applyOfficialCatalogMetadata(mergeCanonicalProducts(parsed));
       }
     }
     // Clean legacy product caches
