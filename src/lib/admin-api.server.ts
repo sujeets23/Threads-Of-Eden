@@ -45,6 +45,7 @@ function mapProductToRow(p: Product): Record<string, any> {
     color_images: p.colorImages ?? {},
     details: p.details ?? [],
     sizes: p.sizes ?? [],
+    variants: p.variants ?? [],
     colors: p.colors ?? [],
     in_stock: p.inStock,
     stock_count: p.stockCount,

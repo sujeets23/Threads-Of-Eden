@@ -26,6 +26,7 @@ function mapRowToProduct(row: Record<string, any>): Product {
     colorImages: row.color_images && typeof row.color_images === "object" ? row.color_images : undefined,
     details: Array.isArray(row.details) ? row.details : [],
     sizes: Array.isArray(row.sizes) ? row.sizes : [],
+    variants: Array.isArray(row.variants) ? row.variants : undefined,
     colors: Array.isArray(row.colors) ? row.colors : [],
     inStock: row.in_stock !== false,
     stockCount: typeof row.stock_count === "number" ? row.stock_count : 20,

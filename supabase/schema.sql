@@ -8,7 +8,7 @@ create extension if not exists "pgcrypto";
 -- 1. PROFILES (extends auth.users with role & display name)
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  name text not null,
+  name text not null,d
   email text not null unique,
   role text not null default 'customer' check (role in ('customer', 'admin')),
   avatar_url text,
@@ -17,17 +17,14 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
-drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles for select
   using (auth.uid() = id);
-
-drop policy if exists "Users can update own profile" on public.profiles;
+fd
 create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = id);
 
-drop policy if exists "Admins can view all profiles" on public.profiles;
 create policy "Admins can view all profiles"
   on public.profiles for select
   using (
@@ -84,12 +81,10 @@ create table if not exists public.categories (
 
 alter table public.categories enable row level security;
 
-drop policy if exists "Categories are publicly readable" on public.categories;
 create policy "Categories are publicly readable"
   on public.categories for select
   using (true);
 
-drop policy if exists "Admins can manage categories" on public.categories;
 create policy "Admins can manage categories"
   on public.categories for all
   using (public.is_admin())
@@ -111,6 +106,7 @@ create table if not exists public.products (
   color_images jsonb not null default '{}'::jsonb,
   details jsonb not null default '[]'::jsonb,
   sizes jsonb not null default '[]'::jsonb,
+  variants jsonb not null default '[]'::jsonb,
   colors jsonb not null default '[]'::jsonb,
   in_stock boolean not null default true,
   stock_count integer not null default 20,
@@ -121,14 +117,15 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 
+alter table public.products
+ add column if not exists variants jsonb not null default '[]'::jsonb;
+
 alter table public.products enable row level security;
 
-drop policy if exists "Products are publicly readable" on public.products;
 create policy "Products are publicly readable"
   on public.products for select
   using (true);
 
-drop policy if exists "Admins can manage products" on public.products;
 create policy "Admins can manage products"
   on public.products for all
   using (public.is_admin())
@@ -148,12 +145,10 @@ create table if not exists public.store_settings (
 
 alter table public.store_settings enable row level security;
 
-drop policy if exists "Store settings are publicly readable" on public.store_settings;
 create policy "Store settings are publicly readable"
   on public.store_settings for select
   using (true);
 
-drop policy if exists "Admins can update store settings" on public.store_settings;
 create policy "Admins can update store settings"
   on public.store_settings for all
   using (public.is_admin())
@@ -184,7 +179,6 @@ create table if not exists public.orders (
 
 alter table public.orders enable row level security;
 
-drop policy if exists "Customers can view own orders" on public.orders;
 create policy "Customers can view own orders"
   on public.orders for select
   using (
@@ -192,12 +186,10 @@ create policy "Customers can view own orders"
     or public.is_admin()
   );
 
-drop policy if exists "Anyone can insert orders during checkout" on public.orders;
 create policy "Anyone can insert orders during checkout"
   on public.orders for insert
   with check (true);
 
-drop policy if exists "Admins can update or delete orders" on public.orders;
 create policy "Admins can update or delete orders"
   on public.orders for update
   using (public.is_admin())
@@ -212,12 +204,10 @@ create table if not exists public.newsletter_subscribers (
 
 alter table public.newsletter_subscribers enable row level security;
 
-drop policy if exists "Anyone can subscribe to newsletter" on public.newsletter_subscribers;
 create policy "Anyone can subscribe to newsletter"
   on public.newsletter_subscribers for insert
   with check (true);
 
-drop policy if exists "Admins can view newsletter subscribers" on public.newsletter_subscribers;
 create policy "Admins can view newsletter subscribers"
   on public.newsletter_subscribers for select
   using (public.is_admin());

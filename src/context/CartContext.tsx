@@ -102,11 +102,30 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (product: Product, size?: string, color?: string, quantity = 1) => {
     const qtyToAdd = Math.max(1, Math.floor(quantity));
+    const isFrame = product.category.includes("Photo Frame");
+    if (isFrame && !size) return;
+
+    const selectedVariant =
+      isFrame && size
+        ? product.variants?.find((variant) => variant.size === size)
+        : undefined;
+    if (isFrame && (!selectedVariant || selectedVariant.inStock === false)) return;
+
+    const pricedProduct =
+      selectedVariant
+        ? {
+            ...product,
+            price: selectedVariant.price,
+            originalPrice: selectedVariant.originalPrice,
+            inStock: selectedVariant.inStock !== false,
+          }
+        : product;
+
     const defaultSize =
       size || (product.sizes && product.sizes.length > 0 ? product.sizes[0] : "M");
     const defaultColor =
       color || (product.colors && product.colors.length > 0 ? product.colors[0].name : "Standard");
-    const variantImg = resolveVariantImage(product, defaultColor);
+    const variantImg = resolveVariantImage(pricedProduct, defaultColor);
 
     setItems((prev) => {
       const existingIndex = prev.findIndex(
@@ -121,7 +140,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           idx === existingIndex
             ? {
                 ...item,
-                product,
+                product: pricedProduct,
                 selectedImg: variantImg,
                 quantity: item.quantity + qtyToAdd,
               }
@@ -131,7 +150,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return [
         ...prev,
         {
-          product,
+          product: pricedProduct,
           quantity: qtyToAdd,
           selectedSize: defaultSize,
           selectedColor: defaultColor,

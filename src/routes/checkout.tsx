@@ -97,7 +97,7 @@ function CheckoutPage() {
       try {
         const response = await createRazorpayOrder({
           data: {
-            items: items.map((i) => ({ id: i.product.id, quantity: i.quantity })),
+            items: items.map((i) => ({ id: i.product.id, quantity: i.quantity, size: i.selectedSize })),
             email: email.toLowerCase().trim(),
             name: `${firstName} ${lastName}`,
             promoCode: appliedPromo || undefined,
@@ -133,7 +133,7 @@ function CheckoutPage() {
                     phone,
                     address: `${address}, ${city} - ${pincode}`,
                     promoCode: appliedPromo || undefined,
-                    items: items.map((i) => ({ id: i.product.id, quantity: i.quantity })),
+                    items: items.map((i) => ({ id: i.product.id, quantity: i.quantity, size: i.selectedSize })),
                   },
                 },
               });

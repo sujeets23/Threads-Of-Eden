@@ -59,6 +59,10 @@ const COLOR_FAMILIES = [
 const STANDARD_CATEGORIES = [
   { id: "All", label: "All Products" },
   { id: "Christmas Tees", label: "Christmas Tees" },
+  { id: "LED Photo Frame", label: "LED Photo Frames" },
+  { id: "LED Frames", label: "LED Frames" },
+  { id: "Regular Photo Frame", label: "Regular Photo Frames" },
+  { id: "Regular Frames", label: "Regular Frames" },
   { id: "Oversized T-Shirts", label: "Oversized T-Shirts" },
   { id: "Scripture Tees", label: "Scripture Tees" },
   { id: "Men T-Shirts", label: "Men's T-Shirts" },
@@ -223,6 +227,12 @@ function ShopPage() {
     }
     if (cat === "Photo Frames") {
       return pCat.includes("frame");
+    }
+    if (cat === "LED Frames" || cat === "LED Photo Frame") {
+      return pCat.includes("led") || pSub.includes("led");
+    }
+    if (cat === "Regular Frames" || cat === "Regular Photo Frame") {
+      return pCat.includes("regular") || pSub.includes("regular");
     }
     return p.category === cat;
   };
@@ -1121,6 +1131,15 @@ function ShopProductCard({ product }: { product: Product }) {
   const displayImg = activeColor?.img || product.img;
 
   const discountPercent = calculateDiscountPercent(product.price, product.originalPrice);
+  const frameLowestVariant =
+    product.category.includes("Photo Frame") && product.variants?.length
+      ? product.variants.reduce((lowest, variant) =>
+          getNumericPrice(variant.price) < getNumericPrice(lowest.price) ? variant : lowest,
+        )
+      : undefined;
+  const cardPrice = frameLowestVariant?.price || product.price;
+  const cardOriginalPrice = frameLowestVariant?.originalPrice || product.originalPrice;
+  const cardDiscountPercent = calculateDiscountPercent(cardPrice, cardOriginalPrice);
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-black/8 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between">
@@ -1160,9 +1179,11 @@ function ShopProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
-        <div className="absolute top-2.5 right-2.5 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
-          Model Fit
-        </div>
+        {!product.category.includes("Photo Frame") && (
+          <div className="absolute top-2.5 right-2.5 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
+            Model Fit
+          </div>
+        )}
 
         {/* Quick Add To Bag Bar Overlay on Hover */}
         {product.inStock ? (
@@ -1246,15 +1267,17 @@ function ShopProductCard({ product }: { product: Product }) {
         {/* Price & Actions matching Image 3 */}
         <div className="mt-3 pt-2.5 border-t border-black/5 flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-sm sm:text-base font-bold text-[#221B18]">{product.price}</span>
-            {product.originalPrice && (
+            <span className="text-sm sm:text-base font-bold text-[#221B18]">
+              {frameLowestVariant ? `Starting ${cardPrice}` : cardPrice}
+            </span>
+            {cardOriginalPrice && (
               <span className="text-[11px] text-black/40 line-through">
-                {product.originalPrice}
+                {cardOriginalPrice}
               </span>
             )}
-            {discountPercent > 0 && (
+            {cardDiscountPercent > 0 && (
               <span className="text-[10px] font-bold text-[#2C5D2E]">
-                ({discountPercent}% OFF)
+                ({cardDiscountPercent}% OFF)
               </span>
             )}
           </div>

@@ -38,11 +38,24 @@ import frameVideo2 from "@/assets/videos/frame-showcase-2.mp4";
 import frameVideo3 from "@/assets/videos/frame-showcase-3.mp4";
 import frameVideo4 from "@/assets/videos/frame-showcase-4.mp4";
 import frameVideo5 from "@/assets/videos/frame-showcase-5.mp4";
+import ledDoor from "@/assets/LED Frames/i-am-the-door-john-10-9-led-frame.jpeg";
+import ledSecretPlace from "@/assets/LED Frames/secret-place-of-his-presence-led-frame.jpeg";
+import ledSheep from "@/assets/LED Frames/my-sheep-listen-led-frame.jpeg";
+import ledHelp from "@/assets/LED Frames/my-help-comes-led-frame.jpeg";
+import ledRemain from "@/assets/LED Frames/remain-in-me-led-frame.jpeg";
 
 export interface ProductColor {
   name: string;
   hex: string;
   img?: string;
+}
+
+export interface ProductVariant {
+  size: string;
+  originalPrice: string;
+  price: string;
+  inStock?: boolean;
+  stockCount?: number;
 }
 
 export type DepartmentType = "Men" | "Women" | "Kids" | "Unisex" | "Accessories";
@@ -71,6 +84,7 @@ export interface Product {
   colorImages?: Record<string, string>;
   details: string[];
   sizes: string[];
+  variants?: ProductVariant[];
   colors: ProductColor[];
   inStock: boolean;
   stockCount: number;
@@ -150,6 +164,22 @@ export const INITIAL_CATEGORIES = [
   "Unisex Hoodie",
   "LED Photo Frame",
   "Regular Photo Frame",
+];
+
+export const LED_FRAME_VARIANTS: ProductVariant[] = [
+  { size: "29 × 47", originalPrice: "₹6,500", price: "₹5,900", inStock: true },
+  { size: "24 × 33", originalPrice: "₹3,900", price: "₹3,500", inStock: true },
+  { size: "16 × 24", originalPrice: "₹2,900", price: "₹2,600", inStock: true },
+  { size: "12 × 16", originalPrice: "₹2,000", price: "₹1,770", inStock: true },
+  { size: "8 × 12", originalPrice: "₹1,200", price: "₹1,062", inStock: true },
+  { size: "6 × 8", originalPrice: "₹1,000", price: "₹885", inStock: true },
+];
+
+export const REGULAR_FRAME_VARIANTS: ProductVariant[] = [
+  { size: "12 × 18", originalPrice: "₹1,900", price: "₹1,500", inStock: true },
+  { size: "10 × 15", originalPrice: "₹1,500", price: "₹1,200", inStock: true },
+  { size: "8 × 12", originalPrice: "₹1,000", price: "₹800", inStock: true },
+  { size: "6 × 9", originalPrice: "₹700", price: "₹500", inStock: true },
 ];
 
 const OFFICIAL_CHRISTMAS_CATALOG: Record<string, { price: string; originalPrice: string; department: DepartmentType; subCategory: string }> = {
@@ -503,6 +533,116 @@ export const INITIAL_PRODUCTS: Product[] = [
     isNewArrival: true,
     badge: "Scripture Series",
   },
+  {
+    id: "remain-in-me-john-15-5-led-frame",
+    name: "Remain in Me — John 15:5 LED Photo Frame",
+    category: "LED Photo Frame",
+    department: "Accessories",
+    subCategory: "LED Frames",
+    price: "₹885",
+    originalPrice: "₹1,000",
+    note: "Scripture LED photo frame",
+    description: "A scripture-inspired LED photo frame featuring the artwork 'If You Remain in Me' from John 15:5.",
+    img: ledRemain,
+    images: [ledRemain],
+    details: ["Frame size selected at checkout"],
+    sizes: LED_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: LED_FRAME_VARIANTS,
+    colors: [{ name: "LED Frame", hex: "#C9A25D", img: ledRemain }],
+    inStock: true,
+    stockCount: LED_FRAME_VARIANTS.length,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "LED Frame",
+  },
+  {
+    id: "secret-place-presence-led-frame",
+    name: "Secret Place of His Presence LED Photo Frame",
+    category: "LED Photo Frame",
+    department: "Accessories",
+    subCategory: "LED Frames",
+    price: "₹885",
+    originalPrice: "₹1,000",
+    note: "Psalm 91:1 LED photo frame",
+    description: "A scripture-inspired LED photo frame featuring the Secret Place of His Presence artwork.",
+    img: ledSecretPlace,
+    images: [ledSecretPlace],
+    details: ["Frame size selected at checkout"],
+    sizes: LED_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: LED_FRAME_VARIANTS,
+    colors: [{ name: "LED Frame", hex: "#C9A25D", img: ledSecretPlace }],
+    inStock: true,
+    stockCount: LED_FRAME_VARIANTS.length,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "LED Frame",
+  },
+  {
+    id: "i-am-the-door-john-10-9-led-frame",
+    name: "I Am the Door — John 10:9 LED Photo Frame",
+    category: "LED Photo Frame",
+    department: "Accessories",
+    subCategory: "LED Frames",
+    price: "₹885",
+    originalPrice: "₹1,000",
+    note: "Scripture LED photo frame",
+    description: "A scripture-inspired LED photo frame featuring 'I Am the Door' from John 10:9.",
+    img: ledDoor,
+    images: [ledDoor],
+    details: ["Frame size selected at checkout"],
+    sizes: LED_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: LED_FRAME_VARIANTS,
+    colors: [{ name: "LED Frame", hex: "#C9A25D", img: ledDoor }],
+    inStock: true,
+    stockCount: LED_FRAME_VARIANTS.length,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "LED Frame",
+  },
+  {
+    id: "my-sheep-listen-john-10-27-led-frame",
+    name: "My Sheep Listen to My Voice — John 10:27 LED Photo Frame",
+    category: "LED Photo Frame",
+    department: "Accessories",
+    subCategory: "LED Frames",
+    price: "₹885",
+    originalPrice: "₹1,000",
+    note: "Scripture LED photo frame",
+    description: "A scripture-inspired LED photo frame featuring 'My Sheep Listen to My Voice' from John 10:27.",
+    img: ledSheep,
+    images: [ledSheep],
+    details: ["Frame size selected at checkout"],
+    sizes: LED_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: LED_FRAME_VARIANTS,
+    colors: [{ name: "LED Frame", hex: "#C9A25D", img: ledSheep }],
+    inStock: true,
+    stockCount: LED_FRAME_VARIANTS.length,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "LED Frame",
+  },
+  {
+    id: "my-help-comes-psalm-121-led-frame",
+    name: "My Help Comes from the Lord — Psalm 121:1–2 LED Photo Frame",
+    category: "LED Photo Frame",
+    department: "Accessories",
+    subCategory: "LED Frames",
+    price: "₹885",
+    originalPrice: "₹1,000",
+    note: "Scripture LED photo frame",
+    description: "A scripture-inspired LED photo frame featuring Psalm 121:1–2, 'My Help Comes from the Lord.'",
+    img: ledHelp,
+    images: [ledHelp],
+    details: ["Frame size selected at checkout"],
+    sizes: LED_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: LED_FRAME_VARIANTS,
+    colors: [{ name: "LED Frame", hex: "#C9A25D", img: ledHelp }],
+    inStock: true,
+    stockCount: LED_FRAME_VARIANTS.length,
+    isFeatured: true,
+    isNewArrival: true,
+    badge: "LED Frame",
+  },
   ...[
     { id: "regular-frame-1", name: "Classic Solid Wood Frame — Edition I", price: "₹799", video: frameVideo1 },
     { id: "regular-frame-2", name: "Classic Solid Wood Frame — Edition II", price: "₹849", video: frameVideo2 },
@@ -515,8 +655,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Regular Photo Frame",
     department: "Accessories" as const,
     subCategory: "Regular Frames",
-    price: frame.price,
-    originalPrice: "₹1,299",
+    price: "₹500",
+    originalPrice: "₹700",
     note: "Handcrafted solid wood · Crystal-clear gallery glass",
     description:
       "Handcrafted solid wood photo frame with archival mat board and crystal-clear glass, made for timeless faith and family keepsakes.",
@@ -528,7 +668,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Tabletop easel & wall-mount ready",
       "Archival acid-free backing",
     ],
-    sizes: ["6x8 inch", "8x10 inch", "12x16 inch"],
+    sizes: REGULAR_FRAME_VARIANTS.map((variant) => variant.size),
+    variants: REGULAR_FRAME_VARIANTS,
     colors: [
       { name: "Natural Oak", hex: "#C89B6E" },
       { name: "Dark Walnut", hex: "#432818" },
@@ -571,7 +712,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
   ],
   contact: {
     email: "concierge@threadandroots.com",
-    phone: "+91 (080) 4920-8800",
+    phone: "+91 8296330746",
     address: "124 Indiranagar 100ft Road, Bangalore / Business Bay, Dubai",
   },
 };

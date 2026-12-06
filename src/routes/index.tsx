@@ -1167,10 +1167,10 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
       badge: "✨ ILLUMINATED KEEPSAKES",
       title: "LED Photo Frames",
       subtitle:
-        "Warm ambient halo & custom illuminated acrylic frames — built to light up Christmas gifting.",
-      offer: ledFrame?.price ? `Starting ${ledFrame.price}` : "Festive Gift Edition",
+        "Beautiful scripture-inspired LED frames that bring warmth and inspiration to your space.",
+      offer: "Starting at ₹885",
       cta: "Shop LED Frames",
-      href: "/shop?category=LED+Photo+Frame",
+      href: "/shop?category=LED+Frames",
       img:
         ledFrame?.img ||
         "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=900&auto=format&fit=crop&q=85",
@@ -1182,10 +1182,10 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
       badge: "🪵 HANDCRAFTED SOLID WOOD",
       title: "Regular Photo Frames",
       subtitle:
-        "Seasoned oak & vintage walnut gallery frames with archival mat boards for timeless memories.",
-      offer: regularFrame?.price ? `Starting ${regularFrame.price}` : "Gallery Collection",
+        "Meaningful artwork for your home, prayer space and loved ones.",
+      offer: "Starting at ₹500",
       cta: "Shop Regular Frames",
-      href: "/shop?category=Regular+Photo+Frame",
+      href: "/shop?category=Regular+Frames",
       img:
         regularFrame?.img ||
         "https://images.unsplash.com/photo-1582053433976-25c00369fc93?w=900&auto=format&fit=crop&q=85",
@@ -1354,10 +1354,16 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
       link: "/shop?category=Unisex+Hoodie",
     },
     {
-      title: "Photo Frames",
-      discount: "LIVE · FROM ₹799",
+      title: "LED Photo Frames",
+      discount: "STARTING ₹885",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=Regular+Photo+Frame",
+      link: "/shop?category=LED+Frames",
+    },
+    {
+      title: "Regular Photo Frames",
+      discount: "STARTING ₹500",
+      img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
+      link: "/shop?category=Regular+Frames",
     },
   ];
 

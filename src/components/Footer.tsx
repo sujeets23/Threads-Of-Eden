@@ -66,8 +66,8 @@ export function Footer() {
                 { label: "Kids T-Shirts", href: "/shop?category=Kids+T-Shirts" },
                 { label: "Women T-Shirts", href: "/shop?category=Women+T-Shirts" },
                 { label: "Unisex Hoodie", href: "/shop?category=Unisex+Hoodie" },
-                { label: "LED Photo Frame", href: "/shop?category=LED+Photo+Frame" },
-                { label: "Regular Photo Frame", href: "/shop?category=Regular+Photo+Frame" },
+                { label: "LED Photo Frames", href: "/shop?category=LED+Frames" },
+                { label: "Regular Photo Frames", href: "/shop?category=Regular+Frames" },
               ].map((li) => (
                 <li key={li.label}>
                   <a

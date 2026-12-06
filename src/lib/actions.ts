@@ -18,6 +18,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
         z.object({
           id: z.string(),
           quantity: z.number().min(1),
+          size: z.string().optional(),
         })
       ),
       email: z.string().email(),
@@ -35,12 +36,19 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       if (!product) {
         throw new Error(`Product with ID ${item.id} not found.`);
       }
-      const price = parsePrice(product.price);
+      const frameVariant =
+        product.category.includes("Photo Frame") && item.size
+          ? product.variants?.find((variant) => variant.size === item.size)
+          : undefined;
+      if (product.category.includes("Photo Frame") && (!frameVariant || frameVariant.inStock === false)) {
+        throw new Error(`Invalid frame size for ${product.name}.`);
+      }
+      const price = parsePrice(frameVariant?.price || product.price);
       subtotal += price * item.quantity;
       validatedItems.push({
         id: product.id,
         name: product.name,
-        price: product.price,
+        price: frameVariant?.price || product.price,
         quantity: item.quantity,
         img: product.img,
       });
@@ -93,6 +101,7 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
           z.object({
             id: z.string(),
             quantity: z.number().min(1),
+            size: z.string().optional(),
           })
         ),
       }),
@@ -128,11 +137,18 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
     for (const item of data.orderDetails.items) {
       const product = PRODUCTS.find((p) => p.id === item.id);
       if (!product) throw new Error("Invalid product.");
-      subtotal += parsePrice(product.price) * item.quantity;
+      const frameVariant =
+        product.category.includes("Photo Frame") && item.size
+          ? product.variants?.find((variant) => variant.size === item.size)
+          : undefined;
+      if (product.category.includes("Photo Frame") && (!frameVariant || frameVariant.inStock === false)) {
+        throw new Error(`Invalid frame size for ${product.name}.`);
+      }
+      subtotal += parsePrice(frameVariant?.price || product.price) * item.quantity;
       itemsWithDetails.push({
         id: product.id,
         name: product.name,
-        price: product.price,
+        price: frameVariant?.price || product.price,
         quantity: item.quantity,
         img: product.img,
       });

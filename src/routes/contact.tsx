@@ -24,7 +24,7 @@ const OFFICES = [
     country: "India",
     address: "Karnataka, India",
     email: "india@threadandroots.com",
-    phone: "+91 80 XXXX XXXX",
+    phone: "+91 8296330746 · +91 9886993346",
   },
 ];
 

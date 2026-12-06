@@ -61,6 +61,20 @@ function ProductDetailPage() {
 
   const activeColorObj = standardColors.find((c) => c.name.toLowerCase() === selectedColor.toLowerCase()) || standardColors[0];
   const currentImg = activeColorObj?.img || product?.img;
+  const isFrame = product.category.includes("Photo Frame");
+  const selectedVariant = isFrame
+    ? product.variants?.find((variant) => variant.size === selectedSize)
+    : undefined;
+  const displayedPrice = selectedVariant?.price || product.price;
+  const displayedOriginalPrice = selectedVariant?.originalPrice || product.originalPrice;
+  const displayedDiscount = displayedOriginalPrice
+    ? Math.max(0, Math.round(
+        ((Number(displayedOriginalPrice.replace(/[^0-9]/g, "")) -
+          Number(displayedPrice.replace(/[^0-9]/g, ""))) /
+          Number(displayedOriginalPrice.replace(/[^0-9]/g, ""))) *
+          100,
+      ))
+    : 0;
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -136,9 +150,11 @@ function ProductDetailPage() {
                 </div>
               )}
 
-              <div className="absolute top-6 right-6 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
-                Headless Model Cut
-              </div>
+              {!isFrame && (
+                <div className="absolute top-6 right-6 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#47352F] shadow-2xs backdrop-blur border border-black/5">
+                  Headless Model Cut
+                </div>
+              )}
 
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/40 via-transparent to-transparent p-8 text-white">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E5CFAC]">
@@ -201,10 +217,15 @@ function ProductDetailPage() {
 
             {/* Pricing & Stock status */}
             <div className="flex items-baseline gap-4 border-b border-black/10 pb-6">
-              <span className="text-3xl font-semibold text-black">{product.price}</span>
-              {product.originalPrice && (
+              <span className="text-3xl font-semibold text-black">{displayedPrice}</span>
+              {displayedOriginalPrice && (
                 <span className="text-base text-muted-foreground line-through">
-                  {product.originalPrice}
+                  {displayedOriginalPrice}
+                </span>
+              )}
+              {displayedDiscount > 0 && (
+                <span className="text-sm font-bold text-[#2C5D2E]">
+                  {displayedDiscount}% OFF
                 </span>
               )}
               <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
@@ -326,6 +347,7 @@ function ProductDetailPage() {
             </div>
 
             {/* Washing & Care Guide */}
+            {!isFrame && (
             <div className="rounded-[1.5rem] border border-black/10 bg-[#fbf7f0] p-6 space-y-2">
               <h3 className="font-display text-base font-semibold text-[#47352F]">
                 Care & Washing Tips
@@ -336,6 +358,7 @@ function ProductDetailPage() {
                 graphics.
               </p>
             </div>
+            )}
           </div>
         </div>
 
