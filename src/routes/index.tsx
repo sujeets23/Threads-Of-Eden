@@ -1449,11 +1449,34 @@ function ShowcaseSection({ onHover }: { onHover: (v: boolean) => void }) {
         </div>
 
         {/* Product Grid: 2x2 on mobile screens (grid-cols-2), 3-4 cols on desktop */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
-          {filtered.map((p, i) => (
-            <ShoppableProductCard key={p.id} product={p} index={i} onHover={onHover} />
-          ))}
-        </div>
+        {filtered.length === 0 ? (
+          <div className="mx-auto max-w-xl rounded-3xl border border-black/10 bg-white p-10 text-center shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#173326]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#173326]">
+              Coming Soon
+            </span>
+            <h3 className="mt-4 font-display text-2xl font-bold text-[#221B18]">
+              {tabs.find((t) => t.id === selectedTab)?.label || selectedTab} — Coming Soon
+            </h3>
+            <p className="mt-2 text-sm text-black/60 leading-relaxed">
+              We&apos;re launching exclusively with our Christmas T-Shirt Collection first. More
+              categories are arriving soon!
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedTab("All")}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#47352F] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#34241E] cursor-pointer"
+            >
+              View Christmas Collection
+              <span aria-hidden>→</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
+            {filtered.map((p, i) => (
+              <ShoppableProductCard key={p.id} product={p} index={i} onHover={onHover} />
+            ))}
+          </div>
+        )}
 
         {/* Action Link to Full Shop */}
         <div className="mt-10 sm:mt-14 text-center">

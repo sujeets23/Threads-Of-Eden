@@ -774,10 +774,14 @@ function ShopPage() {
                   <Filter className="h-8 w-8" />
                 </div>
                 <h3 className="font-display text-2xl font-bold text-[#221B18]">
-                  No matching styles found
+                  {selectedCategory !== "All" && selectedCategory !== "Christmas Tees"
+                    ? `${selectedCategory} — Coming Soon`
+                    : "No matching styles found"}
                 </h3>
                 <p className="mt-2 text-sm text-black/60 leading-relaxed">
-                  We couldn't find any products matching your active filter criteria. Try clearing some filters or exploring our full catalog.
+                  {selectedCategory !== "All" && selectedCategory !== "Christmas Tees"
+                    ? "We're launching exclusively with our Christmas T-Shirt Collection first. This category is coming soon!"
+                    : "We couldn't find any products matching your active filter criteria. Try clearing some filters or exploring our full catalog."}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button
