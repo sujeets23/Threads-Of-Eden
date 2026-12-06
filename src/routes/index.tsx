@@ -1615,12 +1615,24 @@ function ShoppableProductCard({
             href={`/product/${product.id}${activeColor?.name ? `?color=${encodeURIComponent(activeColor.name)}` : ""}`}
             className="h-full w-full flex items-center justify-center overflow-hidden"
           >
-            <img
-              src={displayImg}
-              alt={`${product.name} — ${activeColor?.name || "Model Cut"}`}
-              loading="lazy"
-              className="h-full w-full object-contain object-center scale-[1.08] drop-shadow-[0_20px_28px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-out group-hover:scale-[1.16]"
-            />
+            {product.video ? (
+              <video
+                src={product.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+            ) : (
+              <img
+                src={displayImg}
+                alt={`${product.name} — ${activeColor?.name || "Model Cut"}`}
+                loading="lazy"
+                className="h-full w-full object-contain object-center scale-[1.08] drop-shadow-[0_20px_28px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-out group-hover:scale-[1.16]"
+              />
+            )}
           </a>
 
           {/* Badge at Top Left */}

@@ -490,7 +490,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Handcrafted solid wood · Crystal-clear gallery glass",
     description:
       "Handcrafted solid wood photo frame with archival mat board and crystal-clear glass, made for timeless faith and family keepsakes.",
-    img: "https://images.unsplash.com/photo-1582053433976-25c00369fc93?w=800&auto=format&fit=crop&q=85",
+    img: "",
     video: frame.video,
     details: [
       "Seasoned solid wood frame",
@@ -650,7 +650,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v21";
+const PRODUCTS_KEY = "thread_roots_products_v22";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -667,6 +667,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v21",
       "thread_roots_products_v20",
       "thread_roots_products_v19",
       "thread_roots_products_v18",
