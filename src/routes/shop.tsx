@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useStore } from "@/context/StoreContext";
-import { useCart } from "@/context/CartContext";
 import { Product } from "@/lib/store";
 import {
   Search,
@@ -88,7 +87,6 @@ const DISCOUNT_RANGES = [
 
 function ShopPage() {
   const { products } = useStore();
-  const { addToCart } = useCart();
 
   // Filters State
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -1117,7 +1115,6 @@ function ShopPage() {
 /* ------------------------------- Product Card Component ------------------------------- */
 
 function ShopProductCard({ product }: { product: Product }) {
-  const { addToCart } = useCart();
   const colors = product.colors && product.colors.length > 0 ? product.colors : [];
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const activeColor = colors[selectedColorIdx];
@@ -1169,17 +1166,14 @@ function ShopProductCard({ product }: { product: Product }) {
 
         {/* Quick Add To Bag Bar Overlay on Hover */}
         {product.inStock ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              addToCart(product, undefined, activeColor?.name);
-            }}
+          <Link
+            to="/product/$id"
+            params={{ id: product.id }}
+            search={{ color: activeColor?.name }}
             className="absolute inset-x-0 bottom-0 z-20 hidden md:flex items-center justify-center gap-2 bg-[#2A1E1A]/95 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-black"
           >
-            QUICK ADD TO BAG +
-          </button>
+            SELECT SIZE +
+          </Link>
         ) : (
           <div className="absolute inset-0 bg-white/75 backdrop-blur-xs flex items-center justify-center">
             <span className="rounded-full bg-black/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
@@ -1274,15 +1268,15 @@ function ShopProductCard({ product }: { product: Product }) {
             >
               Details →
             </Link>
-            <button
-              type="button"
-              onClick={() => addToCart(product, undefined, activeColor?.name)}
-              disabled={!product.inStock}
+            <Link
+              to="/product/$id"
+              params={{ id: product.id }}
+              search={{ color: activeColor?.name }}
               className="flex h-7 w-7 md:hidden items-center justify-center rounded-full bg-[#47352F] text-white hover:bg-[#34241E] transition disabled:opacity-40 shrink-0 shadow-2xs"
-              title={`Quick add ${activeColor?.name || ""}`}
+              aria-label={`Select size for ${product.name}`}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>

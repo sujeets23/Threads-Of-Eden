@@ -609,7 +609,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       eyebrow: "🎄 CHRISTMAS COLLECTION 2026 · ISAIAH 9:6",
       headline: "THE CHRISTMAS & WINTER EDIT",
       subheadline: "Heavyweight faith-inspired tees, cozy fleece hoodies & keepsakes celebrating the birth of Christ.",
-      offerTag: "UP TO 38% OFF · CODE: EDEN300",
+      offerTag: "UP TO 30% OFF · CHRISTMAS TEES FROM ₹499",
       ctaText: "SHOP CHRISTMAS DROP",
       link: "/shop?category=Christmas+Tees",
       img: adBanner2,
@@ -620,7 +620,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       eyebrow: "HEAVYWEIGHT WINTER DROP · 240 GSM",
       headline: "OVERSIZED STREETWEAR",
       subheadline: "Combed organic cotton with boxy drop-shoulder silhouettes built for winter layering.",
-      offerTag: "FLAT ₹500 OFF · FROM ₹899",
+      offerTag: "CHRISTMAS TEES FROM ₹499",
       ctaText: "SHOP OVERSIZED",
       link: "/shop?category=Oversized+T-Shirts",
       img: adBanner1,
@@ -631,7 +631,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       eyebrow: "SEASONAL STEALS · SCRIPTURE SERIES",
       headline: "WEAR YOUR STORY IN GRACE",
       subheadline: "Timeless faith-inspired tees, hoodies & frames crafted for church services, carols & gifting.",
-      offerTag: "MIN. 30% OFF · STARTING ₹799",
+      offerTag: "UP TO 30% OFF · SELECTED TEES",
       ctaText: "SHOP ALL DEALS",
       link: "/shop",
       img: adBanner3,
@@ -655,7 +655,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       headline: "REGULAR PHOTO FRAMES",
       subheadline:
         "Seasoned solid oak and vintage walnut gallery frames with archival mat boards and crystal-clear glass.",
-      offerTag: "UP TO 33% OFF · STARTING ₹799",
+      offerTag: "STARTING ₹799",
       ctaText: "SHOP REGULAR FRAMES",
       link: "/shop?category=Regular+Photo+Frame",
       img: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=1400&auto=format&fit=crop&q=85",
@@ -683,7 +683,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
         <div className="mx-auto max-w-[1600px] px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em]">
           <span className="inline-flex items-center gap-1.5">
             <Tag className="h-3.5 w-3.5 text-[#E5CFAC]" />
-            🎄 CHRISTMAS SPECIAL: FLAT ₹300 OFF · CODE:{" "}
+            🎄 CHRISTMAS COLLECTION · UP TO 30% OFF · OPTIONAL CODE:{" "}
             <span className="rounded bg-[#7A1C24] px-2 py-0.5 text-white">EDEN300</span>
           </span>
           <span className="hidden sm:inline text-white/30">|</span>
@@ -1319,7 +1319,7 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
   const categoryTiles: CategoryTile[] = [
     {
       title: "Christmas Tees",
-      discount: "LIVE · UP TO 38% OFF",
+      discount: "LIVE · UP TO 30% OFF",
       img: designHolyNight,
       link: "/shop?category=Christmas+Tees",
     },
@@ -1437,7 +1437,7 @@ function Marquee() {
         "3 Color Variants per Design",
         "Scripture & Devotional Prints",
         "Kids sizes 2-13Y",
-        "Festive Christmas Tees from ₹799",
+        "Festive Christmas Tees from ₹499",
         "Express Delivery Across India",
       ];
 

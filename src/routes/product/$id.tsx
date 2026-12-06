@@ -33,14 +33,13 @@ function ProductDetailPage() {
       ? product.colors
       : [{ name: "Warm Brown", hex: "#47352F" }];
 
-  const [selectedSize, setSelectedSize] = useState<string>(standardSizes[0] || "4-5Y");
+  const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>(standardColors[0]?.name || "Standard");
   const [quantity, setQuantity] = useState<number>(1);
   const [addedAnimation, setAddedAnimation] = useState(false);
 
   useEffect(() => {
     if (!product) return;
-    const defaultSize = standardSizes[0] || "M";
     let nextColor = standardColors[0]?.name || "Standard";
 
     if (typeof window !== "undefined") {
@@ -54,7 +53,7 @@ function ProductDetailPage() {
       }
     }
 
-    setSelectedSize(defaultSize);
+    setSelectedSize("");
     setSelectedColor(nextColor);
     setQuantity(1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -309,7 +308,7 @@ function ProductDetailPage() {
 
               <button
                 onClick={handleAdd}
-                disabled={!product.inStock}
+                disabled={!product.inStock || (standardSizes.length > 0 && !selectedSize)}
                 className={`w-full rounded-full py-4 text-center text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-all duration-300 ${
                   addedAnimation
                     ? "bg-[#E5CFAC] text-[#221b18]"
@@ -319,7 +318,9 @@ function ProductDetailPage() {
                 {addedAnimation
                   ? "✓ Added to Shopping Bag"
                   : product.inStock
-                    ? `Add to Bag (${quantity} · ${selectedSize} · ${selectedColor})`
+                    ? selectedSize
+                      ? `Add to Bag (${quantity} · ${selectedSize} · ${selectedColor})`
+                      : "Select a Size"
                     : "Currently Sold Out"}
               </button>
             </div>
@@ -344,7 +345,7 @@ function ProductDetailPage() {
             <div className="mb-10 flex items-center justify-between">
               <div>
                 <p className="eyebrow text-[#47352F]">Discover More</p>
-                <h2 className="font-display text-3xl md:text-4xl">Related Kidswear Styles</h2>
+                <h2 className="font-display text-3xl md:text-4xl">You May Also Like</h2>
               </div>
               <Link
                 to="/shop"

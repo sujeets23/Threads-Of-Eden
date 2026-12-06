@@ -16,6 +16,7 @@ import {
   getStoredOrders,
   saveStoredOrders,
   resetStoreToDefaults,
+  applyOfficialCatalogMetadata,
 } from "@/lib/store";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import {
@@ -111,8 +112,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       const snapshot = await fetchStoreSnapshot();
       if (snapshot.products) {
-        setProducts(snapshot.products);
-        saveStoredProducts(snapshot.products);
+        const canonicalProducts = applyOfficialCatalogMetadata(snapshot.products);
+        setProducts(canonicalProducts);
+        saveStoredProducts(canonicalProducts);
       }
       if (snapshot.categories) {
         setCategories(snapshot.categories);

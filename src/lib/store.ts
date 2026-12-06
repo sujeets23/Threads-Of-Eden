@@ -141,22 +141,52 @@ export interface Order {
 export const INITIAL_CATEGORIES = [
   "All",
   "Christmas Tees",
+  "Scripture Tees",
+  "Christmas Bundle",
   "Oversized T-Shirts",
   "Men T-Shirts",
   "Women T-Shirts",
   "Kids T-Shirts",
   "Unisex Hoodie",
-  "Photo Frames",
+  "LED Photo Frame",
+  "Regular Photo Frame",
 ];
+
+const OFFICIAL_CHRISTMAS_CATALOG: Record<string, { price: string; originalPrice: string; department: DepartmentType; subCategory: string }> = {
+  "retro-merry-christmas-navy-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Christmas Edition" },
+  "festive-squad-merry-christmas-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Christmas Edition" },
+  "joy-to-the-world-nativity-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Christmas Edition" },
+  "cozy-holiday-crew-christmas-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Christmas Edition" },
+  "isaiah-9-6-child-is-born-tee": { price: "₹999", originalPrice: "₹1,299", department: "Unisex", subCategory: "Scripture + Christmas Edition" },
+  "holy-night-watercolor-hanger-tee": { price: "₹699", originalPrice: "₹999", department: "Unisex", subCategory: "Christmas Edition" },
+  "jesus-reason-for-season-black-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Scripture + Christmas Edition Oversized" },
+  "luke-2-11-savior-is-born-tee": { price: "₹699", originalPrice: "₹999", department: "Unisex", subCategory: "Scripture + Christmas Edition" },
+  "festive-quad-merry-christmas-tee": { price: "₹499", originalPrice: "₹699", department: "Unisex", subCategory: "Christmas Edition" },
+  "today-in-david-savior-tee": { price: "₹999", originalPrice: "₹1,299", department: "Unisex", subCategory: "Scripture + Christmas Edition" },
+};
+
+export function applyOfficialCatalogMetadata(products: Product[]): Product[] {
+  return products.map((product) => {
+    const official = OFFICIAL_CHRISTMAS_CATALOG[product.id];
+    if (!official) return product;
+    return {
+      ...product,
+      price: official.price,
+      originalPrice: official.originalPrice,
+      department: official.department,
+      subCategory: official.subCategory,
+    };
+  });
+}
 
 export const INITIAL_PRODUCTS: Product[] = [
   // --- Official Christmas Collection Designs ---
   {
     id: "christmas-edition-bundle",
     name: "Special Christmas Edition Bundle",
-    category: "Christmas Tees",
+    category: "Christmas Bundle",
     department: "Unisex",
-    subCategory: "Christmas",
+    subCategory: "Christmas Bundle",
     price: "₹1,999",
     originalPrice: "₹3,199",
     note: "Scented Candles · Free T-Shirt · Coffee Mug · LED Frame",
@@ -186,8 +216,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Christmas Tees",
     department: "Unisex",
     subCategory: "Christmas",
-    price: "₹899",
-    originalPrice: "₹1,299",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "100% combed cotton · Retro 70s holiday script",
     description:
       "Vintage-inspired 'Merry Christmas' typography paired with warm retro evergreen silhouettes on deep navy combed cotton.",
@@ -211,10 +241,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     id: "festive-squad-merry-christmas-tee",
     name: "Santa & Friends Merry Christmas T-Shirt",
     category: "Christmas Tees",
-    department: "Kids",
+    department: "Unisex",
     subCategory: "Christmas",
-    price: "₹799",
-    originalPrice: "₹1,149",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "Soft breathable cotton · Santa, reindeer & snowman",
     description:
       "A cheerful holiday tee featuring Santa Claus, a festive reindeer, snowmen, and a decorated Christmas tree over bold 'Merry Christmas' lettering.",
@@ -240,8 +270,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Christmas Tees",
     department: "Unisex",
     subCategory: "Christmas",
-    price: "₹899",
-    originalPrice: "₹1,299",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "100% combed cotton · Nativity ornament emblem",
     description:
       "Celebrate the true meaning of Christmas with this 'Joy to the World' tee featuring a Bethlehem nativity ornament framed by winter snowflakes.",
@@ -270,8 +300,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Christmas Tees",
     department: "Unisex",
     subCategory: "Christmas",
-    price: "₹849",
-    originalPrice: "₹1,199",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "100% combed cotton · Illustrated winter crew",
     description:
       "Playful holiday tee showcasing a tartan-scarf reindeer, cocoa-loving snowmen, and Santa beneath classic 'Merry Christmas' script.",
@@ -299,9 +329,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     name: "For to Us a Child Is Born (Isaiah 9:6) T-Shirt",
     category: "Christmas Tees",
     department: "Unisex",
-    subCategory: "Christmas",
-    price: "₹949",
-    originalPrice: "₹1,399",
+    subCategory: "Scripture + Christmas Edition",
+    price: "₹999",
+    originalPrice: "₹1,299",
     note: "220 GSM cotton · Isaiah 9:6 Nativity scripture",
     description:
       "Scripture-inspired Christmas tee proclaiming Isaiah 9:6 — 'For to us a child is born, to us a son is given' — above a glowing Bethlehem manger scene.",
@@ -330,8 +360,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Christmas Tees",
     department: "Unisex",
     subCategory: "Christmas",
-    price: "₹899",
-    originalPrice: "₹1,299",
+    price: "₹699",
+    originalPrice: "₹999",
     note: "100% combed cotton · Watercolor Bethlehem panels",
     description:
       "Four-panel starry night watercolor artwork depicting the Bethlehem manger beneath the Christmas star with 'holy night' calligraphy.",
@@ -360,9 +390,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     name: "Jesus Is the Reason for the Season T-Shirt",
     category: "Christmas Tees",
     department: "Unisex",
-    subCategory: "Christmas",
-    price: "₹899",
-    originalPrice: "₹1,299",
+    subCategory: "Scripture + Christmas Edition Oversized",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "100% combed cotton · Cross & gold star tree print",
     description:
       "Festive tree-shaped calligraphy reading 'Jesus is the Reason for the Season', crowned with a radiant golden cross and Bethlehem star.",
@@ -390,9 +420,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     name: "A Savior Is Born (Luke 2:11) T-Shirt",
     category: "Christmas Tees",
     department: "Unisex",
-    subCategory: "Christmas",
-    price: "₹949",
-    originalPrice: "₹1,399",
+    subCategory: "Scripture + Christmas Edition",
+    price: "₹699",
+    originalPrice: "₹999",
     note: "220 GSM cotton · Luke 2:11 botanical panels",
     description:
       "Editorial four-panel Christmas design featuring the star of Bethlehem, shepherds, manger, and evergreens with Luke 2:11 scripture.",
@@ -421,8 +451,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "Christmas Tees",
     department: "Unisex",
     subCategory: "Christmas",
-    price: "₹849",
-    originalPrice: "₹1,199",
+    price: "₹499",
+    originalPrice: "₹699",
     note: "100% combed cotton · Gingerbread, Santa, Tree & Snowman",
     description:
       "Playful four-card holiday graphic featuring a gingerbread man, Santa Claus, decorated Christmas tree, and snowman with 'Merry Christmas' script.",
@@ -451,8 +481,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     name: "Today in the Town of David Savior T-Shirt",
     category: "Christmas Tees",
     department: "Unisex",
-    subCategory: "Christmas",
-    price: "₹899",
+    subCategory: "Scripture + Christmas Edition",
+    price: "₹999",
     originalPrice: "₹1,299",
     note: "100% combed cotton · Monochrome Luke 2:11 engraving",
     description:
@@ -662,7 +692,7 @@ export function getStoredProducts(): Product[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed;
+        return applyOfficialCatalogMetadata(parsed);
       }
     }
     // Clean legacy product caches
