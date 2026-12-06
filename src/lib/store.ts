@@ -533,12 +533,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [
-      { name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack },
-      { name: "Crimson Red", hex: "#B91C1C", img: heroFestiveQuartet },
-      { name: "Midnight Navy", hex: "#1B2B4B", img: heroFestiveQuartet },
-      { name: "Chalk White", hex: "#FFFFFF", img: heroFestiveQuartet },
-    ],
+    colors: [{ name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack }],
     inStock: true,
     stockCount: 36,
     isFeatured: true,
@@ -1114,7 +1109,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v14";
+const PRODUCTS_KEY = "thread_roots_products_v13";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1131,7 +1126,6 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
-      "thread_roots_products_v13",
       "thread_roots_products_v12",
       "thread_roots_products_v11",
       "thread_roots_products_v10",
