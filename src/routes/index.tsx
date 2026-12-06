@@ -923,27 +923,45 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
   const [copied, setCopied] = useState(false);
 
   const christmasProducts = useMemo(() => {
-    return products.filter((p) => {
-      const cat = (p.category || "").toLowerCase();
-      const sub = (p.subCategory || "").toLowerCase();
-      const badge = (p.badge || "").toLowerCase();
-      const name = (p.name || "").toLowerCase();
-      const isApparel = !cat.includes("frame");
-      return (
-        isApparel &&
-        (sub.includes("christmas") ||
-          cat.includes("christmas") ||
-          badge.includes("christmas") ||
-          name.includes("christmas") ||
-          name.includes("nativity") ||
-          name.includes("santa") ||
-          name.includes("holy night") ||
-          name.includes("ho ho") ||
-          name.includes("joy to the world") ||
-          name.includes("glory to god") ||
-          name.includes("good news"))
-      );
-    });
+    const priorityIds = [
+      "christmas-edition-bundle",
+      "festive-quad-merry-christmas-tee",
+      "joy-to-the-world-nativity-tee",
+      "cozy-holiday-crew-christmas-tee",
+      "jesus-reason-for-season-black-tee",
+      "retro-merry-christmas-navy-tee",
+      "festive-squad-merry-christmas-tee",
+      "luke-2-11-savior-is-born-tee",
+    ];
+    const priorityOrder = new Map(priorityIds.map((id, idx) => [id, idx]));
+
+    return products
+      .filter((p) => {
+        const cat = (p.category || "").toLowerCase();
+        const sub = (p.subCategory || "").toLowerCase();
+        const badge = (p.badge || "").toLowerCase();
+        const name = (p.name || "").toLowerCase();
+        const isApparel = !cat.includes("frame");
+        return (
+          isApparel &&
+          (sub.includes("christmas") ||
+            cat.includes("christmas") ||
+            badge.includes("christmas") ||
+            name.includes("christmas") ||
+            name.includes("nativity") ||
+            name.includes("santa") ||
+            name.includes("holy night") ||
+            name.includes("ho ho") ||
+            name.includes("joy to the world") ||
+            name.includes("glory to god") ||
+            name.includes("good news"))
+        );
+      })
+      .sort((a, b) => {
+        const aRank = priorityOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+        const bRank = priorityOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+        return aRank - bRank;
+      });
   }, [products]);
 
   const filteredChristmas = useMemo(() => {

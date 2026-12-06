@@ -27,6 +27,7 @@ import heroTeeRetroMerryNavy from "@/assets/Christmas designs/hero-tee-retro-mer
 import heroTeeSaviorBornBlack from "@/assets/Christmas designs/hero-tee-savior-born-black.png";
 import heroTeeHolidayCrewBlack from "@/assets/Christmas designs/hero-tee-holiday-crew-black.png";
 import heroTeeJoyWorldBlack from "@/assets/Christmas designs/hero-tee-joy-world-black.png";
+import heroTeeJoyWorldWhite from "@/assets/Christmas designs/hero-tee-joy-world-white.png";
 
 export interface ProductColor {
   name: string;
@@ -359,7 +360,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Nativity ornament emblem",
     description:
       "Celebrate the true meaning of Christmas with this 'Joy to the World' tee featuring a Bethlehem nativity ornament framed by winter snowflakes.",
-    img: heroTeeJoyWorldBlack,
+    img: heroTeeJoyWorldWhite,
     details: [
       "100% premium combed organic cotton",
       "Crisp festive red & forest green print",
@@ -369,8 +370,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Chalk White", hex: "#FFFFFF", img: heroTeeJoyWorldWhite },
       { name: "Classic Black", hex: "#141414", img: heroTeeJoyWorldBlack },
-      { name: "Chalk White", hex: "#FFFFFF", img: teeJoyWorldWhite },
     ],
     inStock: true,
     stockCount: 42,
@@ -1127,7 +1128,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v16";
+const PRODUCTS_KEY = "thread_roots_products_v17";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1144,6 +1145,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v16",
       "thread_roots_products_v15",
       "thread_roots_products_v14",
       "thread_roots_products_v13",
