@@ -19,7 +19,6 @@ import teeJesusReasonBlack from "@/assets/Christmas designs/tee-jesus-reason-bla
 import teeSaviorBornBlack from "@/assets/Christmas designs/tee-savior-born-black.jpg";
 import teeSaviorBornWhite from "@/assets/Christmas designs/tee-savior-born-white.jpg";
 import teeFestiveQuadBlack from "@/assets/Christmas designs/tee-festive-quad-black.jpg";
-import heroFestiveQuartet from "@/assets/Christmas designs/hero-festive-quartet.png";
 import teeTownOfDavidWhite from "@/assets/Christmas designs/tee-town-of-david-white.jpg";
 
 export interface ProductColor {
@@ -524,7 +523,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Gingerbread, Santa, Tree & Snowman",
     description:
       "Playful four-card holiday graphic featuring a gingerbread man, Santa Claus, decorated Christmas tree, and snowman with 'Merry Christmas' script.",
-    img: heroFestiveQuartet,
+    img: teeFestiveQuadBlack,
     details: [
       "100% soft combed cotton",
       "Crisp full-color holiday panel print",
@@ -1109,7 +1108,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v13";
+const PRODUCTS_KEY = "thread_roots_products_v12";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1126,7 +1125,6 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
-      "thread_roots_products_v12",
       "thread_roots_products_v11",
       "thread_roots_products_v10",
       "thread_roots_products_v9",
