@@ -1934,11 +1934,29 @@ function EditorialCard({
 
 function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
   const { products } = useStore();
-  const featured =
-    products.find((p) => p.isFeatured && p.id !== "christmas-edition-bundle") ||
-    products[0];
+  const signaturePieces = useMemo(() => {
+    const ids = ["today-in-david-savior-tee", "isaiah-9-6-child-is-born-tee"];
+    const picked = ids
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is Product => Boolean(p));
+    if (picked.length > 0) return picked;
+    const fallback =
+      products.find((p) => p.isFeatured && p.id !== "christmas-edition-bundle") || products[0];
+    return fallback ? [fallback] : [];
+  }, [products]);
+
+  const [activeIdx, setActiveIdx] = useState(0);
   const { addToCart } = useCart();
 
+  useEffect(() => {
+    if (signaturePieces.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % signaturePieces.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [signaturePieces.length]);
+
+  const featured = signaturePieces[activeIdx] || signaturePieces[0];
   if (!featured) return null;
 
   return (
@@ -1957,13 +1975,14 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
           </Reveal>
 
           <Reveal delay={0.3} className="mt-10">
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6">
               <p className="font-display text-3xl font-light">{featured.price}</p>
               <button
+                type="button"
                 onClick={() => addToCart(featured)}
                 onMouseEnter={() => onHover(true)}
                 onMouseLeave={() => onHover(false)}
-                className="btn-luxe"
+                className="btn-luxe cursor-pointer"
               >
                 Add to Bag
               </button>
@@ -1975,6 +1994,30 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
               </a>
             </div>
           </Reveal>
+
+          {signaturePieces.length > 1 && (
+            <div className="mt-6 flex items-center gap-3">
+              {signaturePieces.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    activeIdx === idx
+                      ? "border-[#173326] bg-[#173326] text-white"
+                      : "border-black/15 bg-white text-[#47352F] hover:border-[#173326]"
+                  }`}
+                >
+                  <img
+                    src={item.img}
+                    alt={item.name}
+                    className="h-5 w-5 rounded-full object-contain bg-[#F5EFE6]"
+                  />
+                  <span className="max-w-[160px] truncate">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <Reveal
             delay={0.45}
@@ -1996,12 +2039,12 @@ function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
         <div className="relative order-1 md:order-2">
           <a
             href={`/product/${featured.id}`}
-            className="block relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-2xl shadow-2xl border border-black/5 group"
+            className="block relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-2xl shadow-2xl border border-black/5 bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_65%,#0c1c14_100%)] p-6 group"
           >
             <img
               src={featured.img}
               alt={featured.name}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.45)] transition-transform duration-700 group-hover:scale-105"
             />
           </a>
         </div>
