@@ -211,28 +211,34 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
   const heroProducts = useMemo(() => {
-    const excludedFromHero = new Set([
-      "christmas-edition-bundle",
-      "retro-merry-christmas-navy-tee",
-      "festive-squad-merry-christmas-tee",
-      "joy-to-the-world-nativity-tee",
-      "cozy-holiday-crew-christmas-tee",
-      "isaiah-9-6-child-is-born-tee",
-      "holy-night-watercolor-hanger-tee",
-      "jesus-reason-for-season-black-tee",
-      "luke-2-11-savior-is-born-tee",
+    const heroPreferredIds = [
       "festive-quad-merry-christmas-tee",
-      "today-in-david-savior-tee",
-    ]);
-    const eligible = products.filter((p) => !excludedFromHero.has(p.id));
-    const christmas = eligible.filter(
+      "jesus-reason-for-season-black-tee",
+      "festive-squad-merry-christmas-tee",
+      "retro-merry-christmas-navy-tee",
+      "luke-2-11-savior-is-born-tee",
+      "cozy-holiday-crew-christmas-tee",
+    ];
+    const preferred = heroPreferredIds
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is Product => Boolean(p));
+    if (preferred.length > 0) return preferred;
+    const christmas = products.filter(
       (p) =>
-        p.category.toLowerCase().includes("christmas") ||
-        (p.badge || "").toLowerCase().includes("christmas"),
+        p.id !== "christmas-edition-bundle" &&
+        (p.category.toLowerCase().includes("christmas") ||
+          (p.badge || "").toLowerCase().includes("christmas")),
     );
-    const featured = eligible.filter((p) => p.isFeatured && !christmas.includes(p));
-    const rest = eligible.filter((p) => !christmas.includes(p) && !featured.includes(p));
-    return [...christmas, ...featured, ...rest].slice(0, 5);
+    const featured = products.filter(
+      (p) => p.id !== "christmas-edition-bundle" && p.isFeatured && !christmas.includes(p),
+    );
+    const rest = products.filter(
+      (p) =>
+        p.id !== "christmas-edition-bundle" &&
+        !christmas.includes(p) &&
+        !featured.includes(p),
+    );
+    return [...christmas, ...featured, ...rest].slice(0, 6);
   }, [products]);
 
   const [activeIdx, setActiveIdx] = useState(0);
@@ -264,7 +270,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
     if (heroPaused || heroProducts.length <= 1) return;
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % heroProducts.length);
-    }, 6000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [heroPaused, heroProducts.length]);
 
@@ -375,13 +381,13 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
               {heroProducts.length > 0 && (
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 p-1.5 pr-4 backdrop-blur-md">
                   <div className="flex items-center gap-1.5">
-                    {heroProducts.slice(0, 4).map((item, idx) => (
+                    {heroProducts.slice(0, 6).map((item, idx) => (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => setActiveIdx(idx)}
                         title={item.name}
-                        className={`h-9 w-9 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
+                        className={`h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
                           activeIdx === idx
                             ? "border-white ring-2 ring-[#E5CFAC] scale-105"
                             : "border-white/30 opacity-75 hover:opacity-100"

@@ -20,6 +20,12 @@ import teeSaviorBornBlack from "@/assets/Christmas designs/tee-savior-born-black
 import teeSaviorBornWhite from "@/assets/Christmas designs/tee-savior-born-white.jpg";
 import teeFestiveQuadBlack from "@/assets/Christmas designs/tee-festive-quad-black.jpg";
 import teeTownOfDavidWhite from "@/assets/Christmas designs/tee-town-of-david-white.jpg";
+import heroTeeFestiveQuadWhite from "@/assets/Christmas designs/hero-tee-festive-quad-white.png";
+import heroTeeJesusReasonNavy from "@/assets/Christmas designs/hero-tee-jesus-reason-navy.png";
+import heroTeeSantaFriendsWhite from "@/assets/Christmas designs/hero-tee-santa-friends-white.png";
+import heroTeeRetroMerryNavy from "@/assets/Christmas designs/hero-tee-retro-merry-navy.png";
+import heroTeeSaviorBornBlack from "@/assets/Christmas designs/hero-tee-savior-born-black.png";
+import heroTeeHolidayCrewBlack from "@/assets/Christmas designs/hero-tee-holiday-crew-black.png";
 
 export interface ProductColor {
   name: string;
@@ -298,7 +304,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Retro 70s holiday script",
     description:
       "Vintage-inspired 'Merry Christmas' typography paired with warm retro evergreen silhouettes on deep navy combed cotton.",
-    img: teeRetroMerryNavy,
+    img: heroTeeRetroMerryNavy,
     details: [
       "100% premium combed cotton",
       "Soft-touch vintage puff-style screen print",
@@ -307,7 +313,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold, air dry in shade",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Midnight Navy", hex: "#1B2B4B", img: teeRetroMerryNavy }],
+    colors: [{ name: "Midnight Navy", hex: "#1B2B4B", img: heroTeeRetroMerryNavy }],
     inStock: true,
     stockCount: 40,
     isFeatured: true,
@@ -325,7 +331,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "Soft breathable cotton · Santa, reindeer & snowman",
     description:
       "A cheerful holiday tee featuring Santa Claus, a festive reindeer, snowmen, and a decorated Christmas tree over bold 'Merry Christmas' lettering.",
-    img: teeSantaFriendsWhite,
+    img: heroTeeSantaFriendsWhite,
     details: [
       "100% soft breathable combed cotton",
       "Vibrant fade-resistant festive print",
@@ -334,7 +340,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold, inside out",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeSantaFriendsWhite }],
+    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: heroTeeSantaFriendsWhite }],
     inStock: true,
     stockCount: 38,
     isFeatured: true,
@@ -379,7 +385,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Illustrated winter crew",
     description:
       "Playful holiday tee showcasing a tartan-scarf reindeer, cocoa-loving snowmen, and Santa beneath classic 'Merry Christmas' script.",
-    img: teeHolidayCrewWhite,
+    img: heroTeeHolidayCrewBlack,
     details: [
       "100% soft combed cotton",
       "Detailed multi-color festive illustration",
@@ -388,7 +394,10 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Chalk White", hex: "#FFFFFF", img: teeHolidayCrewWhite }],
+    colors: [
+      { name: "Classic Black", hex: "#141414", img: heroTeeHolidayCrewBlack },
+      { name: "Chalk White", hex: "#FFFFFF", img: teeHolidayCrewWhite },
+    ],
     inStock: true,
     stockCount: 35,
     isFeatured: true,
@@ -466,7 +475,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Cross & gold star tree print",
     description:
       "Festive tree-shaped calligraphy reading 'Jesus is the Reason for the Season', crowned with a radiant golden cross and Bethlehem star.",
-    img: teeJesusReasonBlack,
+    img: heroTeeJesusReasonNavy,
     details: [
       "100% premium combed cotton",
       "Luminous gold, forest & crimson lettering",
@@ -475,7 +484,10 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold, inside out",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Classic Black", hex: "#141414", img: teeJesusReasonBlack }],
+    colors: [
+      { name: "Midnight Navy", hex: "#1B2B4B", img: heroTeeJesusReasonNavy },
+      { name: "Classic Black", hex: "#141414", img: teeJesusReasonBlack },
+    ],
     inStock: true,
     stockCount: 40,
     isFeatured: true,
@@ -493,7 +505,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "220 GSM cotton · Luke 2:11 botanical panels",
     description:
       "Editorial four-panel Christmas design featuring the star of Bethlehem, shepherds, manger, and evergreens with Luke 2:11 scripture.",
-    img: teeSaviorBornBlack,
+    img: heroTeeSaviorBornBlack,
     details: [
       "220 GSM heavyweight combed cotton",
       "Fine-detail gold & sepia panel artwork",
@@ -503,7 +515,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Classic Black", hex: "#141414", img: teeSaviorBornBlack },
+      { name: "Classic Black", hex: "#141414", img: heroTeeSaviorBornBlack },
       { name: "Chalk White", hex: "#FFFFFF", img: teeSaviorBornWhite },
     ],
     inStock: true,
@@ -523,7 +535,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Gingerbread, Santa, Tree & Snowman",
     description:
       "Playful four-card holiday graphic featuring a gingerbread man, Santa Claus, decorated Christmas tree, and snowman with 'Merry Christmas' script.",
-    img: teeFestiveQuadBlack,
+    img: heroTeeFestiveQuadWhite,
     details: [
       "100% soft combed cotton",
       "Crisp full-color holiday panel print",
@@ -532,7 +544,10 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Machine wash cold",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-    colors: [{ name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack }],
+    colors: [
+      { name: "Chalk White", hex: "#FFFFFF", img: heroTeeFestiveQuadWhite },
+      { name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack },
+    ],
     inStock: true,
     stockCount: 36,
     isFeatured: true,
@@ -1108,7 +1123,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v12";
+const PRODUCTS_KEY = "thread_roots_products_v13";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1125,6 +1140,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v12",
       "thread_roots_products_v11",
       "thread_roots_products_v10",
       "thread_roots_products_v9",
