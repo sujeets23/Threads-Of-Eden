@@ -211,13 +211,27 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
   const heroProducts = useMemo(() => {
-    const christmas = products.filter(
+    const excludedFromHero = new Set([
+      "christmas-edition-bundle",
+      "retro-merry-christmas-navy-tee",
+      "festive-squad-merry-christmas-tee",
+      "joy-to-the-world-nativity-tee",
+      "cozy-holiday-crew-christmas-tee",
+      "isaiah-9-6-child-is-born-tee",
+      "holy-night-watercolor-hanger-tee",
+      "jesus-reason-for-season-black-tee",
+      "luke-2-11-savior-is-born-tee",
+      "festive-quad-merry-christmas-tee",
+      "today-in-david-savior-tee",
+    ]);
+    const eligible = products.filter((p) => !excludedFromHero.has(p.id));
+    const christmas = eligible.filter(
       (p) =>
         p.category.toLowerCase().includes("christmas") ||
         (p.badge || "").toLowerCase().includes("christmas"),
     );
-    const featured = products.filter((p) => p.isFeatured && !christmas.includes(p));
-    const rest = products.filter((p) => !christmas.includes(p) && !featured.includes(p));
+    const featured = eligible.filter((p) => p.isFeatured && !christmas.includes(p));
+    const rest = eligible.filter((p) => !christmas.includes(p) && !featured.includes(p));
     return [...christmas, ...featured, ...rest].slice(0, 5);
   }, [products]);
 
@@ -1794,7 +1808,9 @@ function EditorialCard({
 
 function FeaturedProduct({ onHover }: { onHover: (v: boolean) => void }) {
   const { products } = useStore();
-  const featured = products.find((p) => p.isFeatured) || products[0];
+  const featured =
+    products.find((p) => p.isFeatured && p.id !== "christmas-edition-bundle") ||
+    products[0];
   const { addToCart } = useCart();
 
   if (!featured) return null;
