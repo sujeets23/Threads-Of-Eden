@@ -213,6 +213,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const heroProducts = useMemo(() => {
     const heroPreferredIds = [
       "festive-quad-merry-christmas-tee",
+      "holy-night-watercolor-hanger-tee",
       "joy-to-the-world-nativity-tee",
       "cozy-holiday-crew-christmas-tee",
       "jesus-reason-for-season-black-tee",
@@ -262,7 +263,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
     if (videoRef.current) {
       videoRef.current.defaultMuted = true;
       videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch(() => { });
     }
   }, []);
 
@@ -373,11 +374,10 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                         type="button"
                         onClick={() => setActiveIdx(idx)}
                         title={item.name}
-                        className={`h-8 w-8 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 shrink-0 ${
-                          activeIdx === idx
+                        className={`h-8 w-8 overflow-hidden rounded-full border transition cursor-pointer bg-[#F5EFE6] p-0.5 shrink-0 ${activeIdx === idx
                             ? "border-white ring-2 ring-[#E5CFAC] scale-105"
                             : "border-white/30 opacity-75 hover:opacity-100"
-                        }`}
+                          }`}
                       >
                         <img
                           src={item.img}
@@ -462,11 +462,10 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                           key={sz}
                           type="button"
                           onClick={() => setSelectedSize(sz)}
-                          className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold transition cursor-pointer ${
-                            selectedSize === sz
+                          className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold transition cursor-pointer ${selectedSize === sz
                               ? "bg-white text-[#1D1A18] shadow-md scale-105"
                               : "bg-white/15 text-white/75 hover:bg-white/30"
-                          }`}
+                            }`}
                         >
                           {sz}
                         </button>
@@ -522,11 +521,10 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                         onClick={() =>
                           isColorMode ? setSelectedColorIdx(idx) : setActiveIdx(idx)
                         }
-                        className={`h-10 w-10 overflow-hidden rounded-full border-2 transition cursor-pointer bg-[#F5EFE6] p-0.5 ${
-                          isActive
+                        className={`h-10 w-10 overflow-hidden rounded-full border-2 transition cursor-pointer bg-[#F5EFE6] p-0.5 ${isActive
                             ? "border-white ring-2 ring-[#E5CFAC] scale-110 opacity-100"
                             : "border-white/25 opacity-55 hover:opacity-90"
-                        }`}
+                          }`}
                       >
                         <img
                           src={thumbImg}
@@ -762,48 +760,43 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
                 />
                 {/* Gradient scrim on the left for high-contrast ad typography */}
                 <div
-                  className={`absolute inset-0 ${
-                    current.theme === "dark"
+                  className={`absolute inset-0 ${current.theme === "dark"
                       ? "bg-gradient-to-r from-[#1A1411]/95 via-[#1A1411]/75 to-transparent sm:via-[#1A1411]/55"
                       : "bg-gradient-to-r from-[#FAF6F0]/95 via-[#FAF6F0]/80 to-transparent sm:via-[#FAF6F0]/60"
-                  }`}
+                    }`}
                 />
 
                 {/* Ad Content Overlay */}
                 <div className="relative z-10 flex h-full flex-col justify-center pl-14 pr-12 sm:pl-20 sm:pr-12 md:pl-20 md:pr-16 max-w-xl md:max-w-2xl">
                   <span
-                    className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] mb-3 ${
-                      current.theme === "dark"
+                    className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] mb-3 ${current.theme === "dark"
                         ? "bg-[#C39A5B] text-[#1A1411]"
                         : "bg-[#47352F] text-[#FAF6F0]"
-                    }`}
+                      }`}
                   >
                     {current.eyebrow}
                   </span>
 
                   <h2
-                    className={`font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-[1.02] ${
-                      current.theme === "dark" ? "text-white" : "text-[#221B18]"
-                    }`}
+                    className={`font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-[1.02] ${current.theme === "dark" ? "text-white" : "text-[#221B18]"
+                      }`}
                   >
                     {current.headline}
                   </h2>
 
                   <p
-                    className={`mt-3 text-xs sm:text-sm md:text-base max-w-md leading-relaxed ${
-                      current.theme === "dark" ? "text-white/80" : "text-[#221B18]/80"
-                    }`}
+                    className={`mt-3 text-xs sm:text-sm md:text-base max-w-md leading-relaxed ${current.theme === "dark" ? "text-white/80" : "text-[#221B18]/80"
+                      }`}
                   >
                     {current.subheadline}
                   </p>
 
                   <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
                     <span
-                      className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-black tracking-wide ${
-                        current.theme === "dark"
+                      className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm font-black tracking-wide ${current.theme === "dark"
                           ? "bg-white/15 text-[#E5CFAC] border border-[#E5CFAC]/30 backdrop-blur-sm"
                           : "bg-[#2C5D2E]/10 text-[#2C5D2E] border border-[#2C5D2E]/25"
-                      }`}
+                        }`}
                     >
                       {current.offerTag}
                     </span>
@@ -812,11 +805,10 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
                       href={current.link}
                       onMouseEnter={() => onHover(true)}
                       onMouseLeave={() => onHover(false)}
-                      className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] transition-all shadow-md ${
-                        current.theme === "dark"
+                      className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] transition-all shadow-md ${current.theme === "dark"
                           ? "bg-white text-[#221B18] hover:bg-[#E5CFAC]"
                           : "bg-[#47352F] text-white hover:bg-[#221B18]"
-                      }`}
+                        }`}
                     >
                       {current.ctaText}
                       <span aria-hidden>→</span>
@@ -852,9 +844,8 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
                   type="button"
                   aria-label={`Go to slide ${idx + 1}`}
                   onClick={() => setActiveSlide(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    activeSlide === idx ? "w-6 bg-[#E5CFAC]" : "w-2 bg-white/50 hover:bg-white/80"
-                  }`}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${activeSlide === idx ? "w-6 bg-[#E5CFAC]" : "w-2 bg-white/50 hover:bg-white/80"
+                    }`}
                 />
               ))}
             </div>
@@ -926,6 +917,7 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
     const priorityIds = [
       "christmas-edition-bundle",
       "festive-quad-merry-christmas-tee",
+      "holy-night-watercolor-hanger-tee",
       "joy-to-the-world-nativity-tee",
       "cozy-holiday-crew-christmas-tee",
       "jesus-reason-for-season-black-tee",
@@ -976,7 +968,7 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
       }
       return p.department === activeDept;
     });
-    return list.slice(0, 8);
+    return list.slice(0, 12);
   }, [christmasProducts, activeDept]);
 
   const deptTabs = [
@@ -989,7 +981,7 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
 
   const handleCopyCode = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("EDEN300").catch(() => {});
+      navigator.clipboard.writeText("EDEN300").catch(() => { });
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -1067,11 +1059,10 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveDept(tab.id)}
-                className={`rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
-                  activeDept === tab.id
+                className={`rounded-full px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition cursor-pointer ${activeDept === tab.id
                     ? "bg-[#E5CFAC] text-[#173326] shadow-sm"
                     : "border border-white/20 bg-white/10 text-white/85 hover:bg-white/20"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -1446,11 +1437,10 @@ function ShowcaseSection({ onHover }: { onHover: (v: boolean) => void }) {
               <button
                 key={tab.id}
                 onClick={() => setSelectedTab(tab.id)}
-                className={`rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition cursor-pointer ${
-                  selectedTab === tab.id
+                className={`rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition cursor-pointer ${selectedTab === tab.id
                     ? "bg-[#47352F] text-white shadow-sm"
                     : "border border-black/10 bg-white text-black/75 hover:border-[#47352F]"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -1563,11 +1553,10 @@ function ShoppableProductCard({
                     setSelectedColorIdx(cIdx);
                   }}
                   onMouseEnter={() => setSelectedColorIdx(cIdx)}
-                  className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 rounded-full border transition-all cursor-pointer ${
-                    selectedColorIdx === cIdx
+                  className={`h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 rounded-full border transition-all cursor-pointer ${selectedColorIdx === cIdx
                       ? "scale-115 ring-2 ring-[#47352F] ring-offset-1 border-[#47352F] shadow-2xs"
                       : "border-black/25 opacity-75 hover:opacity-100 hover:scale-110"
-                  }`}
+                    }`}
                   style={{ backgroundColor: c.hex }}
                 />
               ))}

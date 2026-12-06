@@ -28,6 +28,8 @@ import heroTeeSaviorBornBlack from "@/assets/Christmas designs/hero-tee-savior-b
 import heroTeeHolidayCrewBlack from "@/assets/Christmas designs/hero-tee-holiday-crew-black.png";
 import heroTeeJoyWorldBlack from "@/assets/Christmas designs/hero-tee-joy-world-black.png";
 import heroTeeJoyWorldWhite from "@/assets/Christmas designs/hero-tee-joy-world-white.png";
+import heroTeeFestiveQuadRed from "@/assets/Christmas designs/hero-tee-festive-quad-red.png";
+import heroTeeHolyNightRed from "@/assets/Christmas designs/hero-tee-holy-night-red.png";
 
 export interface ProductColor {
   name: string;
@@ -450,16 +452,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     note: "100% combed cotton · Watercolor Bethlehem panels",
     description:
       "Four-panel starry night watercolor artwork depicting the Bethlehem manger beneath the Christmas star with 'holy night' calligraphy.",
-    img: teeHolyNightWhite,
+    img: heroTeeHolyNightRed,
     details: [
       "100% premium combed cotton",
       "Rich watercolor-effect nativity artwork",
-      "Available in Chalk White and Classic Black",
+      "Available in Crimson Red, Chalk White, and Classic Black",
       "Relaxed unisex crewneck fit",
       "Machine wash cold",
     ],
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
+      { name: "Crimson Red", hex: "#B91C1C", img: heroTeeHolyNightRed },
       { name: "Chalk White", hex: "#FFFFFF", img: teeHolyNightWhite },
       { name: "Classic Black", hex: "#141414", img: teeHolyNightBlack },
     ],
@@ -551,6 +554,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "Chalk White", hex: "#FFFFFF", img: heroTeeFestiveQuadWhite },
+      { name: "Crimson Red", hex: "#B91C1C", img: heroTeeFestiveQuadRed },
       { name: "Classic Black", hex: "#141414", img: teeFestiveQuadBlack },
     ],
     inStock: true,
@@ -1128,7 +1132,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v17";
+const PRODUCTS_KEY = "thread_roots_products_v18";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -1145,6 +1149,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v17",
       "thread_roots_products_v16",
       "thread_roots_products_v15",
       "thread_roots_products_v14",
