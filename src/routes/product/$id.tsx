@@ -113,11 +113,23 @@ function ProductDetailPage() {
           {/* Left: Product Images Gallery */}
           <div className="space-y-4">
             <div className="relative overflow-hidden rounded-[2rem] border border-black/10 bg-white shadow-[0_30px_90px_rgba(0,0,0,0.06)] aspect-[4/5]">
-              <img
-                src={currentImg}
-                alt={`${product.name} — ${selectedColor}`}
-                className="h-full w-full object-cover object-[center_28%] transition-all duration-500"
-              />
+              {product.video ? (
+                <video
+                  src={product.video}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  controls
+                  className="h-full w-full object-cover transition-all duration-500"
+                />
+              ) : (
+                <img
+                  src={currentImg}
+                  alt={`${product.name} — ${selectedColor}`}
+                  className="h-full w-full object-cover object-[center_28%] transition-all duration-500"
+                />
+              )}
 
               {product.badge && (
                 <div className="absolute top-6 left-6 rounded-full bg-[#221b18]/95 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#E5CFAC] backdrop-blur">

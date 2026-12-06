@@ -33,6 +33,11 @@ import heroTeeHolyNightRed from "@/assets/Christmas designs/hero-tee-holy-night-
 import heroTeeIsaiahBornBlack from "@/assets/Christmas designs/hero-tee-isaiah-born-black.png";
 import heroTeeIsaiahBornNavy from "@/assets/Christmas designs/hero-tee-isaiah-born-navy.png";
 import heroTeeTownOfDavidWhite from "@/assets/Christmas designs/hero-tee-town-of-david-white.png";
+import frameVideo1 from "@/assets/videos/frame-showcase-1.mp4";
+import frameVideo2 from "@/assets/videos/frame-showcase-2.mp4";
+import frameVideo3 from "@/assets/videos/frame-showcase-3.mp4";
+import frameVideo4 from "@/assets/videos/frame-showcase-4.mp4";
+import frameVideo5 from "@/assets/videos/frame-showcase-5.mp4";
 
 export interface ProductColor {
   name: string;
@@ -61,6 +66,7 @@ export interface Product {
   note: string;
   description: string;
   img: string;
+  video?: string;
   images?: string[];
   colorImages?: Record<string, string>;
   details: string[];
@@ -467,6 +473,42 @@ export const INITIAL_PRODUCTS: Product[] = [
     isNewArrival: true,
     badge: "Scripture Series",
   },
+  ...[
+    { id: "regular-frame-1", name: "Classic Solid Wood Frame — Edition I", price: "₹799", video: frameVideo1 },
+    { id: "regular-frame-2", name: "Classic Solid Wood Frame — Edition II", price: "₹849", video: frameVideo2 },
+    { id: "regular-frame-3", name: "Classic Solid Wood Frame — Edition III", price: "₹899", video: frameVideo3 },
+    { id: "regular-frame-4", name: "Classic Solid Wood Frame — Edition IV", price: "₹949", video: frameVideo4 },
+    { id: "regular-frame-5", name: "Classic Solid Wood Frame — Edition V", price: "₹999", video: frameVideo5 },
+  ].map((frame) => ({
+    id: frame.id,
+    name: frame.name,
+    category: "Regular Photo Frame",
+    department: "Accessories" as const,
+    subCategory: "Regular Frames",
+    price: frame.price,
+    originalPrice: "₹1,299",
+    note: "Handcrafted solid wood · Crystal-clear gallery glass",
+    description:
+      "Handcrafted solid wood photo frame with archival mat board and crystal-clear glass, made for timeless faith and family keepsakes.",
+    img: "https://images.unsplash.com/photo-1582053433976-25c00369fc93?w=800&auto=format&fit=crop&q=85",
+    video: frame.video,
+    details: [
+      "Seasoned solid wood frame",
+      "Crystal-clear protective glass front",
+      "Tabletop easel & wall-mount ready",
+      "Archival acid-free backing",
+    ],
+    sizes: ["6x8 inch", "8x10 inch", "12x16 inch"],
+    colors: [
+      { name: "Natural Oak", hex: "#C89B6E" },
+      { name: "Dark Walnut", hex: "#432818" },
+    ],
+    inStock: true,
+    stockCount: 25,
+    isFeatured: false,
+    isNewArrival: true,
+    badge: "Regular Frame",
+  })),
 ];
 
 export const INITIAL_SETTINGS: StoreSettings = {
@@ -608,7 +650,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v20";
+const PRODUCTS_KEY = "thread_roots_products_v21";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -625,6 +667,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v20",
       "thread_roots_products_v19",
       "thread_roots_products_v18",
       "thread_roots_products_v17",

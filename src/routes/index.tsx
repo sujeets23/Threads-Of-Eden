@@ -1276,7 +1276,7 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
           {[frameVideo1, frameVideo2, frameVideo3, frameVideo4, frameVideo5].map((vid, vIdx) => (
             <a
               key={vIdx}
-              href="/shop?category=Regular+Photo+Frame"
+              href={`/product/regular-frame-${vIdx + 1}`}
               onMouseEnter={() => onHover(true)}
               onMouseLeave={() => onHover(false)}
               className="group relative overflow-hidden rounded-2xl border border-[#47352F]/15 bg-[#173326] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -1296,7 +1296,7 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#173326]">
                   Regular Frame #{vIdx + 1}
                 </span>
-                <span className="text-[10px] font-bold text-[#7A1C24]">Soon →</span>
+                <span className="text-[10px] font-bold text-[#7A1C24]">Shop →</span>
               </div>
             </a>
           ))}
@@ -1355,9 +1355,9 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     },
     {
       title: "Photo Frames",
-      discount: "COMING SOON",
+      discount: "LIVE · FROM ₹799",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=Photo+Frames",
+      link: "/shop?category=Regular+Photo+Frame",
     },
   ];
 
