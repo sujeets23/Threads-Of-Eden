@@ -213,32 +213,16 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
   const heroProducts = useMemo(() => {
     const heroPreferredIds = [
       "festive-quad-merry-christmas-tee",
-      "jesus-reason-for-season-black-tee",
-      "festive-squad-merry-christmas-tee",
-      "retro-merry-christmas-navy-tee",
-      "luke-2-11-savior-is-born-tee",
+      "joy-to-the-world-nativity-tee",
       "cozy-holiday-crew-christmas-tee",
+      "jesus-reason-for-season-black-tee",
+      "retro-merry-christmas-navy-tee",
+      "festive-squad-merry-christmas-tee",
+      "luke-2-11-savior-is-born-tee",
     ];
-    const preferred = heroPreferredIds
+    return heroPreferredIds
       .map((id) => products.find((p) => p.id === id))
       .filter((p): p is Product => Boolean(p));
-    if (preferred.length > 0) return preferred;
-    const christmas = products.filter(
-      (p) =>
-        p.id !== "christmas-edition-bundle" &&
-        (p.category.toLowerCase().includes("christmas") ||
-          (p.badge || "").toLowerCase().includes("christmas")),
-    );
-    const featured = products.filter(
-      (p) => p.id !== "christmas-edition-bundle" && p.isFeatured && !christmas.includes(p),
-    );
-    const rest = products.filter(
-      (p) =>
-        p.id !== "christmas-edition-bundle" &&
-        !christmas.includes(p) &&
-        !featured.includes(p),
-    );
-    return [...christmas, ...featured, ...rest].slice(0, 6);
   }, [products]);
 
   const [activeIdx, setActiveIdx] = useState(0);
@@ -381,7 +365,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
               {heroProducts.length > 0 && (
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 p-1.5 pr-4 backdrop-blur-md">
                   <div className="flex items-center gap-1.5">
-                    {heroProducts.slice(0, 6).map((item, idx) => (
+                    {heroProducts.map((item, idx) => (
                       <button
                         key={item.id}
                         type="button"
