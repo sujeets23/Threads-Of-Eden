@@ -167,13 +167,33 @@ export const INITIAL_CATEGORIES = [
 ];
 
 export const LED_FRAME_VARIANTS: ProductVariant[] = [
-  { size: "29 × 47", originalPrice: "₹6,500", price: "₹5,900", inStock: true },
-  { size: "24 × 33", originalPrice: "₹3,900", price: "₹3,500", inStock: true },
+  { size: "29 × 47", originalPrice: "₹9,500", price: "₹8,500", inStock: true },
+  { size: "24 × 33", originalPrice: "₹5,600", price: "₹4,500", inStock: true },
   { size: "16 × 24", originalPrice: "₹2,900", price: "₹2,600", inStock: true },
-  { size: "12 × 16", originalPrice: "₹2,000", price: "₹1,770", inStock: true },
-  { size: "8 × 12", originalPrice: "₹1,200", price: "₹1,062", inStock: true },
-  { size: "6 × 8", originalPrice: "₹1,000", price: "₹885", inStock: true },
+  { size: "12 × 16", originalPrice: "₹2,000", price: "₹1,800", inStock: true },
+  { size: "8 × 12", originalPrice: "₹1,300", price: "₹1,100", inStock: true },
+  { size: "6 × 8", originalPrice: "₹1,100", price: "₹900", inStock: true },
 ];
+
+export function parsePriceNumber(priceStr?: string): number {
+  if (!priceStr) return 0;
+  return parseInt(priceStr.replace(/[^0-9]/g, ""), 10) || 0;
+}
+
+export function getStartingVariant(product: Product): ProductVariant | undefined {
+  const variants = product.variants?.filter((v) => v.inStock !== false) || [];
+  if (variants.length === 0) return undefined;
+  return variants.reduce((lowest, v) =>
+    parsePriceNumber(v.price) < parsePriceNumber(lowest.price) ? v : lowest,
+  );
+}
+
+export function calculateDynamicDiscount(offerPriceStr?: string, originalPriceStr?: string): number {
+  const offer = parsePriceNumber(offerPriceStr);
+  const orig = parsePriceNumber(originalPriceStr);
+  if (!orig || orig <= offer) return 0;
+  return Math.round(((orig - offer) / orig) * 100);
+}
 
 export const REGULAR_FRAME_VARIANTS: ProductVariant[] = [
   { size: "12 × 18", originalPrice: "₹1,900", price: "₹1,500", inStock: true },
@@ -209,6 +229,8 @@ export function applyOfficialCatalogMetadata(products: Product[]): Product[] {
   });
 }
 
+const OUTDATED_LED_PRICES = new Set(["₹885", "₹5,900", "₹3,500", "₹1,770", "₹1,062"]);
+
 export function mergeCanonicalProducts(storedOrRemote: Product[]): Product[] {
   const byId = new Map(storedOrRemote.map((product) => [product.id, product]));
   INITIAL_PRODUCTS.forEach((canonical) => {
@@ -216,12 +238,27 @@ export function mergeCanonicalProducts(storedOrRemote: Product[]): Product[] {
     if (!existing) {
       byId.set(canonical.id, canonical);
     } else if (canonical.category.includes("Photo Frame")) {
+      const hasOutdatedLedPrices =
+        canonical.category === "LED Photo Frame" &&
+        (OUTDATED_LED_PRICES.has(existing.price) ||
+          Boolean(existing.variants?.some((v) => OUTDATED_LED_PRICES.has(v.price))));
+      const mergedVariants =
+        !existing.variants?.length || hasOutdatedLedPrices
+          ? canonical.variants
+          : existing.variants;
+      const startVariant = mergedVariants?.length
+        ? getStartingVariant({ ...canonical, variants: mergedVariants })
+        : undefined;
       byId.set(canonical.id, {
         ...existing,
-        variants: existing.variants?.length ? existing.variants : canonical.variants,
-        sizes: existing.sizes?.length ? existing.sizes : canonical.sizes,
-        price: canonical.price,
-        originalPrice: canonical.originalPrice,
+        variants: mergedVariants,
+        sizes: mergedVariants?.length
+          ? mergedVariants.map((v) => v.size)
+          : existing.sizes?.length
+            ? existing.sizes
+            : canonical.sizes,
+        price: startVariant?.price || canonical.price,
+        originalPrice: startVariant?.originalPrice || canonical.originalPrice,
         img: canonical.img || existing.img,
         images: existing.images?.length ? existing.images : canonical.images,
       });
@@ -560,8 +597,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "LED Photo Frame",
     department: "Accessories",
     subCategory: "LED Frames",
-    price: "₹885",
-    originalPrice: "₹1,000",
+    price: "₹900",
+    originalPrice: "₹1,100",
     note: "Scripture LED photo frame",
     description: "A scripture-inspired LED photo frame featuring the artwork 'If You Remain in Me' from John 15:5.",
     img: ledRemain,
@@ -582,8 +619,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "LED Photo Frame",
     department: "Accessories",
     subCategory: "LED Frames",
-    price: "₹885",
-    originalPrice: "₹1,000",
+    price: "₹900",
+    originalPrice: "₹1,100",
     note: "Psalm 91:1 LED photo frame",
     description: "A scripture-inspired LED photo frame featuring the Secret Place of His Presence artwork.",
     img: ledSecretPlace,
@@ -604,8 +641,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "LED Photo Frame",
     department: "Accessories",
     subCategory: "LED Frames",
-    price: "₹885",
-    originalPrice: "₹1,000",
+    price: "₹900",
+    originalPrice: "₹1,100",
     note: "Scripture LED photo frame",
     description: "A scripture-inspired LED photo frame featuring 'I Am the Door' from John 10:9.",
     img: ledDoor,
@@ -626,8 +663,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "LED Photo Frame",
     department: "Accessories",
     subCategory: "LED Frames",
-    price: "₹885",
-    originalPrice: "₹1,000",
+    price: "₹900",
+    originalPrice: "₹1,100",
     note: "Scripture LED photo frame",
     description: "A scripture-inspired LED photo frame featuring 'My Sheep Listen to My Voice' from John 10:27.",
     img: ledSheep,
@@ -648,8 +685,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     category: "LED Photo Frame",
     department: "Accessories",
     subCategory: "LED Frames",
-    price: "₹885",
-    originalPrice: "₹1,000",
+    price: "₹900",
+    originalPrice: "₹1,100",
     note: "Scripture LED photo frame",
     description: "A scripture-inspired LED photo frame featuring Psalm 121:1–2, 'My Help Comes from the Lord.'",
     img: ledHelp,
@@ -842,7 +879,7 @@ export const INITIAL_ORDERS: Order[] = [
 
 /* ----------------- Storage Helper Functions ----------------- */
 
-const PRODUCTS_KEY = "thread_roots_products_v22";
+const PRODUCTS_KEY = "thread_roots_products_v23";
 const CATEGORIES_KEY = "thread_roots_categories_v6";
 const SETTINGS_KEY = "thread_roots_settings_v7";
 const ORDERS_KEY = "thread_roots_orders_v3";
@@ -859,6 +896,7 @@ export function getStoredProducts(): Product[] {
     }
     // Clean legacy product caches
     [
+      "thread_roots_products_v22",
       "thread_roots_products_v21",
       "thread_roots_products_v20",
       "thread_roots_products_v19",

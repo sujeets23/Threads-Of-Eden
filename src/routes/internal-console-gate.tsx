@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useStore } from "@/context/StoreContext";
-import { Product, ProductColor, Order } from "@/lib/store";
+import { Product, ProductColor, ProductVariant, Order, getStartingVariant } from "@/lib/store";
 import {
   Package,
   Layers,
@@ -1652,6 +1652,11 @@ function ProductModal({
     ],
   );
   const [newDetail, setNewDetail] = useState("");
+  const [variants, setVariants] = useState<ProductVariant[]>(initialProduct?.variants || []);
+
+  const updateVariant = (idx: number, patch: Partial<ProductVariant>) => {
+    setVariants(variants.map((v, i) => (i === idx ? { ...v, ...patch } : v)));
+  };
 
   const toggleSize = (sz: string) => {
     if (sizes.includes(sz)) {
@@ -1732,24 +1737,48 @@ function ProductModal({
       return c;
     });
 
+    const normalizedVariants =
+      variants.length > 0
+        ? variants.map((v) => ({
+            ...v,
+            price: v.price.startsWith("₹") ? v.price : `₹${v.price}`,
+            originalPrice: v.originalPrice.startsWith("₹")
+              ? v.originalPrice
+              : `₹${v.originalPrice}`,
+          }))
+        : undefined;
+    const lowestVariant = normalizedVariants
+      ? getStartingVariant({ ...({} as Product), variants: normalizedVariants })
+      : undefined;
+
     onSave({
       name: name.trim(),
       category,
-      price: price.startsWith("₹") ? price : `₹${price}`,
-      originalPrice: originalPrice
-        ? originalPrice.startsWith("₹")
-          ? originalPrice
-          : `₹${originalPrice}`
-        : undefined,
+      price: lowestVariant?.price || (price.startsWith("₹") ? price : `₹${price}`),
+      originalPrice:
+        lowestVariant?.originalPrice ||
+        (originalPrice
+          ? originalPrice.startsWith("₹")
+            ? originalPrice
+            : `₹${originalPrice}`
+          : undefined),
       note,
       badge: badge.trim() || undefined,
       description,
       img,
+      video: initialProduct?.video,
+      images: initialProduct?.images,
       stockCount: Number(stockCount),
       inStock,
       isFeatured,
       isNewArrival,
-      sizes: sizes.length > 0 ? sizes : ["S", "M", "L", "XL", "XXL"],
+      sizes:
+        normalizedVariants && normalizedVariants.length > 0
+          ? normalizedVariants.map((v) => v.size)
+          : sizes.length > 0
+            ? sizes
+            : ["S", "M", "L", "XL", "XXL"],
+      variants: normalizedVariants,
       details,
       colors: syncedColors,
       department,
@@ -2066,6 +2095,39 @@ function ProductModal({
               </div>
             </div>
           </div>
+
+          {/* Size-Based Variant Pricing (for Frames) */}
+          {variants.length > 0 && (
+            <div className="space-y-2.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-black/60 block">
+                Size-Based Variant Pricing
+              </label>
+              <div className="space-y-2">
+                {variants.map((v, idx) => (
+                  <div
+                    key={v.size}
+                    className="grid grid-cols-[1fr_1fr_1fr] items-center gap-2 rounded-xl border border-black/10 bg-[#fafafa] p-2.5"
+                  >
+                    <span className="text-xs font-bold text-[#221B18]">{v.size}</span>
+                    <input
+                      type="text"
+                      value={v.originalPrice}
+                      onChange={(e) => updateVariant(idx, { originalPrice: e.target.value })}
+                      placeholder="Original ₹"
+                      className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={v.price}
+                      onChange={(e) => updateVariant(idx, { price: e.target.value })}
+                      placeholder="Offer ₹"
+                      className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Color Variants */}
           <div className="space-y-2.5">

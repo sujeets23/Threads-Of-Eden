@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product } from "@/lib/store";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { Product, getStoredProducts } from "@/lib/store";
+import { toast } from "sonner";
 
 export interface CartItem {
   product: Product;
@@ -19,6 +20,8 @@ interface CartContextType {
   clearCart: () => void;
   cartCount: number;
   cartTotal: number;
+  priceUpdatedNotice: boolean;
+  dismissPriceUpdatedNotice: () => void;
 }
 
 const CART_STORAGE_KEY = "threads_of_eden_cart_v1";
@@ -47,6 +50,8 @@ export const DEFAULT_CART_CONTEXT: CartContextType = {
   clearCart: () => {},
   cartCount: 0,
   cartTotal: 0,
+  priceUpdatedNotice: false,
+  dismissPriceUpdatedNotice: () => {},
 };
 
 const CartContext = createContext<CartContextType>(DEFAULT_CART_CONTEXT);
@@ -55,8 +60,48 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hasHydrated, setHasHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [priceUpdatedNotice, setPriceUpdatedNotice] = useState(false);
 
-  // Load from localStorage once on mount
+  const revalidateCartItems = useCallback((rawItems: CartItem[], notifyOnDiff: boolean): CartItem[] => {
+    const latestProducts = getStoredProducts();
+    let anyChanged = false;
+    const updated = rawItems.map((entry) => {
+      const canonical = latestProducts.find((p) => p.id === entry.product.id);
+      if (!canonical) return entry;
+      const isFrame = canonical.category.includes("Photo Frame");
+      const matchedVariant =
+        isFrame && entry.selectedSize
+          ? canonical.variants?.find((v) => v.size === entry.selectedSize)
+          : undefined;
+      const latestPrice = matchedVariant?.price || canonical.price;
+      const latestOriginalPrice = matchedVariant?.originalPrice || canonical.originalPrice;
+
+      if (
+        entry.product.price !== latestPrice ||
+        entry.product.originalPrice !== latestOriginalPrice
+      ) {
+        anyChanged = true;
+      }
+
+      return {
+        ...entry,
+        product: {
+          ...canonical,
+          price: latestPrice,
+          originalPrice: latestOriginalPrice,
+        },
+        selectedImg: entry.selectedImg || resolveVariantImage(canonical, entry.selectedColor),
+      };
+    });
+
+    if (anyChanged && notifyOnDiff) {
+      setPriceUpdatedNotice(true);
+      toast.info("Some item prices in your bag were updated to our latest pricing.");
+    }
+    return updated;
+  }, []);
+
+  // Load from localStorage once on mount and revalidate against current catalog pricing
   useEffect(() => {
     try {
       const saved =
@@ -74,13 +119,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               typeof entry.quantity === "number" &&
               entry.quantity > 0,
           );
-          setItems(
-            valid.map((entry: CartItem) => ({
-              ...entry,
-              selectedImg:
-                entry.selectedImg || resolveVariantImage(entry.product, entry.selectedColor),
-            })),
-          );
+          setItems(revalidateCartItems(valid, true));
         }
       }
     } catch (e) {
@@ -88,7 +127,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setHasHydrated(true);
     }
-  }, []);
+  }, [revalidateCartItems]);
+
+  // Revalidate cart items whenever store products are updated (e.g. from Admin Console)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStoreUpdate = () => {
+      setItems((prev) => (prev.length > 0 ? revalidateCartItems(prev, true) : prev));
+    };
+    window.addEventListener("thread_roots_store_updated", onStoreUpdate);
+    return () => window.removeEventListener("thread_roots_store_updated", onStoreUpdate);
+  }, [revalidateCartItems]);
 
   // Save to localStorage only after initial hydration so we never overwrite saved items with []
   useEffect(() => {
@@ -220,6 +269,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         cartCount,
         cartTotal,
+        priceUpdatedNotice,
+        dismissPriceUpdatedNotice: () => setPriceUpdatedNotice(false),
       }}
     >
       {children}

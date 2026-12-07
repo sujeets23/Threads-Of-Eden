@@ -32,7 +32,7 @@ const loadRazorpayScript = () => {
 };
 
 function CheckoutPage() {
-  const { items, cartTotal, clearCart } = useCart();
+  const { items, cartTotal, clearCart, priceUpdatedNotice, dismissPriceUpdatedNotice } = useCart();
   const { addOrder } = useStore();
   const navigate = useNavigate();
 
@@ -473,6 +473,21 @@ function CheckoutPage() {
               <h2 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#47352F] border-b border-black/5 pb-4">
                 Order Summary
               </h2>
+
+              {priceUpdatedNotice && (
+                <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                  <span>
+                    One or more items in your bag were updated to our latest store pricing.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={dismissPriceUpdatedNotice}
+                    className="shrink-0 font-bold underline cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
 
               {/* Items List */}
               <div className="max-h-[360px] overflow-y-auto space-y-4 pr-2">

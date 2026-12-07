@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useStore } from "@/context/StoreContext";
 import { useCart } from "@/context/CartContext";
+import { parsePriceNumber, calculateDynamicDiscount, getStartingVariant } from "@/lib/store";
 import { Check, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/product/$id")({
@@ -61,20 +62,24 @@ function ProductDetailPage() {
 
   const activeColorObj = standardColors.find((c) => c.name.toLowerCase() === selectedColor.toLowerCase()) || standardColors[0];
   const currentImg = activeColorObj?.img || product?.img;
-  const isFrame = product.category.includes("Photo Frame");
+  const isFrame = Boolean(product?.category.includes("Photo Frame"));
   const selectedVariant = isFrame
-    ? product.variants?.find((variant) => variant.size === selectedSize)
+    ? product?.variants?.find((variant) => variant.size === selectedSize)
     : undefined;
-  const displayedPrice = selectedVariant?.price || product.price;
-  const displayedOriginalPrice = selectedVariant?.originalPrice || product.originalPrice;
-  const displayedDiscount = displayedOriginalPrice
-    ? Math.max(0, Math.round(
-        ((Number(displayedOriginalPrice.replace(/[^0-9]/g, "")) -
-          Number(displayedPrice.replace(/[^0-9]/g, ""))) /
-          Number(displayedOriginalPrice.replace(/[^0-9]/g, ""))) *
-          100,
-      ))
-    : 0;
+  const fallbackVariant = isFrame && product ? getStartingVariant(product) : undefined;
+  const displayedPrice = selectedVariant?.price || fallbackVariant?.price || product?.price || "";
+  const displayedOriginalPrice =
+    selectedVariant?.originalPrice || fallbackVariant?.originalPrice || product?.originalPrice;
+  const displayedDiscount = calculateDynamicDiscount(displayedPrice, displayedOriginalPrice);
+  const amountSaved = Math.max(
+    0,
+    parsePriceNumber(displayedOriginalPrice) - parsePriceNumber(displayedPrice),
+  );
+
+  useEffect(() => {
+    if (!product || typeof document === "undefined") return;
+    document.title = `${product.name} (${displayedPrice}) — Threads of Eden`;
+  }, [product, displayedPrice]);
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -216,7 +221,7 @@ function ProductDetailPage() {
             </div>
 
             {/* Pricing & Stock status */}
-            <div className="flex items-baseline gap-4 border-b border-black/10 pb-6">
+            <div className="flex flex-wrap items-baseline gap-3 sm:gap-4 border-b border-black/10 pb-6">
               <span className="text-3xl font-semibold text-black">{displayedPrice}</span>
               {displayedOriginalPrice && (
                 <span className="text-base text-muted-foreground line-through">
@@ -226,6 +231,11 @@ function ProductDetailPage() {
               {displayedDiscount > 0 && (
                 <span className="text-sm font-bold text-[#2C5D2E]">
                   {displayedDiscount}% OFF
+                </span>
+              )}
+              {amountSaved > 0 && (
+                <span className="rounded-full bg-[#2C5D2E]/10 px-2.5 py-0.5 text-xs font-bold text-[#2C5D2E]">
+                  Save ₹{amountSaved.toLocaleString("en-IN")}
                 </span>
               )}
               <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
@@ -284,18 +294,30 @@ function ProductDetailPage() {
               <div className="flex flex-wrap gap-2.5">
                 {standardSizes.map((sz) => {
                   const isSelected = selectedSize === sz;
+                  const sizeVariant = isFrame
+                    ? product.variants?.find((v) => v.size === sz)
+                    : undefined;
                   return (
                     <button
                       key={sz}
                       type="button"
                       onClick={() => setSelectedSize(sz)}
-                      className={`min-w-14 rounded-xl border py-3 text-xs font-bold uppercase transition ${
+                      className={`min-w-16 rounded-xl border px-3.5 py-2.5 text-xs font-bold uppercase transition cursor-pointer ${
                         isSelected
                           ? "border-[#47352F] bg-[#47352F] text-white shadow-sm"
                           : "border-black/10 bg-white text-black/80 hover:border-[#47352F]"
                       }`}
                     >
-                      {sz}
+                      <span className="block">{sz}</span>
+                      {sizeVariant && (
+                        <span
+                          className={`mt-0.5 block text-[10px] font-semibold ${
+                            isSelected ? "text-[#E5CFAC]" : "text-[#2C5D2E]"
+                          }`}
+                        >
+                          {sizeVariant.price}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

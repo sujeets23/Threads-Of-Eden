@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Sparkles, Tag, Gift, Copy, Check, Music2, He
 import Lenis from "lenis";
 import { useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
-import { Product } from "@/lib/store";
+import { Product, getStartingVariant } from "@/lib/store";
 import { subscribeNewsletterInSupabase } from "@/lib/backend";
 
 // Asset Imports
@@ -646,7 +646,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       headline: "LED PHOTO FRAMES",
       subheadline:
         "Warm ambient edge-lit crystal acrylic & wooden halo frames designed to make cherished memories and scripture glow.",
-      offerTag: "UP TO 30% OFF · STARTING ₹1,299",
+      offerTag: "CHRISTMAS OFFER · ₹900 – ₹8,500",
       ctaText: "SHOP LED FRAMES",
       link: "/shop?category=LED+Photo+Frame",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1400&auto=format&fit=crop&q=85",
@@ -658,7 +658,7 @@ function AdvertisementSection({ onHover }: { onHover: (v: boolean) => void }) {
       headline: "REGULAR PHOTO FRAMES",
       subheadline:
         "Seasoned solid oak and vintage walnut gallery frames with archival mat boards and crystal-clear glass.",
-      offerTag: "STARTING ₹799",
+      offerTag: "STARTING ₹500",
       ctaText: "SHOP REGULAR FRAMES",
       link: "/shop?category=Regular+Photo+Frame",
       img: "https://images.unsplash.com/photo-1544457070-4cd773b4d71e?w=1400&auto=format&fit=crop&q=85",
@@ -1220,6 +1220,10 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
     products.find((p) => p.category === "Regular Photo Frame") ||
     products.find((p) => p.id === "classic-oak-gallery-frame");
 
+  const ledStartPrice = (ledFrame && getStartingVariant(ledFrame)?.price) || ledFrame?.price || "₹900";
+  const regStartPrice =
+    (regularFrame && getStartingVariant(regularFrame)?.price) || regularFrame?.price || "₹500";
+
   const frameCampaigns = [
     {
       id: "led-frames-ad",
@@ -1227,7 +1231,7 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
       title: "LED Photo Frames",
       subtitle:
         "Beautiful scripture-inspired LED frames that bring warmth and inspiration to your space.",
-      offer: "Starting at ₹885",
+      offer: `Starting at ${ledStartPrice}`,
       cta: "Shop LED Frames",
       href: "/shop?category=LED+Frames",
       img:
@@ -1242,7 +1246,7 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
       title: "Regular Photo Frames",
       subtitle:
         "Meaningful artwork for your home, prayer space and loved ones.",
-      offer: "Starting at ₹500",
+      offer: `Starting at ${regStartPrice}`,
       cta: "Shop Regular Frames",
       href: "/shop?category=Regular+Frames",
       img:
@@ -1414,7 +1418,7 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     },
     {
       title: "LED Photo Frames",
-      discount: "STARTING ₹885",
+      discount: "STARTING ₹900",
       img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
       link: "/shop?category=LED+Frames",
     },
@@ -1662,8 +1666,11 @@ function ShoppableProductCard({
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const activeColor = colors[selectedColorIdx];
   const displayImg = activeColor?.img || product.img;
+  const startingVariant = getStartingVariant(product);
+  const cardPrice = startingVariant?.price || product.price;
+  const cardOriginalPrice = startingVariant?.originalPrice || product.originalPrice;
 
-  const discountPercent = calculateDiscountPercent(product.price, product.originalPrice);
+  const discountPercent = calculateDiscountPercent(cardPrice, cardOriginalPrice);
 
   return (
     <Reveal delay={index * 0.04}>
@@ -1792,11 +1799,11 @@ function ShoppableProductCard({
           <div className="mt-2.5 pt-2 border-t border-black/5 flex items-baseline justify-between">
             <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
               <span className="text-xs sm:text-base font-extrabold text-[#221B18]">
-                {product.price}
+                {startingVariant ? `Starting ${cardPrice}` : cardPrice}
               </span>
-              {product.originalPrice && (
+              {cardOriginalPrice && (
                 <span className="text-[10px] sm:text-xs text-black/45 line-through font-normal">
-                  {product.originalPrice}
+                  {cardOriginalPrice}
                 </span>
               )}
               {discountPercent > 0 && (
