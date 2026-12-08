@@ -171,10 +171,7 @@ function HomePage() {
       {/* 3. Categories / Shop by Category */}
       <ShopByCategorySection onHover={setHover} />
 
-      {/* 4. LED & Regular Photo Frames Categories */}
-      <FramesAdvertisementSection onHover={setHover} />
-
-      {/* 5. Christian Music Collection */}
+      {/* 4. Christian Music Collection */}
       <MusicCollectionSection onHover={setHover} />
 
       {/* 6. Values Marquee */}
@@ -1329,117 +1326,218 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
 /* ------------------------ 3. Shop By Category ------------------------ */
 
 interface CategoryTile {
+  id: string;
+  badge: string;
   title: string;
-  discount: string;
+  subtitle: string;
+  offer: string;
+  cta: string;
   img: string;
+  video?: string;
   link: string;
+  gradient: string;
+  badgeBg: string;
 }
 
 function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
+  const { products } = useStore();
+  const christmasTee = products.find((p) => p.id === "festive-quad-merry-christmas-tee") || products[0];
+  const bundleItem = products.find((p) => p.id === "christmas-edition-bundle");
+  const ledFrame = products.find((p) => p.category === "LED Photo Frame");
+  const regularFrame = products.find((p) => p.category === "Regular Photo Frame");
+
+  const ledStartPrice =
+    (ledFrame && getStartingVariant(ledFrame)?.price) || ledFrame?.price || "₹900";
+  const regStartPrice =
+    (regularFrame && getStartingVariant(regularFrame)?.price) || regularFrame?.price || "₹500";
+
   const categoryTiles: CategoryTile[] = [
     {
+      id: "cat-christmas-tees",
+      badge: "🎄 LIVE CHRISTMAS DROP",
       title: "Christmas Tees",
-      discount: "LIVE · UP TO 30% OFF",
-      img: designHolyNight,
+      subtitle: "Hand-illustrated Nativity & scripture prints in 100% combed cotton.",
+      offer: "Starting at ₹499",
+      cta: "Shop Christmas Tees",
+      img: christmasTee?.img || designHolyNight,
       link: "/shop?category=Christmas+Tees",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
     },
     {
+      id: "cat-christmas-bundle",
+      badge: "🎁 LIMITED EDITION BOX",
+      title: "Christmas Edition Bundle",
+      subtitle: "Scented candles, FREE faith tee, ceramic coffee mug & glowing LED frame.",
+      offer: bundleItem?.price || "₹1,999",
+      cta: "Shop Christmas Bundle",
+      img: bundleItem?.img || christmasBundleBanner,
+      link: "/product/christmas-edition-bundle",
+      gradient: "from-[#2b1014] via-[#4a1820] to-[#1d1816]",
+      badgeBg: "bg-[#7A1C24] text-white",
+    },
+    {
+      id: "cat-led-frames",
+      badge: "✨ ILLUMINATED KEEPSAKES",
+      title: "LED Photo Frames",
+      subtitle: "Beautiful scripture-inspired LED frames that bring warmth and inspiration to your space.",
+      offer: `Starting at ${ledStartPrice}`,
+      cta: "Shop LED Frames",
+      img:
+        ledFrame?.img ||
+        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=900&auto=format&fit=crop&q=85",
+      link: "/shop?category=LED+Frames",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
+    },
+    {
+      id: "cat-regular-frames",
+      badge: "🪵 HANDCRAFTED SOLID WOOD",
+      title: "Regular Photo Frames",
+      subtitle: "Meaningful artwork for your home, prayer space and loved ones.",
+      offer: `Starting at ${regStartPrice}`,
+      cta: "Shop Regular Frames",
+      img: "",
+      video: frameVideo1,
+      link: "/shop?category=Regular+Frames",
+      gradient: "from-[#2b1014] via-[#4a1820] to-[#1d1816]",
+      badgeBg: "bg-[#7A1C24] text-white",
+    },
+    {
+      id: "cat-oversized",
+      badge: "240 GSM HEAVYWEIGHT",
       title: "Oversized T-Shirts",
-      discount: "COMING SOON",
+      subtitle: "Drop-shoulder relaxed streetwear silhouettes crafted in organic cotton.",
+      offer: "Coming Soon",
+      cta: "Explore Category",
       img: designUnisex,
       link: "/shop?category=Oversized+T-Shirts",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
     },
     {
+      id: "cat-men",
+      badge: "MEN'S COLLECTION",
       title: "Men T-Shirts",
-      discount: "COMING SOON",
+      subtitle: "Everyday structured crewnecks & scripture prints tailored for comfort.",
+      offer: "Coming Soon",
+      cta: "Explore Category",
       img: design24,
       link: "/shop?category=Men+T-Shirts",
+      gradient: "from-[#2b1014] via-[#4a1820] to-[#1d1816]",
+      badgeBg: "bg-[#7A1C24] text-white",
     },
     {
+      id: "cat-women",
+      badge: "WOMEN'S COLLECTION",
       title: "Women T-Shirts",
-      discount: "COMING SOON",
+      subtitle: "Soft combed cotton tees designed for everyday grace and effortless wear.",
+      offer: "Coming Soon",
+      cta: "Explore Category",
       img: design21,
       link: "/shop?category=Women+T-Shirts",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
     },
     {
+      id: "cat-kids",
+      badge: "KIDS' COLLECTION",
       title: "Kids T-Shirts",
-      discount: "COMING SOON",
+      subtitle: "Playful festive prints and ultra-soft breathable cotton for ages 2–13Y.",
+      offer: "Coming Soon",
+      cta: "Explore Category",
       img: designKidsHoHo,
       link: "/shop?category=Kids+T-Shirts",
+      gradient: "from-[#2b1014] via-[#4a1820] to-[#1d1816]",
+      badgeBg: "bg-[#7A1C24] text-white",
     },
     {
+      id: "cat-hoodies",
+      badge: "WINTER LAYERS",
       title: "Unisex Hoodies",
-      discount: "COMING SOON",
+      subtitle: "Cozy heavyweight fleece hoodies built for winter warmth and devotion.",
+      offer: "Coming Soon",
+      cta: "Explore Category",
       img: designUnisex,
       link: "/shop?category=Unisex+Hoodie",
-    },
-    {
-      title: "LED Photo Frames",
-      discount: "STARTING ₹900",
-      img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=LED+Frames",
-    },
-    {
-      title: "Regular Photo Frames",
-      discount: "STARTING ₹500",
-      img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&auto=format&fit=crop&q=80",
-      link: "/shop?category=Regular+Frames",
+      gradient: "from-[#0e2118] via-[#173326] to-[#1e4231]",
+      badgeBg: "bg-[#C9A25D] text-[#173326]",
     },
   ];
 
   return (
     <section className="bg-[#FAF4EA] py-12 md:py-16 border-b border-[#47352F]/10">
-      <div className="mx-auto max-w-[1600px] px-4 md:px-12">
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-6 md:px-12">
         {/* Section Heading */}
-        <div className="mb-6 md:mb-8 flex items-baseline justify-between">
+        <div className="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#47352F]">
-              CURATED DISCOVERY
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#7A1C24]">
+              🎄 CURATED DISCOVERY
             </p>
-            <h2 className="font-sans text-xl sm:text-2xl md:text-[26px] font-bold tracking-[0.15em] text-[#221b18] uppercase">
+            <h2 className="font-sans text-xl sm:text-2xl font-bold tracking-[0.12em] text-[#1B221E] uppercase">
               SHOP BY CATEGORY
             </h2>
           </div>
           <a
             href="/shop"
-            className="text-xs font-bold uppercase tracking-wider text-[#47352F] hover:underline hidden sm:inline-block"
+            className="text-xs font-bold uppercase tracking-wider text-[#173326] hover:underline"
           >
             Explore All Categories →
           </a>
         </div>
 
-        {/* Category Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4 md:gap-4">
+        {/* 2-Column Rich Gradient Category Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {categoryTiles.map((cat, idx) => (
-            <Reveal key={cat.title} delay={idx * 0.03}>
+            <Reveal key={cat.id} delay={idx * 0.04}>
               <a
                 href={cat.link}
                 onMouseEnter={() => onHover(true)}
                 onMouseLeave={() => onHover(false)}
-                className="group block border-[1.5px] border-[#eedac5] bg-[#fffaf5] p-2 sm:p-2.5 transition-all duration-300 hover:border-[#47352F] hover:shadow-md rounded-xl overflow-hidden"
+                className={`group relative flex flex-col sm:flex-row items-center justify-between gap-6 overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br ${cat.gradient} p-6 sm:p-8 text-white shadow-lg border border-[#E5CFAC]/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}
               >
-                {/* Product/Model Image */}
-                <div className="aspect-[4/5] w-full overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#2d5240_0%,#173326_55%,#0c1c14_100%)] rounded-lg p-1 flex items-center justify-center relative shadow-inner">
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(229,207,172,0.16),transparent_65%)]" />
-                  <img
-                    src={cat.img}
-                    alt={cat.title}
-                    loading="lazy"
-                    className="h-full w-full object-contain scale-[1.06] drop-shadow-[0_16px_22px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.14]"
-                  />
-                </div>
-
-                {/* Content Panel */}
-                <div className="pt-2.5 pb-1 text-center">
-                  <h3 className="text-xs sm:text-[13px] font-bold text-[#221b18] leading-tight truncate">
+                <div className="relative z-10 flex-1 text-left">
+                  <span
+                    className={`inline-block rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${cat.badgeBg}`}
+                  >
+                    {cat.badge}
+                  </span>
+                  <h3 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
                     {cat.title}
                   </h3>
-                  <p className="mt-0.5 text-xs sm:text-sm font-extrabold text-[#2C5D2E] tracking-tight">
-                    {cat.discount}
+                  <p className="mt-2 text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
+                    {cat.subtitle}
                   </p>
-                  <span className="mt-0.5 inline-block text-[10.5px] font-semibold text-black/70 transition-colors group-hover:text-[#47352F] group-hover:underline">
-                    Shop Now
-                  </span>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <span className="rounded-lg border border-[#E5CFAC]/30 bg-white/10 px-3 py-1 text-xs font-bold text-[#E5CFAC]">
+                      {cat.offer}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#173326] transition group-hover:bg-[#E5CFAC]">
+                      {cat.cta} →
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 h-44 w-full sm:h-48 sm:w-44 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-black/25 shadow-inner flex items-center justify-center">
+                  {cat.video ? (
+                    <video
+                      src={cat.video}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+                    />
+                  ) : (
+                    <img
+                      src={cat.img}
+                      alt={cat.title}
+                      loading="lazy"
+                      className="h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-108"
+                    />
+                  )}
                 </div>
               </a>
             </Reveal>
