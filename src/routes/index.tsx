@@ -168,29 +168,17 @@ function HomePage() {
       {/* 2. Myntra-Style Advertisement & Campaign Carousel */}
       <AdvertisementSection onHover={setHover} />
 
-      {/* 2.5 Threads of Eden Christmas Edition Gifting Showcase */}
-      <ChristmasGiftingSection onHover={setHover} />
-
-      {/* 3. Special Christmas Collection Spotlight */}
-      <ChristmasSpecialSection onHover={setHover} />
-
-      {/* 4. Shoppable Bestsellers & Filterable Product Showcase */}
-      <ShowcaseSection onHover={setHover} />
-
-      {/* 4.5 Christian Music Collection */}
-      <MusicCollectionSection onHover={setHover} />
-
-      {/* 4. LED & Regular Photo Frames Advertisement */}
-      <FramesAdvertisementSection onHover={setHover} />
-
-      {/* 5. Categories / Shop by Category */}
+      {/* 3. Categories / Shop by Category */}
       <ShopByCategorySection onHover={setHover} />
 
-      {/* 5. Values Marquee */}
-      <Marquee />
+      {/* 4. LED & Regular Photo Frames Categories */}
+      <FramesAdvertisementSection onHover={setHover} />
 
-      {/* 6. Signature Piece Spotlight */}
-      <FeaturedProduct onHover={setHover} />
+      {/* 5. Christian Music Collection */}
+      <MusicCollectionSection onHover={setHover} />
+
+      {/* 6. Values Marquee */}
+      <Marquee />
 
       {/* 7. About Section */}
       <HomepageAboutUs onHover={setHover} />
@@ -400,7 +388,7 @@ function Hero({ onHover }: { onHover: (v: boolean) => void }) {
                     ))}
                   </div>
                   <a
-                    href="#shop"
+                    href="/shop"
                     onMouseEnter={() => onHover(true)}
                     onMouseLeave={() => onHover(false)}
                     className="ml-1 text-xs font-semibold text-white hover:text-[#E5CFAC] whitespace-nowrap transition"
@@ -1331,37 +1319,6 @@ function FramesAdvertisementSection({ onHover }: { onHover: (v: boolean) => void
                 </div>
               </a>
             </Reveal>
-          ))}
-        </div>
-
-        {/* Regular Photo Frames Video Showcase */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          {[frameVideo1, frameVideo2, frameVideo3, frameVideo4, frameVideo5].map((vid, vIdx) => (
-            <a
-              key={vIdx}
-              href={`/product/regular-frame-${vIdx + 1}`}
-              onMouseEnter={() => onHover(true)}
-              onMouseLeave={() => onHover(false)}
-              className="group relative overflow-hidden rounded-2xl border border-[#47352F]/15 bg-[#173326] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="aspect-[9/12] w-full overflow-hidden bg-black/20">
-                <video
-                  src={vid}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex items-center justify-between px-3 py-2 bg-white/95">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#173326]">
-                  Regular Frame #{vIdx + 1}
-                </span>
-                <span className="text-[10px] font-bold text-[#7A1C24]">Shop →</span>
-              </div>
-            </a>
           ))}
         </div>
       </div>
