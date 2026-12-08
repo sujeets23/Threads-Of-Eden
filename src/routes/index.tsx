@@ -1140,6 +1140,53 @@ function ChristmasSpecialSection({ onHover }: { onHover: (v: boolean) => void })
 /* ------------------------ 4.5 Christian Music Collection ------------------------ */
 
 function MusicCollectionSection({ onHover }: { onHover: (v: boolean) => void }) {
+  const collections = [
+    {
+      id: "sound-of-worship",
+      topLabel: "Threads of Eden | Christian Music Collection",
+      eyebrow: "*SOUND OF WORSHIP*",
+      line1: "Faith in Every Beat.",
+      line2: "Praise in Every Note.",
+      cardLabel: "Christian Music",
+      cardTitle: "A Collection in Grace",
+      status: "Coming Soon",
+      icon: "music" as const,
+    },
+    {
+      id: "faith-unashamed",
+      topLabel: "THREADS OF EDEN | SCRIPTURE-INSPIRED STREETWEAR",
+      eyebrow: "*FAITH UNASHAMED*",
+      line1: "Wear Your Faith.",
+      line2: "Live His Truth.",
+      cardLabel: "Men & Oversized Tees",
+      cardTitle: "Scripture Streetwear",
+      status: "Coming Soon",
+      icon: "sparkles" as const,
+    },
+    {
+      id: "jesus-above-all",
+      topLabel: "THREADS OF EDEN | CHRIST-CENTRED COLLECTION",
+      eyebrow: "*JESUS ABOVE ALL*",
+      line1: "His Name. His Cross.",
+      line2: "His Kingdom.",
+      cardLabel: "Women & Everyday Tees",
+      cardTitle: "Christ-Centred Collection",
+      status: "Coming Soon",
+      icon: "sparkles" as const,
+    },
+  ];
+
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % collections.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [collections.length]);
+
+  const current = collections[activeIdx];
+
   return (
     <section className="relative overflow-hidden border-b border-white/10 bg-[#10231a] py-16 text-white md:py-20">
       <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden>
@@ -1149,45 +1196,78 @@ function MusicCollectionSection({ onHover }: { onHover: (v: boolean) => void }) 
       </div>
 
       <div className="relative mx-auto grid max-w-[1400px] items-center gap-10 px-6 md:grid-cols-[1fr_0.75fr] md:px-12">
-        <Reveal>
-          <div className="flex items-center gap-3 text-[#E5CFAC]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5CFAC]/40 bg-white/5">
-              <Music2 className="h-5 w-5" />
-            </span>
-            <p className="text-[11px] font-bold uppercase tracking-[0.28em]">
-              Threads of Eden | Christian Music Collection
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="flex items-center gap-3 text-[#E5CFAC]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5CFAC]/40 bg-white/5">
+                {current.icon === "music" ? (
+                  <Music2 className="h-5 w-5" />
+                ) : (
+                  <Sparkles className="h-5 w-5" />
+                )}
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em]">
+                {current.topLabel}
+              </p>
+            </div>
+
+            <p className="mt-8 font-serif text-lg italic tracking-[0.12em] text-[#E5CFAC] sm:text-xl">
+              {current.eyebrow}
             </p>
-          </div>
+            <h2 className="mt-3 max-w-3xl font-sans text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
+              {current.line1}
+              <span className="block text-[#E5CFAC]">{current.line2}</span>
+            </h2>
+          </motion.div>
+        </AnimatePresence>
 
-          <p className="mt-8 font-serif text-lg italic tracking-[0.12em] text-[#E5CFAC] sm:text-xl">
-            *SOUND OF WORSHIP*
-          </p>
-          <h2 className="mt-3 max-w-3xl font-sans text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
-            Faith in Every Beat.
-            <span className="block text-[#E5CFAC]">Praise in Every Note.</span>
-          </h2>
-        </Reveal>
-
-        <Reveal delay={0.12} className="md:justify-self-end">
+        <div className="md:justify-self-end space-y-4">
           <div
             className="flex min-h-44 min-w-72 items-center gap-5 rounded-[2rem] border border-[#E5CFAC]/20 bg-white/[0.07] p-6 backdrop-blur-sm sm:min-w-96"
             onMouseEnter={() => onHover(true)}
             onMouseLeave={() => onHover(false)}
           >
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#7A1C24] shadow-xl">
-              <Headphones className="h-7 w-7 text-[#E5CFAC]" />
+              {current.icon === "music" ? (
+                <Headphones className="h-7 w-7 text-[#E5CFAC]" />
+              ) : (
+                <Sparkles className="h-7 w-7 text-[#E5CFAC]" />
+              )}
             </span>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E5CFAC]/75">
-                Christian Music
+                {current.cardLabel}
               </p>
-              <p className="mt-2 font-display text-2xl">A Collection in Grace</p>
+              <p className="mt-2 font-display text-2xl">{current.cardTitle}</p>
               <p className="mt-2 text-xs uppercase tracking-[0.16em] text-white/55">
-                Coming Soon
+                {current.status}
               </p>
             </div>
           </div>
-        </Reveal>
+
+          <div className="flex items-center justify-center md:justify-end gap-2">
+            {collections.map((col, idx) => (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer ${
+                  activeIdx === idx
+                    ? "bg-[#E5CFAC] text-[#173326]"
+                    : "border border-white/20 bg-white/5 text-white/75 hover:bg-white/15"
+                }`}
+              >
+                {col.eyebrow.replace(/\*/g, "")}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -1405,9 +1485,9 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     },
     {
       id: "cat-oversized",
-      badge: "240 GSM HEAVYWEIGHT",
+      badge: "FAITH UNASHAMED",
       title: "Oversized T-Shirts",
-      subtitle: "Drop-shoulder relaxed streetwear silhouettes crafted in organic cotton.",
+      subtitle: "Wear Your Faith. Live His Truth. · Scripture-Inspired Streetwear",
       offer: "Coming Soon",
       cta: "Explore Category",
       img: designUnisex,
@@ -1417,9 +1497,9 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     },
     {
       id: "cat-men",
-      badge: "MEN'S COLLECTION",
+      badge: "SOUND OF WORSHIP",
       title: "Men T-Shirts",
-      subtitle: "Everyday structured crewnecks & scripture prints tailored for comfort.",
+      subtitle: "Faith in Every Beat. Praise in Every Note. · Christian Music Collection",
       offer: "Coming Soon",
       cta: "Explore Category",
       img: design24,
@@ -1429,9 +1509,9 @@ function ShopByCategorySection({ onHover }: { onHover: (v: boolean) => void }) {
     },
     {
       id: "cat-women",
-      badge: "WOMEN'S COLLECTION",
+      badge: "JESUS ABOVE ALL",
       title: "Women T-Shirts",
-      subtitle: "Soft combed cotton tees designed for everyday grace and effortless wear.",
+      subtitle: "His Name. His Cross. His Kingdom. · Christ-Centred Collection",
       offer: "Coming Soon",
       cta: "Explore Category",
       img: design21,
